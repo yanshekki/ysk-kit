@@ -39,6 +39,22 @@ Changesets 仍然撰寫每個套件的變更紀錄。這些檔案保留：
 
 <!-- docs-budget-new -->
 
+## v1.6.15
+
+### 依賴升級
+
+- 只升穩定版（2026-11-29）。pnpm **12.23.0**（`latest` = `latest-12`；跳過 `next-12` **12.24.0**；platform variants 已移除，須重解 lockfile）。Vite **8.4.0**。Expo **58.1.0**（`expo-secure-store` **58.0.3**、`expo-status-bar` **58.0.5**）。Electron **45.5.0**。Biome **2.6.9**。Vitest／`@vitest/coverage-v8` **5.1.2**。dependency-cruiser **18.9.0**。TanStack Query **5.108.4**。BullMQ **6.7.10**。AWS SDK S3 **3.1179.0**。tailwind-merge **3.7.1**。`@changesets/cli` **3.1.0**。`@types/node` **26.6.11**。`@types/react` **19.3.3**。ioredis **^6.1.0**。
+
+### 安全
+
+- Compose Grafana **13.3.2**（CVE-2026-107561、CVE-2026-88960）。Redis **8.12.0-alpine**。override `node-forge` **1.4.4**（GHSA-w73w-hhm4-q25p）。`fast-uri@4` **4.2.4**（`fast-uri@3` 維持 3.1.9）。
+
+### 內部／CI
+
+- `docs/skills/index` 編碼工具表：Copilot 官方專案 skills 亦列 `.github/skills`（本倉不加鏡像）。Cursor 亦相容載入 `.claude/skills/` 與 `.codex/skills/`。Grok Build Discovery 名單仍沒有 `GEMINI.md`。吸收 Dependabot #127–#129（Query 取 **5.108.4**，不只 5.108.3）。Compose MySQL 去掉已移除的 `default-authentication-plugin`（8.4.13.1 會拒絕）。暫緩：TypeScript 7、Prisma 8 RC、undici 8、seroval 1.8、effect 4、RN 0.89 RC、Fastify 6 alpha、Electron 46 alpha、Playwright 1.66 alpha、pnpm 12.24.0（`next-12`）。審計忽略維持 GHSA-3g3m 與 GHSA-g3hv（Expo CLI 的 glob 13／minimatch 10）。
+
+<!-- docs-budget-legacy -->
+
 ## v1.6.14
 
 ### 依賴升級

@@ -19,19 +19,19 @@ Agent law: [AGENTS.md](../AGENTS.md). Guides expand the topics summarised here. 
 
 | Layer | Default | Alternative |
 |---|---|---|
-| Monorepo | pnpm 12.21.0 workspaces + Turborepo 2.11.13 | — |
+| Monorepo | pnpm 12.23.0 workspaces + Turborepo 2.11.13 | — |
 | Language | TypeScript 6.0.3 `strict` + `exactOptionalPropertyTypes` | TypeScript 7 when dependency-cruiser supports that compiler API |
-| Web / admin | Vite 8.3 + React 19.3 + TanStack Router + TanStack Query + Tailwind CSS 4 | Next.js only if a product needs SSR |
-| Desktop | Electron 44 + electron-vite 6.0.0 + Vite 8 | electron-vite 6 is npm `latest`; rollback is Vite 7 + electron-vite 5 |
-| Mobile | Expo 58.0.26 / React Native 0.88.1 / React 19.3 | Expo 58.0.26 and React Native 0.88.1 are npm `latest` |
+| Web / admin | Vite 8.4 + React 19.3 + TanStack Router + TanStack Query + Tailwind CSS 4 | Next.js only if a product needs SSR |
+| Desktop | Electron 45 + electron-vite 6.0.0 + Vite 8 | electron-vite 6 is npm `latest`; rollback is Vite 7 + electron-vite 5 |
+| Mobile | Expo 58.1.0 / React Native 0.88.1 / React 19.3 | Expo 58.1.0 and React Native 0.88.1 are npm `latest` |
 | HTTP API | Express 5 adapter (default) | Fastify 5 via `HTTP_ADAPTER=fastify` |
 | Contract | ts-rest + Zod 4 | — |
 | Database | Prisma 7.10 (`prisma-client` generator, MariaDB adapter, client at `apps/api/src/generated/prisma`) | PostgreSQL or SQLite adapters via `--db` |
-| Queue / cache | Redis 8.10 + BullMQ; in-memory queue when `REDIS_URL` is unset | — |
+| Queue / cache | Redis 8.12 + BullMQ; in-memory queue when `REDIS_URL` is unset | — |
 | Auth | JWT + refresh behind `IAuthPort`; email/password and `+852` OTP | Twilio Messages REST when `TWILIO_*` are set |
 | UI | `@ysk-kit/ui` (AppShell, PageHeader, EmptyState, ErrorBanner, FormField, Spinner, Can) | — |
 | Logger | Pino (JSON in production) | — |
-| Lint | Biome 2.5 | — |
+| Lint | Biome 2.6 | — |
 | Test | Vitest 5.1, Testing Library, one Playwright Chromium smoke | — |
 | Docs | ts-rest → OpenAPI → Scalar at `GET /docs` | — |
 | Runtime | Node 26.13 LTS (Lithium), `engines.node` `>=26.13.1` | Catalog floor 26.13.1 (CVE-2026-123863 and Node 26.13.1 security release; keep CVE-2026-111497) |
@@ -51,7 +51,7 @@ ysk-kit/
 │   ├── web/          Vite 8
 │   ├── admin/        Vite 8
 │   ├── mobile/       Expo 58
-│   └── desktop/      Electron 44 + Vite 8
+│   └── desktop/      Electron 45 + Vite 8
 ├── packages/         @ysk-kit/* libraries (contracts, sdk, ui, jobs, …)
 ├── modules/          Prisma fragments and the notes-shaped generator example
 ├── tooling/

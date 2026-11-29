@@ -118,6 +118,20 @@ See [architecture](docs/architecture.md) and [AGENTS.md](./AGENTS.md).
 
 The latest three versions. Older versions are in the full changelog.
 
+### v1.6.15
+
+#### Dependency upgrades
+
+- pnpm **12.23.0**. Vite **8.4.0**. Expo **58.1.0**. Electron **45.5.0**. Biome **2.6.9**. Vitest **5.1.2**. TanStack Query **5.108.4**. BullMQ **6.7.10**. AWS SDK S3 **3.1179.0**. dependency-cruiser **18.9.0**. `@changesets/cli` **3.1.0**.
+
+#### Security
+
+- Grafana **13.3.2** (CVE-2026-107561, CVE-2026-88960). Redis **8.12.0-alpine**. Override `node-forge` **1.4.4** (GHSA-w73w-hhm4-q25p). `fast-uri@4` **4.2.4**.
+
+#### Internal/CI
+
+- Coding-tools table: Copilot official `.github/skills` (no kit mirror). Cursor also loads Claude/Codex skill dirs. Held: TypeScript 7, Prisma 8 RC, pnpm 12.24.0 (`next-12`).
+
 ### v1.6.14
 
 #### Dependency upgrades
@@ -141,12 +155,6 @@ The latest three versions. Older versions are in the full changelog.
 #### Dependency upgrades
 
 - Electron **45.4.1**. Biome **2.6.8**. `@testing-library/user-event` **14.6.13**. OpenTelemetry `api` **1.10.0**, `resources` / `sdk-metrics` / `sdk-trace` **3.1.1**, experimental **0.301.2**.
-
-### v1.6.12
-
-#### Improvements
-
-- Lean plans by default (`pnpm ysk-kit plan <slug>`), four skill routers (`plan`, `implement`, `verify`, `review`), `ysk-kit check docs-budget`, and `docs/agent/NOW.md`. Root `AGENTS.md` is about 5 KB.
 
 Full changelog: [CHANGELOG.md](CHANGELOG.md).
 

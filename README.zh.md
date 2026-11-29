@@ -118,6 +118,20 @@ PostgreSQL 或 SQLite：新產品用 `create-ysk-app --db postgresql|sqlite` 改
 
 最近三個版本。較舊的版本在完整變更紀錄。
 
+### v1.6.15
+
+#### 依賴升級
+
+- pnpm **12.23.0**。Vite **8.4.0**。Expo **58.1.0**。Electron **45.5.0**。Biome **2.6.9**。Vitest **5.1.2**。TanStack Query **5.108.4**。BullMQ **6.7.10**。AWS SDK S3 **3.1179.0**。dependency-cruiser **18.9.0**。`@changesets/cli` **3.1.0**。
+
+#### 安全
+
+- Grafana **13.3.2**（CVE-2026-107561、CVE-2026-88960）。Redis **8.12.0-alpine**。override `node-forge` **1.4.4**（GHSA-w73w-hhm4-q25p）。`fast-uri@4` **4.2.4**。
+
+#### 內部／CI
+
+- 編碼工具表：Copilot 官方 `.github/skills`（本倉不加鏡像）。Cursor 亦載入 Claude／Codex skill 目錄。暫緩：TypeScript 7、Prisma 8 RC、pnpm 12.24.0（`next-12`）。
+
 ### v1.6.14
 
 #### 依賴升級
@@ -141,12 +155,6 @@ PostgreSQL 或 SQLite：新產品用 `create-ysk-app --db postgresql|sqlite` 改
 #### 依賴升級
 
 - Electron **45.4.1**。Biome **2.6.8**。`@testing-library/user-event` **14.6.13**。OpenTelemetry `api` **1.10.0**、`resources`／`sdk-metrics`／`sdk-trace` **3.1.1**、實驗 **0.301.2**。
-
-### v1.6.12
-
-#### 改進
-
-- 預設精簡計劃（`pnpm ysk-kit plan <slug>`）、四個 skill 路由器（`plan`、`implement`、`verify`、`review`）、`ysk-kit check docs-budget`，以及 `docs/agent/NOW.md`。根 `AGENTS.md` 約 5 KB。
 
 完整變更紀錄：[CHANGELOG.zh.md](CHANGELOG.zh.md)。
 

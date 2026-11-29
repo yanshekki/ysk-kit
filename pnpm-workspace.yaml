@@ -4,7 +4,7 @@ packages:
   - "tooling/*"
 
 overrides:
-  bullmq: "6.7.8"
+  bullmq: "6.7.10"
   react: "19.3.1"
   react-dom: "19.3.1"
   # Expo 58 + React Native 0.88.1 (keep @react-native/* on the same line).
@@ -44,11 +44,11 @@ overrides:
   seroval: "1.6.12"
   # GHSA-6pq8-jhm2-2vcw: qs.stringify arrayFormat comma DoS. Patched in 6.16.1; 6.17.1 is current stable 6.x.
   qs: "6.17.1"
-  # Oct 2026 node-forge PEM/TLS advisories (GHSA-7wch-p9px-956x and siblings). Patched in 1.4.1; 1.4.3 is current.
-  node-forge: "1.4.3"
+  # GHSA-w73w-hhm4-q25p: RSA multi-prime PEM/ASN.1. Also Oct 2026 PEM/TLS (GHSA-7wch-p9px-956x and siblings). Patched in 1.4.1; 1.4.4 is current.
+  node-forge: "1.4.4"
   # GHSA-w74x-v6f9-j3xg, GHSA-wjr9-j795-jxcr, GHSA-xhq7-xmqj-769h, GHSA-333x-w4r6-6crp: Fastify pulls both 3.x (ajv) and 4.x (fast-json-stringify).
   "fast-uri@3": "3.1.9"
-  "fast-uri@4": "4.2.3"
+  "fast-uri@4": "4.2.4"
 
 allowBuilds:
   argon2: true
@@ -60,7 +60,7 @@ allowBuilds:
   "@prisma/client": true
   msgpackr-extract: true
 
-# node-forge 1.4.3: GHSA-86w9-cpqp-85rv no longer reported. Expo CLI still uses node-forge for code-signing certificates; kit JWT and crypto do not import it.
+# node-forge 1.4.4: GHSA-w73w-hhm4-q25p (RSA multi-prime). Expo CLI still uses node-forge for code-signing certificates; kit JWT and crypto do not import it.
 # uuid@7 / GHSA-w5hq-g745-h8pq, zod 3 / GHSA-mrhx-c7xc-m3w5, and deepmerge / GHSA-gcqx-w48m-w2h4 are absent from this week's lockfile.
 # braces 3.0.3 is still pulled by micromatch; GHSA-vfj7-8cjw-p6xm is not reported by npm audit this week.
 # glob <=14.0.1 (GHSA-3g3m-2fjr-6pw4): patched only in 14.0.2+, which requires minimatch 11 and path-scurry 3.
@@ -72,15 +72,15 @@ auditConfig:
     - GHSA-g3hv-75wg-m249
 
 minimumReleaseAgeExclude:
-  - "@biomejs/biome@2.6.8"
-  - "@biomejs/cli-darwin-arm64@2.6.8"
-  - "@biomejs/cli-darwin-x64@2.6.8"
-  - "@biomejs/cli-linux-arm64-musl@2.6.8"
-  - "@biomejs/cli-linux-arm64@2.6.8"
-  - "@biomejs/cli-linux-x64-musl@2.6.8"
-  - "@biomejs/cli-linux-x64@2.6.8"
-  - "@biomejs/cli-win32-arm64@2.6.8"
-  - "@biomejs/cli-win32-x64@2.6.8"
+  - "@biomejs/biome@2.6.9"
+  - "@biomejs/cli-darwin-arm64@2.6.9"
+  - "@biomejs/cli-darwin-x64@2.6.9"
+  - "@biomejs/cli-linux-arm64-musl@2.6.9"
+  - "@biomejs/cli-linux-arm64@2.6.9"
+  - "@biomejs/cli-linux-x64-musl@2.6.9"
+  - "@biomejs/cli-linux-x64@2.6.9"
+  - "@biomejs/cli-win32-arm64@2.6.9"
+  - "@biomejs/cli-win32-x64@2.6.9"
   - pg-cloudflare@1.4.1
   - pg-connection-string@2.14.1
   - pg-protocol@1.16.1
@@ -89,19 +89,19 @@ minimumReleaseAgeExclude:
   - react-native@0.88.1
   - source-map-js@1.2.4
   - effect@3.22.5
-  - "@aws-sdk/client-s3@3.1175.0"
-  - "@aws-sdk/s3-request-presigner@3.1175.0"
-  - "@expo/cli@58.1.15 || 58.1.18 || 58.1.20 || 58.1.21"
-  - "@expo/config-plugins@58.0.10 || 58.0.13"
-  - "@expo/config@58.0.8 || 58.0.10 || 58.0.12"
+  - "@aws-sdk/client-s3@3.1179.0"
+  - "@aws-sdk/s3-request-presigner@3.1179.0"
+  - "@expo/cli@58.1.15 || 58.1.18 || 58.1.20 || 58.1.21 || 58.1.22"
+  - "@expo/config-plugins@58.0.10 || 58.0.13 || 58.0.14"
+  - "@expo/config@58.0.8 || 58.0.10 || 58.0.12 || 58.0.13"
   - "@expo/image-utils@0.12.5 || 0.12.7"
-  - "@expo/inline-modules@0.2.7 || 0.2.10"
-  - "@expo/local-build-cache-provider@58.0.8 || 58.0.10 || 58.0.12"
-  - "@expo/metro-config@58.0.17 || 58.0.20 || 58.0.22 || 58.0.23"
-  - "@expo/metro-file-map@58.0.5 || 58.0.6"
-  - "@expo/prebuild-config@58.0.16 || 58.0.18 || 58.0.20"
+  - "@expo/inline-modules@0.2.7 || 0.2.10 || 0.2.11"
+  - "@expo/local-build-cache-provider@58.0.8 || 58.0.10 || 58.0.12 || 58.0.13"
+  - "@expo/metro-config@58.0.17 || 58.0.20 || 58.0.22 || 58.0.23 || 58.0.24"
+  - "@expo/metro-file-map@58.0.5 || 58.0.6 || 58.0.7"
+  - "@expo/prebuild-config@58.0.16 || 58.0.18 || 58.0.20 || 58.0.21"
   - "@expo/require-utils@58.0.4 || 58.0.6"
-  - "@expo/router-server@58.0.17 || 58.0.20 || 58.0.23"
+  - "@expo/router-server@58.0.17 || 58.0.20 || 58.0.23 || 58.0.24"
   - "@react-native/asset-utils@0.88.1"
   - "@react-native/codegen@0.88.1"
   - "@react-native/community-cli-plugin@0.88.1"
@@ -111,34 +111,39 @@ minimumReleaseAgeExclude:
   - "@react-native/gradle-plugin@0.88.1"
   - "@react-native/normalize-colors@0.88.1"
   - "@react-native/virtualized-lists@0.88.1"
-  - "@tanstack/query-core@5.108.2"
-  - "@tanstack/react-query@5.108.2"
-  - "@vitest/coverage-v8@5.1.1"
-  - "@vitest/mocker@5.1.1"
-  - "@vitest/spy@5.1.1"
-  - babel-preset-expo@58.0.20 || 58.0.23 || 58.0.25 || 58.0.26
+  - "@tanstack/query-core@5.108.4"
+  - "@tanstack/react-query@5.108.4"
+  - "@vitest/coverage-v8@5.1.2"
+  - "@vitest/mocker@5.1.2"
+  - "@vitest/spy@5.1.2"
+  - babel-preset-expo@58.0.20 || 58.0.23 || 58.0.25 || 58.0.26 || 58.0.27
   - expo-asset@58.0.18 || 58.0.21
   - expo-constants@58.0.13 || 58.0.16
+  - expo-file-system@58.0.15
   - expo-modules-autolinking@58.0.15 || 58.1.0
-  - expo-modules-core@58.0.26 || 58.0.29 || 58.1.0
-  - expo-modules-jsi@58.0.19 || 58.0.23
-  - expo@58.0.26
+  - expo-modules-core@58.0.26 || 58.0.29 || 58.1.0 || 58.2.0
+  - expo-modules-jsi@58.0.19 || 58.0.23 || 58.0.24
+  - expo@58.1.0
   - expo-secure-store@58.0.3
   - expo-status-bar@58.0.5
-  - vitest@5.1.1
+  - vitest@5.1.2
   - "@react-native/babel-plugin-codegen@0.88.1"
   - "@react-native/js-polyfills@0.88.1"
-  - bullmq@6.7.8
-  - electron@45.4.1
+  - bullmq@6.7.10
+  - electron@45.5.0
   - body-parser@2.4.0
   - undici@7.30.2
-  - fast-uri@3.1.9 || 4.2.3
+  - fast-uri@3.1.9 || 4.2.4
   - seroval@1.6.12
   - qs@6.17.1
-  - node-forge@1.4.3
+  - node-forge@1.4.4
   - jose@6.2.18
   - nodemailer@10.6.1
-  - "@types/node@26.6.6"
+  - "@types/node@26.6.11"
+  - "@types/react@19.3.3"
+  - "@changesets/cli@3.1.0"
+  - ioredis@6.1.0
+  - tailwind-merge@3.7.1
   - "@opentelemetry/semantic-conventions@1.45.0"
   - "@opentelemetry/api@1.10.0"
   - "@opentelemetry/context-async-hooks@3.1.1"
@@ -150,8 +155,8 @@ minimumReleaseAgeExclude:
   - "@opentelemetry/instrumentation@0.301.2"
   - "@opentelemetry/instrumentation-http@0.301.2"
   - turbo@2.11.13
-  - dependency-cruiser@18.8.0
-  - vite@8.3.8
+  - dependency-cruiser@18.9.0
+  - vite@8.4.0
   - "@vitejs/plugin-react@6.3.0"
   - "@playwright/test@1.65.1"
   - playwright@1.65.1
@@ -159,7 +164,7 @@ minimumReleaseAgeExclude:
   - "@bull-board/api@9.14.0"
   - "@bull-board/express@9.14.0"
   - "@bull-board/fastify@9.14.0"
-  - "@expo/fingerprint@0.21.8 || 0.21.10"
+  - "@expo/fingerprint@0.21.8 || 0.21.10 || 0.22.0"
   - "@expo/log-box@58.0.14 || 58.0.15"
   - "@expo/schema-utils@58.0.3"
   - supertest@7.3.2

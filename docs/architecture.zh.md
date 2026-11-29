@@ -19,19 +19,19 @@ Agent 法律：[AGENTS.zh.md](../AGENTS.zh.md)。本檔摘要的主題，指南�
 
 | 層 | 預設 | 備選 |
 |---|---|---|
-| Monorepo | pnpm 12.21.0 workspaces + Turborepo 2.11.13 | — |
+| Monorepo | pnpm 12.23.0 workspaces + Turborepo 2.11.13 | — |
 | 語言 | TypeScript 6.0.3 `strict` + `exactOptionalPropertyTypes` | TypeScript 7 要等 dependency-cruiser 支援該 compiler API |
-| Web / admin | Vite 8.3 + React 19.3 + TanStack Router + TanStack Query + Tailwind CSS 4 | 產品需要 SSR 才考慮 Next.js |
-| 桌面 | Electron 44 + electron-vite 6.0.0 + Vite 8 | electron-vite 6 是 npm `latest`；回滾是 Vite 7 + electron-vite 5 |
-| 流動應用 | Expo 58.0.26 / React Native 0.88.1 / React 19.3 | Expo 58.0.26 與 React Native 0.88.1 都是 npm `latest` |
+| Web / admin | Vite 8.4 + React 19.3 + TanStack Router + TanStack Query + Tailwind CSS 4 | 產品需要 SSR 才考慮 Next.js |
+| 桌面 | Electron 45 + electron-vite 6.0.0 + Vite 8 | electron-vite 6 是 npm `latest`；回滾是 Vite 7 + electron-vite 5 |
+| 流動應用 | Expo 58.1.0 / React Native 0.88.1 / React 19.3 | Expo 58.1.0 與 React Native 0.88.1 都是 npm `latest` |
 | HTTP API | Express 5 adapter（預設） | `HTTP_ADAPTER=fastify` 切 Fastify 5 |
 | 合約 | ts-rest + Zod 4 | — |
 | 資料庫 | Prisma 7.10（`prisma-client` generator、MariaDB adapter、客戶端在 `apps/api/src/generated/prisma`） | `--db` 可改 PostgreSQL 或 SQLite adapter |
-| 佇列 / 快取 | Redis 8.10 + BullMQ；未設 `REDIS_URL` 時用記憶體佇列 | — |
+| 佇列 / 快取 | Redis 8.12 + BullMQ；未設 `REDIS_URL` 時用記憶體佇列 | — |
 | 驗證 | JWT + refresh，經 `IAuthPort`；電郵／密碼與 `+852` OTP | 設齊 `TWILIO_*` 時用 Twilio Messages REST |
 | UI | `@ysk-kit/ui`（AppShell、PageHeader、EmptyState、ErrorBanner、FormField、Spinner、Can） | — |
 | 日誌 | Pino（生產環境 JSON） | — |
-| Lint | Biome 2.5 | — |
+| Lint | Biome 2.6 | — |
 | 測試 | Vitest 5.1、Testing Library、一條 Playwright Chromium smoke | — |
 | 文件 | ts-rest → OpenAPI → Scalar（`GET /docs`） | — |
 | 運行時 | Node 26.13 LTS（Lithium），`engines.node` `>=26.13.1` | 目錄下限 26.13.1（CVE-2026-123863 與 Node 26.13.1 安全版；保留 CVE-2026-111497） |
@@ -51,7 +51,7 @@ ysk-kit/
 │   ├── web/          Vite 8
 │   ├── admin/        Vite 8
 │   ├── mobile/       Expo 58
-│   └── desktop/      Electron 44 + Vite 8
+│   └── desktop/      Electron 45 + Vite 8
 ├── packages/         @ysk-kit/* 程式庫（contracts、sdk、ui、jobs、…）
 ├── modules/          Prisma fragments 與 notes 形狀的產生器例子
 ├── tooling/

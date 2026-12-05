@@ -10,4 +10,5 @@ description: >
 
 Read `docs/skills/index.md` and open only the procedure that matches this task. Law: `AGENTS.md`. Read `docs/agent/NOW.md` first.
 
+Token discipline: run `pnpm ysk-kit context --module <name>` instead of blind file traversal; prefer `pnpm ysk-kit add module --crud` or `pnpm ysk-kit add route` over hand-writing multi-file boilerplate; use `pnpm ysk-kit verify --agent --changed` in inner loops.
 If the product has a fund-protocol doc, follow it. This kit does not ship one; do not invent it here.

@@ -27,8 +27,10 @@ Run after a feature. Law: [AGENTS.md](../../AGENTS.md). Testing: [testing guide]
 **Cross-package only** then run:
 
 ```bash
-pnpm layers && pnpm typecheck && pnpm test && pnpm gen:openapi && pnpm ysk-kit check agent && pnpm ysk-kit check errors && pnpm ysk-kit check docs-budget
+pnpm ysk-kit verify --agent
 ```
+
+(`pnpm ysk-kit verify --agent --changed` during inner-loop edits; equivalent to running `pnpm layers && pnpm typecheck && pnpm test && pnpm gen:openapi && pnpm ysk-kit check agent && pnpm ysk-kit check errors && pnpm ysk-kit check docs-budget` with RTK-style log compression.)
 
 Keep the conversation to a **one-line result**. If this turn already went green and the worktree has not changed again, reuse that result.
 

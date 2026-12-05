@@ -37,7 +37,8 @@ Language: [English](flavors.md) · 中文
 | PHP（或其他 HTTP 客戶端）對接現有 Kit API | **今天用 `php-bridge`**：OpenAPI + 明白 envelope 的產生客戶端 | 把 `apps/api` 或 Prisma 抄進 PHP |
 | 要像素級原生 iOS／Android，或團隊已是 Dart／Kotlin | 將來可選 `mobile-flutter` **或** `mobile-kmp`——有產品付費時擇一 | 同一產品無業務理由同時維 Flutter、KMP 與 Expo |
 | 更小的桌面安裝包／系統 WebView | 將來可選 `desktop-tauri`（仍消費 OpenAPI；不取代 Electron 作為 kit 預設） | 兩個桌面預設（Electron + Tauri） |
-| CPU 熱路徑的密碼學、編解碼或簽章 | 在 `saas`／`desktop`／`gateway`／`trading` 上傳 **`create-ysk-app --with-rust-sidecar`**。Dest `crates/ysk-sidecar` 放在 `ICryptoPort` 背後。不是 flavor。不是 `pnpm worker`。C++ 只用來包既有函式庫 | 把會籍、帳單或租戶規則寫進 Rust／C++。第七種 flavor `rust`。napi-rs |
+| CPU 熱路徑的密碼學、編解碼或簽章（於 Node API） | 在 `saas`／`desktop`／`gateway`／`trading` 上傳 **`create-ysk-app --with-rust-sidecar`**。Dest `crates/ysk-sidecar` 放在 `ICryptoPort` 背後。不是 flavor。不是 `pnpm worker`。C++ 只用來包既有函式庫 | 把會籍、帳單或租戶規則寫進 sidecar |
+| 原生 Rust 主後端開發（`Axum` + `SQLx` + `Tokio`） | 在 `saas`／`desktop`／`gateway`／`trading` 選用 **`create-ysk-app --runtime rust`**（[ADR 0003](../adr/0003-dual-runtime-rust.zh.md)），以 `crates/*` 取代 `apps/api` 並對齊同一套 OpenAPI 與 envelope | 在同一產品同時維護 Node `apps/api` 與 Rust `crates/api` |
 | ML 推論 | Python 行程當**內部 sidecar**；產品 API 仍是 Node | 把 FastAPI 當兄弟公開 API |
 | 合作方／機器流量 | REST envelope + API key（`gateway`） | 公開 gRPC |
 

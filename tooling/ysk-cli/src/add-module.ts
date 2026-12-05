@@ -2,12 +2,14 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { mergePrisma } from './merge-prisma.js';
+import { parseModuleFields, renderRichModuleSlice } from './module-crud-templates.js';
 import {
   ensureMarkerBlock,
   expressRouteInsertBefore,
   insertAfterLastImport,
   insertBeforeMatch,
 } from './patch-text.js';
+import { addRustBackendModule } from './rust-module-generator.js';
 
 const templateDir = join(dirname(fileURLToPath(import.meta.url)), '../templates/module');
 
@@ -57,11 +59,38 @@ const patchFile = (
   }
 };
 
-export const addModule = (
-  root: string,
-  name: string,
-  opts: { prisma: boolean; web: boolean },
-): string[] => {
+export type AddModuleOptions = {
+  prisma: boolean;
+  sqlx?: boolean;
+  web: boolean;
+  crud?: boolean;
+  orgScoped?: boolean;
+  fields?: string;
+  runtime?: 'node' | 'rust';
+};
+
+const readProductMeta = (root: string): { runtime: 'node' | 'rust'; db: string } => {
+  const markerPath = join(root, '.ysk-kit.json');
+  if (existsSync(markerPath)) {
+    try {
+      const m = JSON.parse(readFileSync(markerPath, 'utf8')) as {
+        runtime?: string;
+        db?: string;
+      };
+      return {
+        runtime: m.runtime === 'rust' ? 'rust' : 'node',
+        db: m.db ?? 'mysql',
+      };
+    } catch {
+      /* ignore */
+    }
+  }
+  const hasRustApi =
+    existsSync(join(root, 'crates/api/Cargo.toml')) && !existsSync(join(root, 'apps/api'));
+  return { runtime: hasRustApi ? 'rust' : 'node', db: 'mysql' };
+};
+
+export const addModule = (root: string, name: string, opts: AddModuleOptions): string[] => {
   if (!/^[a-z][a-z0-9-]*$/.test(name)) {
     throw new Error('module name must be kebab/lowercase (e.g. booking)');
   }
@@ -69,68 +98,104 @@ export const addModule = (
   const camel = camelCase(name);
   const vars = { kebab: name, pascal, camel };
   const logs: string[] = [];
+  const meta = readProductMeta(root);
+  const runtime = opts.runtime ?? meta.runtime;
+  const parsedFields = parseModuleFields(pascal, opts.fields);
+  const useRich = Boolean(opts.crud || opts.orgScoped || opts.fields || runtime === 'rust');
+  const rich = useRich
+    ? renderRichModuleSlice({
+        kebab: name,
+        pascal,
+        camel,
+        crud: Boolean(opts.crud),
+        orgScoped: Boolean(opts.orgScoped),
+        fields: parsedFields,
+      })
+    : undefined;
 
   writeNew(
     join(root, 'packages/contracts/src/dto', `${name}.ts`),
-    loadTemplate('dto.ts.tmpl', vars),
+    rich ? (rich.dtoTs ?? '') : loadTemplate('dto.ts.tmpl', vars),
     logs,
   );
   writeNew(
     join(root, 'packages/contracts/src/api', `${name}.ts`),
-    loadTemplate('api.ts.tmpl', vars),
-    logs,
-  );
-  writeNew(
-    join(root, `apps/api/src/modules/${name}/domain/${name}-repository.ts`),
-    loadTemplate('domain-repository.ts.tmpl', vars),
-    logs,
-  );
-  writeNew(
-    join(root, `apps/api/src/modules/${name}/application/${name}-service.ts`),
-    loadTemplate('application-service.ts.tmpl', vars),
-    logs,
-  );
-  writeNew(
-    join(root, `apps/api/src/modules/${name}/infra/memory-${name}-repository.ts`),
-    loadTemplate('memory-repository.ts.tmpl', vars),
-    logs,
-  );
-  writeNew(
-    join(root, `apps/api/src/modules/${name}/infra/prisma-${name}-repository.ts`),
-    loadTemplate('prisma-repository.ts.tmpl', vars),
-    logs,
-  );
-  writeNew(
-    join(root, `apps/api/src/modules/${name}/infra/${name}-router.ts`),
-    loadTemplate('router.ts.tmpl', vars),
-    logs,
-  );
-  writeNew(
-    join(root, `apps/api/src/modules/${name}/infra/${name}.test.ts`),
-    loadTemplate('service.test.ts.tmpl', vars),
-    logs,
-  );
-  writeNew(
-    join(root, `packages/sdk/src/resources/${name}.ts`),
-    loadTemplate('sdk-resource.ts.tmpl', vars),
-    logs,
-  );
-  writeNew(
-    join(root, `packages/web-sdk/src/${name}-hooks.ts`),
-    loadTemplate('web-hooks.ts.tmpl', vars),
+    rich ? (rich.apiTs ?? '') : loadTemplate('api.ts.tmpl', vars),
     logs,
   );
 
-  if (opts.web) {
+  if (runtime === 'rust') {
+    addRustBackendModule(
+      root,
+      {
+        kebab: name,
+        pascal,
+        crud: Boolean(opts.crud),
+        orgScoped: Boolean(opts.orgScoped),
+        sqlx: Boolean(opts.sqlx || opts.prisma),
+        db: meta.db,
+        fields: parsedFields,
+      },
+      logs,
+    );
+  } else {
     writeNew(
-      join(root, `apps/web/src/features/${name}/${name}-page.tsx`),
-      loadTemplate('web-page.tsx.tmpl', vars),
+      join(root, `apps/api/src/modules/${name}/domain/${name}-repository.ts`),
+      rich ? (rich.domainRepoTs ?? '') : loadTemplate('domain-repository.ts.tmpl', vars),
+      logs,
+    );
+    writeNew(
+      join(root, `apps/api/src/modules/${name}/application/${name}-service.ts`),
+      rich ? (rich.serviceTs ?? '') : loadTemplate('application-service.ts.tmpl', vars),
+      logs,
+    );
+    writeNew(
+      join(root, `apps/api/src/modules/${name}/infra/memory-${name}-repository.ts`),
+      rich ? (rich.memoryRepoTs ?? '') : loadTemplate('memory-repository.ts.tmpl', vars),
+      logs,
+    );
+    writeNew(
+      join(root, `apps/api/src/modules/${name}/infra/prisma-${name}-repository.ts`),
+      rich ? (rich.prismaRepoTs ?? '') : loadTemplate('prisma-repository.ts.tmpl', vars),
+      logs,
+    );
+    writeNew(
+      join(root, `apps/api/src/modules/${name}/infra/${name}-router.ts`),
+      rich ? (rich.routerTs ?? '') : loadTemplate('router.ts.tmpl', vars),
+      logs,
+    );
+    writeNew(
+      join(root, `apps/api/src/modules/${name}/infra/${name}.test.ts`),
+      rich ? (rich.serviceTestTs ?? '') : loadTemplate('service.test.ts.tmpl', vars),
       logs,
     );
   }
 
-  if (opts.prisma) {
-    const fragment = loadTemplate('model.prisma.tmpl', vars);
+  if (existsSync(join(root, 'packages/sdk')) || runtime === 'node') {
+    writeNew(
+      join(root, `packages/sdk/src/resources/${name}.ts`),
+      rich ? (rich.sdkTs ?? '') : loadTemplate('sdk-resource.ts.tmpl', vars),
+      logs,
+    );
+  }
+  if (existsSync(join(root, 'packages/web-sdk')) || runtime === 'node') {
+    writeNew(
+      join(root, `packages/web-sdk/src/${name}-hooks.ts`),
+      rich ? (rich.webHooksTs ?? '') : loadTemplate('web-hooks.ts.tmpl', vars),
+      logs,
+    );
+  }
+
+  if (opts.web && (existsSync(join(root, 'apps/web')) || runtime === 'node')) {
+    writeNew(
+      join(root, `apps/web/src/features/${name}/${name}-page.tsx`),
+      rich ? (rich.webPageTsx ?? '') : loadTemplate('web-page.tsx.tmpl', vars),
+      logs,
+    );
+  }
+
+  if (opts.prisma && runtime === 'node') {
+    const fragment = rich ? (rich.prismaModel ?? '') : loadTemplate('model.prisma.tmpl', vars);
     writeNew(join(root, `modules/${name}/prisma/${name}.prisma`), fragment, logs);
     const schemaPath = join(root, 'apps/api/prisma/schema.prisma');
     if (existsSync(schemaPath)) {

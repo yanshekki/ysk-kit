@@ -35,6 +35,7 @@ export type YskKitMarker = {
   flavor: string;
   preset: string;
   db: string;
+  runtime?: string;
 };
 
 export type UpgradeOptions = {
@@ -75,6 +76,7 @@ const readMarker = (productRoot: string): YskKitMarker | undefined => {
     flavor: typeof rec.flavor === 'string' ? rec.flavor : 'unknown',
     preset: typeof rec.preset === 'string' ? rec.preset : 'unknown',
     db: typeof rec.db === 'string' ? rec.db : 'unknown',
+    ...(typeof rec.runtime === 'string' ? { runtime: rec.runtime } : {}),
   };
 };
 

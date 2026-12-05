@@ -3,9 +3,13 @@ import { CAPABILITIES } from './add-capability.js';
 export const HELP = `ysk-kit — generator for YSK Kit products (alias: yskk)
 
 Usage:
-  pnpm ysk-kit add module <kebab-name> [--prisma] [--web] [--no-web]
+  pnpm ysk-kit add module <kebab-name> [--prisma] [--web] [--no-web] [--crud] [--org-scoped] [--fields <spec>]
+  pnpm ysk-kit add route <module> <action> [--method GET|POST|PATCH|DELETE] [--path /v1/...]
   pnpm ysk-kit add <capability>
+  pnpm ysk-kit context [--module <name>] [--contracts] [--json]
+  pnpm ysk-kit verify [--agent] [--changed] [--json]
   pnpm ysk-kit generate openapi
+  pnpm ysk-kit generate rust-contracts
   pnpm ysk-kit upgrade [--dry-run]
   pnpm ysk-kit check agent
   pnpm ysk-kit check errors
@@ -21,10 +25,25 @@ Commands:
       Scaffold one hexagonal HTTP slice: contract, DTO, memory + Prisma
       repositories, Express + Fastify handlers, SDK resource, web-sdk hooks,
       optional Vite page, and a memory-repo service test.
-      --prisma   Merge a title/body/authorId Prisma model (off by default)
-      --web      Write apps/web page (on by default)
-      --no-web   Skip the Vite page
+      --prisma       Merge Prisma model fragment (off by default)
+      --web          Write apps/web page (on by default)
+      --no-web       Skip the Vite page
+      --crud         Generate list + get + create + update + remove slice
+      --org-scoped   Include organizationId tenancy isolation
+      --fields       Comma spec, e.g. "title:string,amount:int,status:enum(DRAFT|PAID)"
       Name must be kebab-case (booking, inventory-item). Path is /v1/<name>.
+
+  add route <module> <action>
+      Append an action route stub across contract, service, handler, and SDK.
+
+  context [--module <name>] [--contracts] [--json]
+      Print a compact (~1 KB) zero-LLM index of enums, DTOs, routes, models,
+      module ports/services, and SDK resources to save agent discovery tokens.
+
+  verify [--agent] [--changed] [--json]
+      Run layers, typecheck, test, OpenAPI, and guardrails with RTK-style
+      output compression (single line when green, deduplicated file:line errors
+      when red; --changed scopes turbo to git-modified packages).
 
   add <capability>
       Merge a catalogued platform capability into the product root.

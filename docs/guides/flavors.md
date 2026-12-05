@@ -37,7 +37,8 @@ The default stack is TypeScript. A different client language is a **flavor (or f
 | PHP (or another HTTP client) against an existing Kit API | **`php-bridge` today**: OpenAPI + envelope-aware generated clients | Copy `apps/api` or Prisma into PHP |
 | Pixel-native iOS/Android chrome, or a Dart/Kotlin team already in place | Optional future `mobile-flutter` **or** `mobile-kmp` — pick one when a product pays for it | Flutter and KMP and Expo in the same product without a business reason |
 | Smaller desktop binary / OS webview | Optional future `desktop-tauri` (still consumes OpenAPI; does not replace Electron as the kit default) | Two desktop defaults (Electron + Tauri) |
-| CPU-hot crypto, codecs, or signing | **`create-ysk-app --with-rust-sidecar`** on `saas` / `desktop` / `gateway` / `trading`. Dest `crates/ysk-sidecar` behind `ICryptoPort`. Not a flavor. Not `pnpm worker`. C++ only to wrap an existing lib | Membership, billing, or tenancy rules in Rust/C++. Seventh flavor `rust`. napi-rs |
+| CPU-hot crypto, codecs, or signing (on Node API) | **`create-ysk-app --with-rust-sidecar`** on `saas` / `desktop` / `gateway` / `trading`. Dest `crates/ysk-sidecar` behind `ICryptoPort`. Not a flavor. Not `pnpm worker`. C++ only to wrap an existing lib | Membership, billing, or tenancy rules in a sidecar |
+| Full native Rust HTTP backend (`Axum` + `SQLx` + `Tokio`) | **`create-ysk-app --runtime rust`** on `saas` / `desktop` / `gateway` / `trading` ([ADR 0003](../adr/0003-dual-runtime-rust.md)). Replaces `apps/api` with `crates/*` speaking the same OpenAPI + envelope | Running both Node `apps/api` and Rust `crates/api` in the same product |
 | ML infer | Python process as an **internal sidecar**; Node remains the product API | FastAPI as a sibling public API |
 | Partner / machine traffic | REST envelope + API keys (`gateway`) | Public gRPC |
 

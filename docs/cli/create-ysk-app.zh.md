@@ -42,6 +42,7 @@ npm 上沒有無 scope 的 `create-ysk-app` 套件。發佈的套件是 `@ysk-ki
 | `--preset` | `thin` \| `full` | `thin` | thin 複製後剝走 llm、billing、organizations、devices。full 保留完整示範。`php-bridge` 與 `static-web3` 忽略此旗標。 |
 | `--db` | `mysql` \| `postgresql` \| `sqlite` | `mysql` | 改寫 Prisma `provider`、`create-prisma.ts` 的 driver adapter、`DATABASE_URL` 與 Compose。SQLite 會去掉 `@db.*` 原生型別。 |
 | `--flavor` | `saas` \| `desktop` \| `gateway` \| `php-bridge` \| `trading` \| `static-web3` | `saas` | 決定複製哪些 app。 |
+| `--runtime` | `node` \| `rust` | `node` | 在帶 API 的 flavor（`saas`、`desktop`、`gateway`、`trading`）選擇 Node.js（`apps/api`）或 Rust 2024（`crates/*`：`Axum 0.8` + `SQLx 0.8` + 記憶體 Port；[ADR 0003](../adr/0003-dual-runtime-rust.zh.md)）。 |
 | `--no-admin` | 旗標 | 包含 admin | 略過 `apps/admin`。flavor 本身已不含 admin 時忽略。gateway 一律包含 admin。 |
 | `--no-mobile` | 旗標 | 包含 mobile | 略過 `apps/mobile`。flavor 本身已不含 mobile 時忽略。 |
 | `--with-rust-sidecar` | 旗標 | 關閉 | 在帶 API 的 flavor 複製 dest 專用 `crates/ysk-sidecar` + `rust-crypto-adapter.ts`。`php-bridge` 與 `static-web3` 忽略。不是 flavor。不是 `pnpm worker`。食譜：[Rust sidecar](../recipes/rust-sidecar.zh.md)。 |

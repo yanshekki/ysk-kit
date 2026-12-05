@@ -1,9 +1,9 @@
-import { initContract } from '@ts-rest/core';
+import { defineContract } from '../contract.js';
 import { CreateRsvpCommandSchema, PaginatedRsvpSchema, RsvpDtoSchema } from '../dto/rsvp.js';
 import { PageQuerySchema } from '../dto/user.js';
 import { ErrSchema, OkSchema } from '../errors/envelope.js';
 
-const c = initContract();
+const c = defineContract();
 
 export const rsvpContract = c.router({
   list: {

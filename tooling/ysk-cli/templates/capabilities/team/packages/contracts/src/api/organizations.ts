@@ -1,5 +1,5 @@
-import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
+import { defineContract } from '../contract.js';
 import {
   AcceptedInviteDtoSchema,
   AcceptInviteCommandSchema,
@@ -12,7 +12,7 @@ import {
 } from '../dto/organization.js';
 import { ErrSchema, OkSchema } from '../errors/envelope.js';
 
-const c = initContract();
+const c = defineContract();
 const orgIdParams = z.object({ organizationId: z.string().uuid() });
 const memberParams = z.object({
   organizationId: z.string().uuid(),

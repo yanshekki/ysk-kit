@@ -62,6 +62,7 @@ const main = async (): Promise<void> => {
     dest: resolve(process.cwd(), resolved.name),
     kitRoot,
     flavor: resolved.flavor,
+    runtime: resolved.runtime,
     db: resolved.db,
     preset: resolved.preset,
     admin: resolved.admin,
@@ -77,9 +78,15 @@ const main = async (): Promise<void> => {
   console.log('  cp .env.example .env');
   if (dbService) console.log(`  docker compose up -d ${dbService}`);
   if (resolved.flavor !== 'php-bridge' && resolved.flavor !== 'static-web3') {
-    console.log('  pnpm db:generate && pnpm db:migrate && pnpm db:seed');
-    console.log('  pnpm ysk-kit add module <kebab> --prisma --web');
-    console.log('  pnpm gen:openapi');
+    if (resolved.runtime === 'rust') {
+      console.log('  cargo test --workspace');
+      console.log('  pnpm ysk-kit add module <kebab> --crud --sqlx --web');
+      console.log('  cargo run -p ysk-api');
+    } else {
+      console.log('  pnpm db:generate && pnpm db:migrate && pnpm db:seed');
+      console.log('  pnpm ysk-kit add module <kebab> --prisma --web');
+      console.log('  pnpm gen:openapi');
+    }
   }
   console.log('  pnpm dev');
   if (resolved.preset === 'thin') {

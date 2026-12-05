@@ -10,4 +10,5 @@ description: >
 
 Read `docs/skills/review-change.md`. Law: `AGENTS.md`. Read `docs/agent/NOW.md` first.
 
+Token discipline: inspect `git diff` plus `pnpm ysk-kit context --contracts` rather than reading untouched modules; offload large slice checks or bilingual `.zh.md` audits to isolated subagents.
 Judge Law (the twelve hard rules and the Do-not list in `AGENTS.md`) and Spec (the dated plan). Do not treat a missing “definition of done” heading as a blocker.

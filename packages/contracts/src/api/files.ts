@@ -1,8 +1,8 @@
-import { initContract } from '@ts-rest/core';
+import { defineContract } from '../contract.js';
 import { PresignDtoSchema, PresignUploadCommandSchema } from '../dto/file.js';
 import { ErrSchema, OkSchema } from '../errors/envelope.js';
 
-const c = initContract();
+const c = defineContract();
 
 export const filesContract = c.router({
   presign: {

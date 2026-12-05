@@ -1,4 +1,4 @@
-import { initContract } from '@ts-rest/core';
+import { defineContract } from '../contract.js';
 import { apiKeysContract } from './api-keys.js';
 import { auditContract } from './audit.js';
 import { authContract } from './auth.js';
@@ -11,7 +11,7 @@ import { notificationsContract } from './notifications.js';
 import { organizationsContract } from './organizations.js';
 import { usersContract } from './users.js';
 
-const c = initContract();
+const c = defineContract();
 
 export const appContract = c.router({
   health: healthContract,

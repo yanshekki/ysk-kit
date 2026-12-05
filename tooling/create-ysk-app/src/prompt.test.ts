@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CreateCancelledError, resolveCreateOptions } from './prompt.js';
-import { FLAVORS, parseArgs } from './scaffold.js';
-import { FLAVOR_ITEMS, LANGUAGE_NOTE } from './wizard-copy.js';
+import { FLAVORS, parseArgs, RUNTIMES } from './scaffold.js';
+import { FLAVOR_ITEMS, LANGUAGE_NOTE, RUNTIME_ITEMS } from './wizard-copy.js';
 
 const scriptedAsk = (answers: string[]) => {
   const calls: string[] = [];
@@ -23,11 +23,13 @@ const asked = (calls: string[], needle: string): boolean =>
   calls.some((question) => question.includes(needle));
 
 describe('wizard copy', () => {
-  it('keeps flavor menu ids in FLAVORS order', () => {
+  it('keeps flavor and runtime menu ids in order', () => {
     expect(FLAVOR_ITEMS.map((item) => item.id)).toEqual([...FLAVORS]);
+    expect(RUNTIME_ITEMS.map((item) => item.id)).toEqual([...RUNTIMES]);
   });
 
-  it('educates sidecar opt-in and keeps Tauri deferred', () => {
+  it('educates --runtime node|rust, sidecar opt-in, and keeps Tauri deferred', () => {
+    expect(LANGUAGE_NOTE).toContain('--runtime rust');
     expect(LANGUAGE_NOTE).toContain('--with-rust-sidecar');
     expect(LANGUAGE_NOTE).toContain('Tauri, Flutter, and Kotlin Multiplatform are deferred');
   });
@@ -38,9 +40,16 @@ describe('parseArgs explicit flags', () => {
     const parsed = parseArgs(['app', '--flavor', 'desktop']);
     expect(parsed.explicit.flavor).toBe(true);
     expect(parsed.explicit.db).toBe(false);
+    expect(parsed.explicit.runtime).toBe(false);
     expect(parsed.flavor).toBe('desktop');
+    expect(parsed.runtime).toBe('node');
     expect(parsed.db).toBe('mysql');
     expect(parsed.yes).toBe(false);
+  });
+
+  it('detects --runtime rust and --runtime=rust', () => {
+    expect(parseArgs(['app', '--runtime', 'rust']).runtime).toBe('rust');
+    expect(parseArgs(['app', '--runtime=rust']).explicit.runtime).toBe(true);
   });
 
   it('detects --yes and -y', () => {
@@ -74,6 +83,7 @@ describe('resolveCreateOptions', () => {
     expect(resolved).toEqual({
       name: 'clinic',
       flavor: 'saas',
+      runtime: 'node',
       db: 'mysql',
       preset: 'thin',
       admin: true,
@@ -85,7 +95,7 @@ describe('resolveCreateOptions', () => {
   it('does not ask when --yes', async () => {
     const { ask, calls } = scriptedAsk(['should-not-run']);
     const resolved = await resolveCreateOptions(
-      parseArgs(['clinic', '--yes', '--flavor', 'desktop']),
+      parseArgs(['clinic', '--yes', '--flavor', 'desktop', '--runtime', 'rust']),
       {
         tty: true,
         ask,
@@ -93,12 +103,13 @@ describe('resolveCreateOptions', () => {
     );
     expect(calls).toEqual([]);
     expect(resolved.flavor).toBe('desktop');
+    expect(resolved.runtime).toBe('rust');
     expect(resolved.db).toBe('mysql');
     expect(resolved.preset).toBe('thin');
     expect(resolved.rustSidecar).toBe(false);
   });
 
-  it('honours --yes --with-rust-sidecar on API flavors and ignores it on php-bridge', async () => {
+  it('honours --yes --with-rust-sidecar on Node API flavors and ignores it on rust or php-bridge', async () => {
     const { ask, calls } = scriptedAsk(['should-not-run']);
     const on = await resolveCreateOptions(
       parseArgs(['clinic', '--yes', '--flavor', 'gateway', '--with-rust-sidecar']),
@@ -106,6 +117,19 @@ describe('resolveCreateOptions', () => {
     );
     expect(calls).toEqual([]);
     expect(on.rustSidecar).toBe(true);
+    const onRust = await resolveCreateOptions(
+      parseArgs([
+        'clinic',
+        '--yes',
+        '--flavor',
+        'gateway',
+        '--runtime',
+        'rust',
+        '--with-rust-sidecar',
+      ]),
+      { tty: true, ask },
+    );
+    expect(onRust.rustSidecar).toBe(false);
     const skipped = await resolveCreateOptions(
       parseArgs(['bridge', '--yes', '--flavor', 'php-bridge', '--with-rust-sidecar']),
       { tty: true, ask },
@@ -113,18 +137,20 @@ describe('resolveCreateOptions', () => {
     expect(skipped.rustSidecar).toBe(false);
   });
 
-  it('asks flavor, preset, and db for gateway and skips admin/mobile', async () => {
-    const { ask, calls } = scriptedAsk(['gateway', '', 'full', 'sqlite', 'yes']);
+  it('asks flavor, runtime, preset, and db for gateway and skips admin/mobile', async () => {
+    const { ask, calls } = scriptedAsk(['gateway', 'node', '', 'full', 'sqlite', 'yes']);
     const resolved = await resolveCreateOptions(parseArgs(['clinic']), { tty: true, ask });
     expect(resolved).toEqual({
       name: 'clinic',
       flavor: 'gateway',
+      runtime: 'node',
       db: 'sqlite',
       preset: 'full',
       admin: true,
       mobile: true,
       rustSidecar: false,
     });
+    expect(asked(calls, 'Runtime (1–2 or node|rust)')).toBe(true);
     expect(asked(calls, 'Include Rust sidecar?')).toBe(true);
     expect(asked(calls, 'Rust sidecar: no')).toBe(true);
     expect(asked(calls, 'Include admin?')).toBe(false);
@@ -133,10 +159,20 @@ describe('resolveCreateOptions', () => {
     expect(hasLanguageNote(calls)).toBe(true);
   });
 
-  it('skips preset and db prompts for php-bridge', async () => {
+  it('selects Rust runtime via menu number 2 and skips sidecar prompt', async () => {
+    const { ask, calls } = scriptedAsk(['gateway', '2', 'thin', 'sqlite', 'yes']);
+    const resolved = await resolveCreateOptions(parseArgs(['rust-gw']), { tty: true, ask });
+    expect(resolved.runtime).toBe('rust');
+    expect(resolved.rustSidecar).toBe(false);
+    expect(asked(calls, 'Include Rust sidecar?')).toBe(false);
+    expect(asked(calls, 'n/a (rust runtime)')).toBe(true);
+  });
+
+  it('skips runtime, preset, and db prompts for php-bridge', async () => {
     const { ask, calls } = scriptedAsk(['php-bridge', 'yes']);
     const resolved = await resolveCreateOptions(parseArgs(['bridge']), { tty: true, ask });
     expect(resolved.flavor).toBe('php-bridge');
+    expect(resolved.runtime).toBe('node');
     expect(resolved.preset).toBe('thin');
     expect(resolved.db).toBe('mysql');
     expect(resolved.rustSidecar).toBe(false);
@@ -149,14 +185,14 @@ describe('resolveCreateOptions', () => {
   });
 
   it('asks admin and mobile for saas', async () => {
-    const { ask } = scriptedAsk(['saas', '', 'thin', 'mysql', 'n', 'yes', 'yes']);
+    const { ask } = scriptedAsk(['saas', '', '', 'thin', 'mysql', 'n', 'yes', 'yes']);
     const resolved = await resolveCreateOptions(parseArgs(['clinic']), { tty: true, ask });
     expect(resolved.admin).toBe(false);
     expect(resolved.mobile).toBe(true);
   });
 
   it('does not re-ask explicit flavor', async () => {
-    const { ask, calls } = scriptedAsk(['', 'full', 'postgresql', '']);
+    const { ask, calls } = scriptedAsk(['', '', 'full', 'postgresql', '']);
     const resolved = await resolveCreateOptions(parseArgs(['clinic', '--flavor', 'desktop']), {
       tty: true,
       ask,
@@ -169,7 +205,7 @@ describe('resolveCreateOptions', () => {
   });
 
   it('prompts for a missing name on tty', async () => {
-    const { ask } = scriptedAsk(['my-clinic', 'saas', '', '', '', '', '', '']);
+    const { ask } = scriptedAsk(['my-clinic', 'saas', '', '', '', '', '', '', '']);
     const resolved = await resolveCreateOptions(parseArgs([]), { tty: true, ask });
     expect(resolved.name).toBe('my-clinic');
     expect(resolved.preset).toBe('thin');
@@ -179,7 +215,7 @@ describe('resolveCreateOptions', () => {
   });
 
   it('aborts without resolved options when Proceed is no', async () => {
-    const { ask, calls } = scriptedAsk(['saas', '', 'thin', 'mysql', 'yes', 'yes', 'no']);
+    const { ask, calls } = scriptedAsk(['saas', '', '', 'thin', 'mysql', 'yes', 'yes', 'no']);
     await expect(
       resolveCreateOptions(parseArgs(['clinic']), { tty: true, ask }),
     ).rejects.toBeInstanceOf(CreateCancelledError);
@@ -195,11 +231,12 @@ describe('resolveCreateOptions', () => {
   });
 
   it('maps flavor number 1 and preset/db numbers', async () => {
-    const { ask } = scriptedAsk(['1', '', '2', '3', 'yes', 'n', 'yes']);
+    const { ask } = scriptedAsk(['1', '1', '', '2', '3', 'yes', 'n', 'yes']);
     const resolved = await resolveCreateOptions(parseArgs(['clinic']), { tty: true, ask });
     expect(resolved).toEqual({
       name: 'clinic',
       flavor: 'saas',
+      runtime: 'node',
       preset: 'full',
       db: 'sqlite',
       admin: true,
@@ -209,7 +246,7 @@ describe('resolveCreateOptions', () => {
   });
 
   it('accepts flavor slugs at the numbered menu', async () => {
-    const { ask } = scriptedAsk(['trading', '', 'thin', 'mysql', 'yes']);
+    const { ask } = scriptedAsk(['trading', '', '', 'thin', 'mysql', 'yes']);
     const resolved = await resolveCreateOptions(parseArgs(['venue']), { tty: true, ask });
     expect(resolved.flavor).toBe('trading');
     expect(resolved.preset).toBe('thin');
@@ -231,7 +268,7 @@ describe('resolveCreateOptions', () => {
   });
 
   it('opts into the sidecar on TTY yes and skips the question when the flag is explicit', async () => {
-    const opted = scriptedAsk(['gateway', 'yes', 'thin', 'mysql', 'yes']);
+    const opted = scriptedAsk(['gateway', 'node', 'yes', 'thin', 'mysql', 'yes']);
     const resolved = await resolveCreateOptions(parseArgs(['clinic']), {
       tty: true,
       ask: opted.ask,
@@ -239,7 +276,7 @@ describe('resolveCreateOptions', () => {
     expect(resolved.rustSidecar).toBe(true);
     expect(asked(opted.calls, 'Rust sidecar: yes')).toBe(true);
 
-    const flagged = scriptedAsk(['thin', 'mysql', 'yes']);
+    const flagged = scriptedAsk(['node', 'thin', 'mysql', 'yes']);
     const withFlag = await resolveCreateOptions(
       parseArgs(['clinic', '--flavor', 'desktop', '--with-rust-sidecar']),
       { tty: true, ask: flagged.ask },

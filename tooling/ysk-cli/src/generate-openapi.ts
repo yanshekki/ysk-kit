@@ -11,6 +11,9 @@ export const generateOpenApi = (root: string): string => {
   return out;
 };
 
+const formatKey = (key: string): string =>
+  /^[A-Za-z_][A-Za-z0-9_-]*$/.test(key) ? key : JSON.stringify(key);
+
 const stringifyYaml = (value: unknown, indent = 0): string => {
   const pad = '  '.repeat(indent);
   if (value === null || value === undefined) return 'null';
@@ -33,14 +36,15 @@ const stringifyYaml = (value: unknown, indent = 0): string => {
     if (entries.length === 0) return '{}';
     return entries
       .map(([k, v]) => {
+        const keyOut = formatKey(k);
         const nested = stringifyYaml(v, indent + 1);
         if (v && typeof v === 'object' && !Array.isArray(v)) {
-          return `${pad}${k}:\n${nested}`;
+          return `${pad}${keyOut}:\n${nested}`;
         }
         if (Array.isArray(v) && v.length > 0 && typeof v[0] === 'object') {
-          return `${pad}${k}:\n${nested}`;
+          return `${pad}${keyOut}:\n${nested}`;
         }
-        return `${pad}${k}: ${nested}`;
+        return `${pad}${keyOut}: ${nested}`;
       })
       .join('\n');
   }

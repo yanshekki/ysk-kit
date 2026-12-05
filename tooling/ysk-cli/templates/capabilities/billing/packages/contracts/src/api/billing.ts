@@ -1,5 +1,5 @@
-import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
+import { defineContract } from '../contract.js';
 import {
   BillingPlanDtoSchema,
   CancelCommandSchema,
@@ -12,7 +12,7 @@ import {
 } from '../dto/billing.js';
 import { ErrSchema, OkSchema } from '../errors/envelope.js';
 
-const c = initContract();
+const c = defineContract();
 
 export const billingContract = c.router({
   plans: {

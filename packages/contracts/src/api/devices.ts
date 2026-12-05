@@ -1,9 +1,9 @@
-import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
+import { defineContract } from '../contract.js';
 import { DeviceDtoSchema, RegisterDeviceCommandSchema } from '../dto/device.js';
 import { ErrSchema, OkSchema } from '../errors/envelope.js';
 
-const c = initContract();
+const c = defineContract();
 
 export const devicesContract = c.router({
   list: {

@@ -1,5 +1,5 @@
-import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
+import { defineContract } from '../contract.js';
 import {
   ApiKeyDtoSchema,
   CreateApiKeyCommandSchema,
@@ -7,7 +7,7 @@ import {
 } from '../dto/api-key.js';
 import { ErrSchema, OkSchema } from '../errors/envelope.js';
 
-const c = initContract();
+const c = defineContract();
 
 export const apiKeysContract = c.router({
   list: {

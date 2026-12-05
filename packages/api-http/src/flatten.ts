@@ -8,6 +8,9 @@ export type ContractRoute = {
   query?: z.ZodType;
   body?: z.ZodType;
   pathParams?: z.ZodType;
+  responses?: Record<number | string, z.ZodType>;
+  summary?: string;
+  description?: string;
 };
 
 export type ContractRouter = {

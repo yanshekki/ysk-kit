@@ -1,5 +1,5 @@
-import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
+import { defineContract } from '../contract.js';
 import {
   CreateTicketCommandSchema,
   PaginatedTicketSchema,
@@ -9,7 +9,7 @@ import {
 } from '../dto/ticket.js';
 import { ErrSchema, OkSchema } from '../errors/envelope.js';
 
-const c = initContract();
+const c = defineContract();
 
 export const ticketContract = c.router({
   list: {

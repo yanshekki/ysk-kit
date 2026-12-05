@@ -1,4 +1,4 @@
-import { initContract } from '@ts-rest/core';
+import { defineContract } from '../contract.js';
 import { z } from 'zod';
 import {
   Create{{pascal}}CommandSchema,
@@ -8,7 +8,7 @@ import {
 import { PageQuerySchema } from '../dto/user.js';
 import { ErrSchema, OkSchema } from '../errors/envelope.js';
 
-const c = initContract();
+const c = defineContract();
 
 export const {{camel}}Contract = c.router({
   list: {

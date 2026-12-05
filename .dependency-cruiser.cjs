@@ -25,7 +25,7 @@ module.exports = {
       severity: 'error',
       from: { path: '^packages/contracts' },
       to: {
-        path: '^(apps/|packages/(sdk|ui|web-sdk|api-express|db-prisma|logger|application|ui-logic|config))',
+        path: '^(apps/|packages/(?!contracts(/|$)))',
       },
     },
     {
@@ -37,10 +37,22 @@ module.exports = {
     },
     {
       name: 'domain-no-infra',
-      comment: 'domain folders may not import Express, Prisma, or infra.',
+      comment: 'domain folders may not import Express, Fastify, Prisma, React, BullMQ, or infra.',
       severity: 'error',
-      from: { path: 'modules/.*/domain' },
-      to: { path: '(express|fastify|@prisma|@ysk-kit/db-prisma|/infra/)' },
+      from: { path: 'modules/.*/domain', pathNot: '\\.test\\.tsx?$' },
+      to: {
+        path: '(^express|^fastify|@prisma|@ysk-kit/db-prisma|^react|^bullmq|@ysk-kit/jobs|/infra/)',
+      },
+    },
+    {
+      name: 'application-no-infra',
+      comment:
+        'application folders may not import Express, Fastify, Prisma, React, BullMQ, or infra.',
+      severity: 'error',
+      from: { path: 'modules/.*/application', pathNot: '\\.test\\.tsx?$' },
+      to: {
+        path: '(^express|^fastify|@prisma|@ysk-kit/db-prisma|^react|^bullmq|@ysk-kit/jobs|/infra/)',
+      },
     },
   ],
   options: {

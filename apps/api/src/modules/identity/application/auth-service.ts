@@ -32,7 +32,7 @@ import type { IPasswordResetRepository } from '../domain/password-reset-reposito
 import type { ISessionRepository } from '../domain/session-repository';
 import type { UserRecord } from '../domain/user';
 import type { IUserRepository } from '../domain/user-repository';
-import { toUserDto } from '../infra/user-mapper';
+import { toUserDto } from './to-user-dto';
 
 const REFRESH_TTL_MS = 1000 * 60 * 60 * 24 * 14;
 const OTP_MAX_ATTEMPTS = 5;

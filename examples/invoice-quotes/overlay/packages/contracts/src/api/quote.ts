@@ -1,10 +1,10 @@
-import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
+import { defineContract } from '../contract.js';
 import { CreateQuoteCommandSchema, PaginatedQuoteSchema, QuoteDtoSchema } from '../dto/quote.js';
 import { PageQuerySchema } from '../dto/user.js';
 import { ErrSchema, OkSchema } from '../errors/envelope.js';
 
-const c = initContract();
+const c = defineContract();
 
 export const quoteContract = c.router({
   list: {

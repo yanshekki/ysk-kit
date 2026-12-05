@@ -16,6 +16,10 @@ Options:
       Default: mysql. Rewrites Prisma provider, driver adapter, and Compose.
   --flavor saas|desktop|gateway|php-bridge|trading|static-web3
       Default: saas. Selects which apps are copied.
+  --runtime node|rust
+      Default: node. On API flavors (saas, desktop, gateway, trading), choose
+      Node.js (apps/api: Express/Fastify + Prisma) or Rust 2024 (crates/*:
+      Axum + SQLx + in-memory ports) speaking the same OpenAPI + envelope.
   --no-admin
       Skip apps/admin (ignored by gateway, php-bridge, trading, static-web3,
       desktop).

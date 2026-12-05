@@ -15,10 +15,10 @@ describe('addModule', () => {
   it('clones a complete hexagonal slice and contract', () => {
     const root = mkdtempSync(join(tmpdir(), 'ysk-mod-'));
     writeTree(root, {
-      'packages/contracts/src/api/index.ts': `import { initContract } from '@ts-rest/core';
+      'packages/contracts/src/api/index.ts': `import { defineContract } from '../contract.js';
 import { healthContract } from './health';
 
-const c = initContract();
+const c = defineContract();
 
 export const appContract = c.router({
   health: healthContract,
@@ -134,10 +134,10 @@ export const router = createRouter({ routeTree });
   it('mounts Express routes before errorHandler', () => {
     const root = mkdtempSync(join(tmpdir(), 'ysk-mod-err-'));
     writeTree(root, {
-      'packages/contracts/src/api/index.ts': `import { initContract } from '@ts-rest/core';
+      'packages/contracts/src/api/index.ts': `import { defineContract } from '../contract.js';
 import { healthContract } from './health';
 
-const c = initContract();
+const c = defineContract();
 
 export const appContract = c.router({
   health: healthContract,
@@ -182,5 +182,36 @@ export const createApp = (input: { userService: never }) => {
     expect(
       readFileSync(join(root, 'apps/api/src/modules/booking/infra/booking.test.ts'), 'utf8'),
     ).toContain('UNAUTHENTICATED');
+  });
+
+  it('generates full CRUD, custom fields (with as-const enum), and org-scoping without TS enum', () => {
+    const root = mkdtempSync(join(tmpdir(), 'ysk-mod-crud-'));
+    writeTree(root, {
+      'packages/contracts/src/api/index.ts': `import { defineContract } from '../contract.js';\nconst c = defineContract();\nexport const appContract = c.router({});\n`,
+      'packages/contracts/src/dto/index.ts': '',
+      'apps/api/prisma/schema.prisma': 'generator client {}\n',
+    });
+    addModule(root, 'invoice', {
+      prisma: true,
+      web: true,
+      crud: true,
+      orgScoped: true,
+      fields: 'title:string,amount:int,status:enum(DRAFT|PAID)',
+    });
+    const dto = readFileSync(join(root, 'packages/contracts/src/dto/invoice.ts'), 'utf8');
+    expect(dto).toContain('export const InvoiceStatus = {');
+    expect(dto).toContain('as const;');
+    expect(dto).not.toMatch(/\benum\s+InvoiceStatus/);
+    expect(dto).toContain('UpdateInvoiceCommandSchema');
+    expect(dto).toContain('organizationId: z.string().uuid()');
+
+    const api = readFileSync(join(root, 'packages/contracts/src/api/invoice.ts'), 'utf8');
+    expect(api).toContain("method: 'PATCH'");
+    expect(api).toContain("method: 'DELETE'");
+    expect(api).toContain("path: '/v1/invoice/:id'");
+
+    const schema = readFileSync(join(root, 'apps/api/prisma/schema.prisma'), 'utf8');
+    expect(schema).toContain('enum InvoiceStatus');
+    expect(schema).toContain('organizationId String');
   });
 });

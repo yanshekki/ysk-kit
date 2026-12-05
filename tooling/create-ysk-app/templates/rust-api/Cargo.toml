@@ -1,0 +1,43 @@
+[workspace]
+resolver = "3"
+members = [
+  "crates/contracts",
+  "crates/domain",
+  "crates/application",
+  "crates/infra",
+  "crates/api",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+unwrap_used = "warn"
+
+[workspace.dependencies]
+ysk-contracts = { path = "crates/contracts" }
+ysk-domain = { path = "crates/domain" }
+ysk-application = { path = "crates/application" }
+ysk-infra = { path = "crates/infra" }
+axum = "0.8"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal", "sync", "time"] }
+tower = { version = "0.5", features = ["util"] }
+tower-http = { version = "0.6", features = ["cors", "set-header", "trace"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["v4", "serde"] }
+argon2 = "0.5"
+aes-gcm = "0.10"
+hmac = "0.12"
+sha2 = "0.10"
+base64 = "0.22"
+getrandom = "0.2"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["json", "env-filter"] }
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "macros", "migrate", "tls-rustls-ring"] }

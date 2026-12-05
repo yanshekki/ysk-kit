@@ -44,7 +44,7 @@ Language: [English](upgrade-kit.md) · 中文
 
    `--repo-only --online` 就是 CI 跑的內容。不要加 Trivy。不要發明靜態 npm registry token（npm Trusted Publishing／OIDC 即可）。
 
-4. **分類。** 符合 engines 與 peers 的安全 patch／minor → 升。Major 或破壞 peer → 暫緩等使用者批准。暫緩例子：TypeScript **7**、Prisma **8**（`latest` 仍是 RC）。Electron **45** 已批准並在本 kit。既有 `@ts-rest/core` `3.53.0-rc.1` 維持；不要引入**新的**預發佈。
+4. **分類。** 符合 engines 與 peers 的安全 patch／minor → 升。Major 或破壞 peer → 暫緩等使用者批准。暫緩例子：TypeScript **7**、Prisma **8**（`latest` 仍是 RC）。Electron **45** 已批准並在本 kit。`@ts-rest/core` 已於 v1.7.0 由倉內 `defineContract` 取代；不要重新引入它或任何**新的**預發佈。
 
 5. **一條分支。** 安全 bump 與緊急漏洞修補放同一條。公開 `@ysk-kit/*` 有使用者可見改動時，用 lockstep patch changeset。`main` 上只有已合併的 Dependabot、沒有產品／文件／AGENTS 工作，**不必**單獨發佈。
 

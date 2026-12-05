@@ -25,13 +25,14 @@ Do not mkdir `apps/api/src/modules/<name>` by hand.
 | Input | Required | Notes |
 |---|---|---|
 | Kebab name | yes | `booking`, `inventory-item`. Must match `^[a-z][a-z0-9-]*$` |
-| `--prisma` | usually | Merge a `title` / `body` / `authorId` model; extend afterwards |
+| `--prisma` / `--sqlx` | usually | `--prisma` merges a Prisma model fragment; `--sqlx` scaffolds Rust `crates/*` slice + SQLx migration on `--runtime rust` |
+| `--crud` / `--fields <spec>` / `--org-scoped` | no | `--crud` emits 5 CRUD routes; `--fields` types DTOs + DB + UI; `--org-scoped` enforces `organizationId` tenancy |
 | `--web` / `--no-web` | no | `--web` is the default. Use `--no-web` when there is no Vite app |
 
 ## Steps
 
-1. Pick the kebab-case name. Do not create folders by hand.
-2. `pnpm ysk-kit add module <name> --prisma --web` (or `--no-web`).
+1. Pick the kebab-case name. Do not create folders by hand. (To add one extra endpoint onto an existing module, use `pnpm ysk-kit add route <module> <action>` instead.)
+2. `pnpm ysk-kit add module <name> --prisma --web [--crud --fields "<spec>" --org-scoped]` (or `--sqlx` on `--runtime rust`; `--no-web` without Vite).
 3. Extend DTO, command, and Prisma fields in `@ysk-kit/contracts` and the Prisma model. Keep `OkSchema` / `ErrSchema`.
 4. Put rules in `application/<name>-service.ts`.
 5. Keep Prisma in `infra/`. Clients use `@ysk-kit/sdk` / `@ysk-kit/web-sdk` only.
@@ -43,7 +44,7 @@ Do not mkdir `apps/api/src/modules/<name>` by hand.
 
 ```bash
 pnpm --filter @ysk-kit/api exec vitest run src/modules/<name>
-pnpm layers && pnpm typecheck && pnpm test && pnpm gen:openapi && pnpm ysk-kit check agent
+pnpm ysk-kit verify --agent
 ```
 
 - [ ] Slice files came from the generator (no parallel tree)

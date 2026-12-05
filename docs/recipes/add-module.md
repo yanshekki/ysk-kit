@@ -7,22 +7,29 @@ For humans and agents. Law: [AGENTS.md](../../AGENTS.md). CLI flags: [ysk-kit](.
 ## Command
 
 ```bash
+# Minimal list + create slice
 pnpm ysk-kit add module appointment --prisma --web
+
+# Full 5-endpoint CRUD + typed fields + org tenancy
+pnpm ysk-kit add module appointment --prisma --web --crud --org-scoped --fields "title:string,amount:int,status:enum(DRAFT|PAID)"
+
+# On --runtime rust products (SQLx + Axum + TS contracts/SDK/web)
+pnpm ysk-kit add module appointment --crud --fields "title:string,amount:int" --sqlx --web
+
 pnpm db:migrate
-pnpm gen:openapi
-pnpm layers && pnpm typecheck && pnpm test
+pnpm ysk-kit verify --agent
 ```
 
-Use a kebab-case name (`appointment`, `note`, `inventory-item`). The URL is `/v1/<name>`. The Prisma model is PascalCase of that name.
+Use a kebab-case name (`appointment`, `note`, `inventory-item`). The URL is `/v1/<name>`. The Prisma model is PascalCase of that name. Need one extra endpoint on an existing module? Run `pnpm ysk-kit add route <module> <action> --method POST --path /v1/...`.
 
-`--web` is on by default. `--no-web` skips the Vite page. `--prisma` merges a `title` / `body` / `authorId` model.
+`--web` is on by default. `--no-web` skips the Vite page. `--prisma` merges a model fragment (`--crud` / `--fields` / `--org-scoped` customize the generated slice; `--sqlx` emits the Rust slice and SQLx migration).
 
 ## What the generator writes
 
 | Path | Role |
 |---|---|
-| `packages/contracts/src/dto/<name>.ts` | DTO + create command |
-| `packages/contracts/src/api/<name>.ts` | ts-rest list + create, `OkSchema` / `ErrSchema` |
+| `packages/contracts/src/dto/<name>.ts` | DTO + commands + `as const` enums |
+| `packages/contracts/src/api/<name>.ts` | `defineContract` routes, `OkSchema` / `ErrSchema` |
 | `apps/api/src/modules/<name>/domain/` | Repository port |
 | `apps/api/src/modules/<name>/application/` | Service — **put business rules here** |
 | `apps/api/src/modules/<name>/infra/` | Memory + Prisma repos, `HttpHandler` map, Express register, service test |
@@ -47,9 +54,10 @@ The notes-shaped tree under `modules/notes` documents the template. This reposit
 
 ```text
 Follow AGENTS.md.
+Run pnpm ysk-kit context first.
 Add a <name> module with fields <...>.
-Use: pnpm ysk-kit add module <name> --prisma --web
-Then fill business rules in application/ and the Prisma model.
+Use: pnpm ysk-kit add module <name> --prisma --web --crud --fields "<spec>"
+Then fill business rules in application/.
 Do not invent folders. Do not add TypeScript enums.
-Run pnpm layers && pnpm typecheck && pnpm test && pnpm gen:openapi.
+Run pnpm ysk-kit verify --agent.
 ```

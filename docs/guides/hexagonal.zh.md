@@ -24,16 +24,18 @@ HTTP adapter → application → domain ports
 
 | 層 | 可以 import | 不可 import |
 |---|---|---|
-| domain | `@ysk-kit/domain-kernel`、`@ysk-kit/contracts` | Express、Fastify、Prisma、React、BullMQ |
-| application | domain、contracts | Prisma、HTTP 框架、React |
+| domain | `@ysk-kit/domain-kernel`、`@ysk-kit/contracts` | Express、Fastify、Prisma、React、BullMQ、`infra/` |
+| application | domain、contracts | `infra/`、Prisma、HTTP 框架、React、BullMQ |
 | infra | 實作 port 所需的一切 | React、`@ysk-kit/ui` |
 | web / admin / mobile / desktop | `@ysk-kit/sdk`、`@ysk-kit/web-sdk`、`@ysk-kit/ui`、`@ysk-kit/contracts` | Prisma、Express、Fastify、`@ysk-kit/auth`、jobs、mail、push、AWS SDK、`@ysk-kit/observability` |
 
-`pnpm layers` 執行 dependency-cruiser（`.dependency-cruiser.cjs`）。常見失敗：
+`pnpm layers` 執行 dependency-cruiser（`.dependency-cruiser.cjs`，含 `domain-no-infra` 與 `application-no-infra`）。常見失敗：
 
 - Vite 頁面 import `@prisma/client` 或 `apps/api/src/generated`。
-- domain 檔案 import `infra/`。
+- domain 或 application 檔案 import `infra/`。
 - contracts import `@ysk-kit/sdk`。
+
+在 `--runtime rust` 產品（[ADR 0003](../adr/0003-dual-runtime-rust.zh.md)）中，Cargo 以五個 crate（`crates/contracts`、`crates/domain`、`crates/application`、`crates/infra`、`crates/api`）在編譯期強制同一套六角分層，而 `pnpm ysk-kit check agent`（`rust-layer-boundary`）亦禁止 `crates/domain` 與 `crates/application` 引用 `axum`、`sqlx`、`ysk_infra`、`ysk_api` 或 `unsafe`。
 
 修正方法是把 import 移到正確的層，而不是放寬規則。程序：[fix-layers skill](../skills/fix-layers.zh.md)。
 

@@ -11,7 +11,7 @@ Aligned with `.env.example`. Copy to `.env` for local runs. Never commit secrets
 | `API_PUBLIC_URL` | Absolute API URL for clients and OpenAPI. |
 | `WEB_PUBLIC_URL` | Web origin; password-reset and invite links. |
 | `ADMIN_PUBLIC_URL` | Admin origin. |
-| `DATABASE_URL` | Prisma connection string. |
+| `DATABASE_URL` | Prisma connection string (or SQLx connection string on `--runtime rust` products). |
 | `JWT_SECRET` | Access-token HMAC secret. At least 8 characters in development. Production requires 32 or more and rejects `change-me-in-dev-only`. |
 | `JWT_ACCESS_TTL` | Access-token lifetime (default `15m`). |
 | `OTP_TTL_SECONDS` | Phone/admin OTP lifetime (default 300). |
@@ -28,6 +28,7 @@ Aligned with `.env.example`. Copy to `.env` for local runs. Never commit secrets
 | `LLM_QUOTA_WINDOW_MS` | LLM quota window (default 3600000). |
 | `HTTP_ADAPTER` | `express` (default) or `fastify`. |
 | `CRYPTO_MASTER_KEY` | 64 hex chars for AES-256-GCM. |
+| `CRYPTO_ADAPTER` | Optional `rust` on Node API flavors scaffolded with `--with-rust-sidecar` (after `cargo build --release` in `crates/ysk-sidecar`); omit for default Node `@ysk-kit/crypto`. |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` | SMS OTP. All three required in production. |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | Traces. Empty → OTel traces off. Jaeger OTLP HTTP is `http://localhost:4318`. |
 | `OTEL_EXPORTER_OTLP_METRICS_ENDPOINT` | Metrics. Do not reuse the traces URL for Jaeger (traces only). |

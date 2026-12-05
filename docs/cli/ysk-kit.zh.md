@@ -31,7 +31,11 @@ pnpm ysk-kit upgrade [--dry-run]
 
 | 旗標 | 預設 | 作用 |
 |---|---|---|
-| `--prisma` | 關閉 | 把 `title` / `body` / `authorId` model 合併進 `apps/api/prisma/schema.prisma`，並寫出 `modules/<name>/prisma/<name>.prisma` |
+| `--prisma` | 關閉 | 把 model 合併進 `apps/api/prisma/schema.prisma`，並寫出 `modules/<name>/prisma/<name>.prisma` |
+| `--sqlx` | 關閉 | 當存在 `crates/`（`--runtime rust`）時，產生 Rust `crates/{domain,application,infra,api}` 切片與 SQLx 遷移檔 |
+| `--crud` | 關閉 | 產生完整五端點 CRUD（`list`、`get`、`create`、`update`、`remove`），而非只產生 `list` + `create` |
+| `--fields <spec>` | `title:string,body:string` | 以逗號分隔的欄位規格（例如 `title:string,amount:int,active:boolean,dueAt:datetime?,status:enum(DRAFT\|PAID)`），同步輸出至 Zod DTO、Prisma／SQLx、service、記憶體 repo 與 UI |
+| `--org-scoped` | 關閉 | 在 `application/` 自動加入 `organizationId` 租戶隔離與成員權限檢查 |
 | `--web` | 開啟 | 寫出 `apps/web/src/features/<name>/<name>-page.tsx` |
 | `--no-web` | — | 略過 Vite 頁面 |
 
@@ -39,8 +43,8 @@ pnpm ysk-kit upgrade [--dry-run]
 
 | 路徑 | 職責 |
 |---|---|
-| `packages/contracts/src/dto/<name>.ts` | DTO + create command |
-| `packages/contracts/src/api/<name>.ts` | ts-rest list + create，`OkSchema` / `ErrSchema` |
+| `packages/contracts/src/dto/<name>.ts` | DTO + commands + `as const` enum |
+| `packages/contracts/src/api/<name>.ts` | `defineContract` 路由，`OkSchema` / `ErrSchema` |
 | `apps/api/src/modules/<name>/domain/` | Repository port |
 | `apps/api/src/modules/<name>/application/` | Service |
 | `apps/api/src/modules/<name>/infra/` | 記憶體 + Prisma repo、`HttpHandler` map、Express 註冊、service 測試 |
@@ -49,15 +53,55 @@ pnpm ysk-kit upgrade [--dry-run]
 
 檔案存在時，命令亦會修補 `appContract`、`apps/api/src/app.ts`、`app-fastify.ts`、`composition.ts`、`main.ts` 與 `create-memory-input.ts`。Express 路由掛在 `errorHandler` 之前。同一名稱再跑一次，對已有檔案是空操作。
 
-產生之後：若需要更多欄位就改 Prisma model，規則放在 `application/`，然後：
+產生之後：若需要更多欄位就改 Prisma／SQLx model，規則放在 `application/`，然後：
 
 ```bash
 pnpm db:migrate
-pnpm gen:openapi
-pnpm layers && pnpm typecheck && pnpm test
+pnpm ysk-kit verify --agent
 ```
 
 操作手冊：[add-module](../recipes/add-module.zh.md)。
+
+## `ysk-kit add route`
+
+在既有模組上單點串接一條新端點（`<action>`），同步更新 `packages/contracts/src/api/<module>.ts`、`apps/api/src/modules/<module>/application/`、`infra/` 與 `packages/sdk/src/resources/<module>.ts`。
+
+```text
+pnpm ysk-kit add route <module> <action> [--method GET|POST|PATCH|DELETE] [--path /v1/...]
+```
+
+## `ysk-kit context`
+
+輸出精簡（約 1–2 KiB）、確定性、零 LLM 呼叫的工作區索引（enum、DTO、`defineContract` 路由、Prisma／SQLx model、模組 port／service、SDK 資源與啟用的 skills），讓 AI agent 不必逐檔閱讀即可定位。
+
+```text
+pnpm ysk-kit context
+pnpm ysk-kit context --module identity
+pnpm ysk-kit context --contracts
+pnpm ysk-kit context --json
+```
+
+| 旗標 | 作用 |
+|---|---|
+| `--module <name>` | 僅輸出單一模組的 DTO、路由、port 與檔案 |
+| `--contracts` | 僅輸出合約 enum、DTO、錯誤碼與路由 |
+| `--json` | 輸出機器可讀 JSON |
+
+## `ysk-kit verify`
+
+執行完整驗證鏈（`pnpm layers`、`pnpm typecheck`、`pnpm test`、`pnpm gen:openapi`、`check agent`、`check errors`、`check docs-budget`，存在 `Cargo.toml` 時一併執行 `cargo test --workspace`），並提供 RTK 風格日誌壓縮：全綠時只印一行摘要，失敗時印出已去重的 `file:line` 診斷。
+
+```text
+pnpm ysk-kit verify --agent
+pnpm ysk-kit verify --agent --changed
+pnpm ysk-kit verify --json
+```
+
+| 旗標 | 作用 |
+|---|---|
+| `--agent` | 把多個執行器日誌壓縮為單行通過摘要或去重的 `file:line` 錯誤 |
+| `--changed` | 開發迴圈期間，將 `turbo typecheck` 與 `turbo test` 限定於相對 `HEAD`／`origin/main` 有修改的套件 |
+| `--json` | 輸出 `{ ok, durationMs, steps, errors }` |
 
 ## `ysk-kit add <capability>`
 
@@ -92,7 +136,15 @@ pnpm layers && pnpm typecheck && pnpm test
 
 ## `ysk-kit generate openapi`
 
-讀取 ts-rest `appContract`，寫出 `docs/openapi.yaml`。等價命令：`pnpm gen:openapi`。
+讀取 `appContract`（`defineContract`），寫出完整 OpenAPI 3.1 `docs/openapi.yaml`（包含 `OkSchema`／`ErrSchema` 回應 JSON Schema、`path` 與展開的 `query` 參數，以及 `BearerAuth` 安全定義）。等價命令：`pnpm gen:openapi`。
+
+## `ysk-kit generate rust-contracts`
+
+直接由 `@ysk-kit/contracts` 產生 `crates/contracts/src/generated.rs`（`serde` struct、enum 與路由常數），使 `--runtime rust` 後端與 TypeScript 合約保持鎖步一致。
+
+```text
+pnpm ysk-kit generate rust-contracts
+```
 
 ## `ysk-kit upgrade`
 
@@ -141,6 +193,7 @@ pnpm ysk-kit check agent
 | `agents-md-budget` | 產品根底下每個 `AGENTS.md` | UTF-8 合計超過 24 KiB |
 | `docs-budget` | README Unreleased、CHANGELOG 新區、`plan: lean` 檔、git index | Unreleased 儲存格超過 800 字；`<!-- docs-budget-new -->` 與 `<!-- docs-budget-legacy -->` 之間出現禁止句子；精簡計劃超過 8 KiB；git-add 了 `docs/qa/**/*.png` |
 | `rust-sidecar-boundary` | 若存在 `crates/ysk-sidecar/Cargo.toml` 與 create-app crate 模板 | 依賴 axum／actix-web／warp；README 沒提 `ICryptoPort`；`src/main.rs` 有 `unsafe` |
+| `rust-layer-boundary` | 若存在 `crates/domain/src/**`、`crates/application/src/**` | 引入 `axum::`、`sqlx::`、`ysk_infra::`、`ysk_api::`，或使用 `unsafe` |
 
 略過：`*.test.ts` / `*.test.tsx`、註解行、`node_modules`、`dist`、`generated`、`coverage`。Prisma schema 的 `enum UserStatus` 在 `.prisma` 檔，不是 TypeScript，不會掃描。
 
@@ -163,6 +216,7 @@ pnpm ysk-kit check errors
 | `application-throw-plain-error` | `**/application/**`（`.ts`／`.tsx`） | `throw new Error(` — 改拋 `AppError` |
 | `console-in-api` | `apps/api/**` | `console.log`／`console.error`／`console.warn`／`console.debug`／`console.info` |
 | `log-process-env` | `apps/**`、`packages/**` | `JSON.stringify(process.env)` 或 `logger.*(… process.env` |
+| `rust-handler-unwrap` | `crates/api/src/**`（非測試 `.rs`） | Axum handler 內呼叫 `.unwrap()` — 應改回傳 `ApiError` |
 
 略過：`*.test.ts`／`*.test.tsx`、註解行、`node_modules`、`dist`、`generated`、`coverage`。允許的 console：`apps/api/src/infra/seed.ts`。CI 會跑此掃描。Doctor 把發現列為**警告**。程序：[error-log-review](../skills/error-log-review.zh.md)。
 
@@ -198,7 +252,7 @@ pnpm ysk-kit check supply --json
 
 | 規則 | 標記什麼 |
 |---|---|
-| `runtime-below-floor` | 主機／CLI 的 Node 或 PHP 低於目錄該線下限（CVE-2026-123863／CVE-2026-111497、php2shell） |
+| `runtime-below-floor` | 主機／CLI 的 Node、PHP 或 Rust（`rust-toolchain.toml`／`rustc`）低於目錄該線下限（CVE-2026-123863／CVE-2026-111497、php2shell、Rust 下限） |
 | `constraint-below-floor` | `engines.node` 或 composer `require.php` 仍允許易受攻擊的 patch |
 | `runtime-eol` | PHP ≤8.1（上游沒有修補） |
 | `compromised-package` | lockfile 名稱@version 在目錄 IOC 種子內 |

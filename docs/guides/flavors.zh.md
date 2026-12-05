@@ -2,16 +2,16 @@
 
 Language: [English](flavors.md) · 中文
 
-`--flavor` 決定 `create-ysk-app` 複製哪些 app。其後 `--preset` 再剝走可選能力。`--no-admin` / `--no-mobile` 只在該 flavor 仍然包含那些 app 時生效。
+`--flavor` 決定 `create-ysk-app` 複製哪些 app。`--runtime node|rust` 決定帶 API 的 flavor 使用哪種後端執行環境。其後 `--preset` 再剝走可選能力。`--no-admin` / `--no-mobile` 只在該 flavor 仍然包含那些 app 時生效。
 
-| Flavor | api | web | admin | mobile | desktop | worker | `--preset` | `--no-admin` | `--no-mobile` | `--db` |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `saas` | 有 | 有 | 有 | 有 | 無 | 有 | 套用 | 生效 | 生效 | 套用 |
-| `desktop` | 有 | 無 | 無 | 無 | 有 | 有 | 套用 | 忽略 | 忽略 | 套用 |
-| `gateway` | 有 | 無 | 必定 | 無 | 無 | 有 | 套用 | 忽略 | 忽略 | 套用 |
-| `php-bridge` | 無 | 無 | 無 | 無 | 無 | 無 | 忽略 | 忽略 | 忽略 | 忽略 |
-| `trading` | 有 | 有 | 無 | 無 | 無 | 有 | 套用 | 忽略 | 忽略 | 套用 |
-| `static-web3` | 無 | 有 | 無 | 無 | 無 | 無 | 忽略 | 忽略 | 忽略 | 忽略 |
+| Flavor | api | `--runtime` | web | admin | mobile | desktop | worker | `--preset` | `--no-admin` | `--no-mobile` | `--db` |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `saas` | 有 | `node` \| `rust` | 有 | 有 | 有 | 無 | 有 | 套用 | 生效 | 生效 | 套用 |
+| `desktop` | 有 | `node` \| `rust` | 無 | 無 | 無 | 有 | 有 | 套用 | 忽略 | 忽略 | 套用 |
+| `gateway` | 有 | `node` \| `rust` | 無 | 必定 | 無 | 無 | 有 | 套用 | 忽略 | 忽略 | 套用 |
+| `php-bridge` | 無 | 忽略 | 無 | 無 | 無 | 無 | 無 | 忽略 | 忽略 | 忽略 | 忽略 |
+| `trading` | 有 | `node` \| `rust` | 有 | 無 | 無 | 無 | 有 | 套用 | 忽略 | 忽略 | 套用 |
+| `static-web3` | 無 | 忽略 | 有 | 無 | 無 | 無 | 無 | 忽略 | 忽略 | 忽略 | 忽略 |
 
 ## 各 flavor 的用途
 
@@ -29,7 +29,7 @@ Language: [English](flavors.md) · 中文
 
 ## 客戶端語言選擇
 
-預設堆疊是 TypeScript。換成另一種客戶端語言是 **flavor（或將來的 flavor）加 OpenAPI codegen**，不是第二套 domain。法律：[ADR 0002](../adr/0002-polyglot-clients.zh.md)。Kit 的 TypeScript 應用仍然呼叫 `@ysk-kit/sdk`；它們不會因此改用 raw `fetch`。
+預設堆疊是 TypeScript。換成另一種客戶端語言是 **flavor（或將來的 flavor）加 OpenAPI codegen**，不是第二套 domain。法律：[ADR 0002](../adr/0002-polyglot-clients.zh.md) 與 [ADR 0003](../adr/0003-dual-runtime-rust.zh.md)。Kit 的 TypeScript 應用仍然呼叫 `@ysk-kit/sdk`；它們不會因此改用 raw `fetch`。
 
 | 需求 | 選擇 | 不要 |
 |---|---|---|

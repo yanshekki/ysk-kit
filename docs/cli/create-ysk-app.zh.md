@@ -12,7 +12,7 @@ npm create @ysk-kit/app <name> [options]
 
 npm 上沒有無 scope 的 `create-ysk-app` 套件。發佈的套件是 `@ysk-kit/create-app`；bin 名稱是 `create-ysk-app`。
 
-在 kit checkout 入面，CLI 複製呢棵樹。從 npm 安裝時，會把 tag `v{version}` 解成 commit SHA，下載該 commit 的壓縮檔，再核對解壓後的 `package.json` 名稱與版本。
+在 kit checkout 內，CLI 複製這棵樹。從 npm 安裝時，會把 tag `v{version}` 解成 commit SHA，下載該 commit 的壓縮檔，再核對解壓後的 `package.json` 名稱與版本。
 
 在非 TTY 缺少 `<name>` 會列印 `--help` 並以狀態 1 結束。未知 `--flavor` 丟出 `not in this phase`。
 
@@ -22,12 +22,12 @@ npm 上沒有無 scope 的 `create-ysk-app` 套件。發佈的套件是 `@ysk-ki
 
 1. 產品名稱。
 2. 產品形態 — flavor `1`–`6` **或** slug（`saas`、`desktop`、`gateway`、`php-bridge`、`trading`、`static-web3`），每項附適用於／避免何時／權衡。
-3. 客戶端語言說明：預設 TypeScript；`php-bridge` 用於 OpenAPI + PHP／TS 客戶端；可選 `--with-rust-sidecar`（不是 flavor）；Tauri／Flutter／KMP 已延後（[ADR 0002](../adr/0002-polyglot-clients.zh.md)）——精靈只教育，不搭那些樹。
-4. 可選 Rust sidecar — 只在帶 API 的 flavor（`saas`、`desktop`、`gateway`、`trading`）問 yes／no。預設 **no**。空白 Enter 是 no。`php-bridge` 與 `static-web3` 跳過。
+3. 後端與客戶端語言說明，並在帶 API 的 flavor（`saas`、`desktop`、`gateway`、`trading`）提問 **Backend runtime**（`1`–`2` 或 `node` \| `rust`，預設 `node`）：`node` 產生 Express 5／Fastify 5 + Prisma 7；`rust` 產生 Rust 2024 `crates/*`（`Axum 0.8` + `SQLx 0.8` + Tokio；[ADR 0003](../adr/0003-dual-runtime-rust.zh.md)）。`php-bridge` 用於 OpenAPI + PHP／TS 客戶端；Tauri／Flutter／KMP 維持延後（[ADR 0002](../adr/0002-polyglot-clients.zh.md)）。
+4. 可選 Rust sidecar — 只在 Node API flavor（`--runtime node` 配 `saas`、`desktop`、`gateway`、`trading`）問 yes／no。預設 **no**。空白 Enter 是 no。`--runtime rust`、`php-bridge` 與 `static-web3` 跳過。
 5. 能力深度 — `thin` \| `full`（編號或 slug）。`php-bridge` 與 `static-web3` 跳過。
 6. 資料庫 — `mysql` \| `postgresql` \| `sqlite`（編號或 slug）。同樣 flavor 跳過。
 7. 表面（只限 saas）— admin 與 mobile yes／no，並說明後果（`--no-admin`／`--no-mobile`）。
-8. 確認摘要（含 `Rust sidecar: yes|no|n/a`）。Proceed `no` **不寫檔**就退出。Proceed 空白 Enter 是 yes。
+8. 確認摘要（含 `Runtime: node|rust|n/a` 與 `Rust sidecar: yes|no|n/a`）。Proceed `no` **不寫檔**就退出。Proceed 空白 Enter 是 yes。
 
 空輸入保留已記錄的預設。命令列已有的旗標不會再問；語言說明仍會出現。TTY 字串只用英文。
 
@@ -78,7 +78,7 @@ pnpm ysk-kit add push
 
 ## 產生之後
 
-CLI 會列印下一步。典型 Node flavor：
+CLI 會列印下一步。典型 Node flavor（`--runtime node`，預設）：
 
 ```bash
 cd <name>
@@ -89,6 +89,18 @@ pnpm db:generate && pnpm db:migrate && pnpm db:seed
 pnpm ysk-kit add module <kebab> --prisma --web
 pnpm gen:openapi
 pnpm dev
+```
+
+典型 Rust 後端 flavor（`--runtime rust`）：
+
+```bash
+cd <name>
+pnpm install
+cp .env.example .env
+docker compose up -d mysql    # sqlite 可略過
+cargo test --workspace
+pnpm ysk-kit add module <kebab> --crud --sqlx --web
+cargo run -p ysk-api
 ```
 
 產生出來的產品獲得 `.ysk-kit.json`、`README.md` 與 `README.zh.md`。種子帳戶：`admin@ysk.hk` / `ysk-admin-dev`。以 `pnpm ysk-kit upgrade` 更新 kit 護欄（[指南](../guides/upgrade.zh.md)）。

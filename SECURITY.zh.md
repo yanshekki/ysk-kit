@@ -8,7 +8,8 @@ YSK Kit 的漏洞請寄到 [email@ysk.hk](mailto:email@ysk.hk)。請附上套件
 
 | 版本 | 狀態 |
 |---|---|
-| 1.0.x | 支援 |
+| 1.7.x | 支援 |
+| < 1.7.0 | 不再支援 |
 
 ## 生產環境
 
@@ -23,4 +24,4 @@ IP 速率限制在單一行程內是記憶體。設了 `REDIS_URL` 之後，多�
 
 ## 供應鏈
 
-GitHub Actions 釘在 commit SHA。`.github/workflows/release.yml` 發佈 npm 時只使用 npm Trusted Publishing（OIDC），並要求 provenance。工作流程不傳入靜態 npm 憑證。Dependabot 每週為 npm、Actions 與 Docker 開更新 PR。
+GitHub Actions 釘在 commit SHA。`.github/workflows/release.yml` 發佈 npm 時只使用 npm Trusted Publishing（OIDC），並要求 provenance。工作流程不傳入靜態 npm 憑證。`pnpm ysk-kit check supply` 會對照內建安全目錄盤點 Node、PHP、Rust 工具鏈、lockfile 與 Actions SHA 釘選，而產生的 Rust 工作區亦強制設定 `unsafe_code = "forbid"`。Dependabot 每週為 npm、Actions 與 Docker 開更新 PR。

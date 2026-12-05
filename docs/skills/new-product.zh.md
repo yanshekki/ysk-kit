@@ -26,6 +26,7 @@ Language: [English](new-product.md) · 中文
 |---|---|---|
 | 產品名稱 | 是 | — |
 | `--flavor` | 否 | `saas` |
+| `--runtime` | 否 | `node`（帶 API 的 flavor 可選 `node` \| `rust`） |
 | `--preset` | 否 | `thin` |
 | `--db` | 否 | `mysql` |
 | `--yes` | agent：是 | 略過 TTY 提問 |
@@ -42,7 +43,8 @@ Agent 請傳旗標，不要等 TTY 提問。人類在 TTY 會遇到編號引導�
 | 只做 PHP／TS envelope 客戶端 | `php-bridge` |
 | API + web，產品自有市場數據 | `trading` |
 | Vite web，沒有 Prisma | `static-web3` |
-| CPU 熱路徑 crypto sidecar（不是 flavor） | 帶 API 的 flavor + `--with-rust-sidecar`（[食譜](../recipes/rust-sidecar.zh.md)） |
+| 原生 Rust HTTP 主後端（`Axum 0.8` + `SQLx 0.8`） | 帶 API 的 flavor + `--runtime rust`（[ADR 0003](../adr/0003-dual-runtime-rust.zh.md)） |
+| Node API 的 CPU 熱路徑 crypto sidecar（不是 flavor） | 帶 API 的 flavor + `--with-rust-sidecar`（[食譜](../recipes/rust-sidecar.zh.md)） |
 
 見 [flavors](../guides/flavors.zh.md)。Agent 傳 `--flavor`／`--preset`／`--db`；不要等 TTY。sidecar 預設關閉；產品需要時才傳旗標。
 

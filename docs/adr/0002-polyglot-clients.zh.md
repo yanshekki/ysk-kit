@@ -72,4 +72,4 @@ Expo 與 Electron 仍是唯一客戶端故事。非 TS 呼叫者自己對 OpenAP
 - Agent 用 [flavors](../guides/flavors.zh.md) 揀語言（今天是 `php-bridge`；將來才有其他客戶端 flavor），而不是 fork `application/`。
 - 產生出來的 PHP、Swift 或 Dart 客戶端若跳過 envelope unwrap，與 TypeScript `fetch('/v1/…')` 同屬錯誤。
 - 加入 Tauri、Flutter、KMP 或 `gen:client --lang` 需要獨立計劃、（如有）合約與驗證。本 ADR 不授權那些樹。
-- Express 與 Fastify 仍然是 HTTP 伺服器。Hono、Nest、Next 與 Drizzle 仍非預設（ts-rest 釘選見 [ADR 0001](0001-ts-rest.zh.md)）。
+- Express 與 Fastify 仍然是 Node HTTP 伺服器，而 `create-ysk-app --runtime rust`（2026-12-05，見 [ADR 0003](0003-dual-runtime-rust.zh.md)）提供 Axum 0.8 + SQLx 0.8 作為取代 `apps/api` 的單一後端執行環境（絕非與 Node 並存的第二個公開 API）。Hono、Nest、Next 與 Drizzle 仍非預設（由 ts-rest 退場至 `defineContract` 見 [ADR 0001](0001-ts-rest.zh.md)）。

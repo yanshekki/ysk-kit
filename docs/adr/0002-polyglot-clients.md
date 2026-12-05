@@ -72,4 +72,4 @@ Status: **accepted**. User-facing choice: `create-ysk-app --with-rust-sidecar` (
 - Agents choose language with [flavors](../guides/flavors.md) (`php-bridge` today; future client flavors), not by forking `application/`.
 - A generated PHP, Swift, or Dart client that skips envelope unwrap is a bug, same as a TypeScript `fetch('/v1/…')`.
 - Adding Tauri, Flutter, KMP, or `gen:client --lang` needs its own plan, contracts (if any), and verification. This ADR does not authorise those trees.
-- Express and Fastify remain the HTTP servers. Hono, Nest, Next, and Drizzle stay non-defaults ([ADR 0001](0001-ts-rest.md) for the ts-rest pin).
+- Express and Fastify remain the Node HTTP servers, while `create-ysk-app --runtime rust` (2026-12-05, [ADR 0003](0003-dual-runtime-rust.md)) provides Axum 0.8 + SQLx 0.8 as an alternative sole backend runtime replacing `apps/api` (never a sibling second API alongside Node). Hono, Nest, Next, and Drizzle stay non-defaults ([ADR 0001](0001-ts-rest.md) for the `defineContract` exit from ts-rest).

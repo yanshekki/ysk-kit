@@ -1,5 +1,5 @@
 ---
-description: Contracts package — DTOs and ts-rest only
+description: Contracts package — DTOs and defineContract routes only
 globs: packages/contracts/**/*
 alwaysApply: false
 ---

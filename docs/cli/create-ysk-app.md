@@ -22,12 +22,12 @@ On a TTY, omitted choices are prompted with a numbered guided wizard (English co
 
 1. Product name.
 2. Product shape — flavor `1`–`6` **or** slug (`saas`, `desktop`, `gateway`, `php-bridge`, `trading`, `static-web3`), each with best-for / avoid-when / tradeoffs.
-3. Client language note: default TypeScript; `php-bridge` for OpenAPI + PHP/TS clients; optional `--with-rust-sidecar` (not a flavor); Tauri / Flutter / KMP are deferred ([ADR 0002](../adr/0002-polyglot-clients.md)) — the wizard educates and does not scaffold those trees.
-4. Optional Rust sidecar — yes/no on API flavors only (`saas`, `desktop`, `gateway`, `trading`). Default **no**. Empty Enter is no. Skipped for `php-bridge` and `static-web3`.
+3. Backend & client language note, followed by **Backend runtime** (`1`–`2` or `node` \| `rust`, default `node`) on API flavors (`saas`, `desktop`, `gateway`, `trading`): `node` scaffolds Express 5 / Fastify 5 + Prisma 7; `rust` scaffolds Rust 2024 `crates/*` (`Axum 0.8` + `SQLx 0.8` + Tokio; [ADR 0003](../adr/0003-dual-runtime-rust.md)). `php-bridge` emits OpenAPI + PHP/TS clients; Tauri / Flutter / KMP stay deferred ([ADR 0002](../adr/0002-polyglot-clients.md)).
+4. Optional Rust sidecar — yes/no on Node API flavors only (`--runtime node` on `saas`, `desktop`, `gateway`, `trading`). Default **no**. Empty Enter is no. Skipped for `--runtime rust`, `php-bridge`, and `static-web3`.
 5. Capability depth — `thin` \| `full` (number or slug). Skipped for `php-bridge` and `static-web3`.
 6. Database — `mysql` \| `postgresql` \| `sqlite` (number or slug). Skipped for the same flavors.
 7. Surfaces (saas only) — admin and mobile yes/no, with implications (`--no-admin` / `--no-mobile`).
-8. Confirm summary (includes `Rust sidecar: yes|no|n/a`). Proceed `no` exits **without writing files**. Empty Enter on Proceed is yes.
+8. Confirm summary (includes `Runtime: node|rust|n/a` and `Rust sidecar: yes|no|n/a`). Proceed `no` exits **without writing files**. Empty Enter on Proceed is yes.
 
 Empty input keeps the documented default. Flags already on the command line are not asked again; the language note still appears. TTY strings are English only.
 
@@ -78,7 +78,7 @@ Copied `docs/openapi.yaml` still describes the living kit until you run `pnpm ge
 
 ## After create
 
-The CLI prints next steps. Typical Node flavor:
+The CLI prints next steps. Typical Node flavor (`--runtime node`, default):
 
 ```bash
 cd <name>
@@ -89,6 +89,18 @@ pnpm db:generate && pnpm db:migrate && pnpm db:seed
 pnpm ysk-kit add module <kebab> --prisma --web
 pnpm gen:openapi
 pnpm dev
+```
+
+Typical Rust backend flavor (`--runtime rust`):
+
+```bash
+cd <name>
+pnpm install
+cp .env.example .env
+docker compose up -d mysql    # skip for sqlite
+cargo test --workspace
+pnpm ysk-kit add module <kebab> --crud --sqlx --web
+cargo run -p ysk-api
 ```
 
 Generated products receive `.ysk-kit.json`, `README.md`, and `README.zh.md`. Seed accounts: `admin@ysk.hk` / `ysk-admin-dev`. Refresh kit guardrails with `pnpm ysk-kit upgrade` ([guide](../guides/upgrade.md)).

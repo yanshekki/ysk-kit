@@ -2,7 +2,7 @@
 name: contract-change
 description: >
   先改 YSK Kit 合約：破壞性變更表、gen:openapi diff（可選 oasdiff）、棄用、新錯誤碼、鎖定同步 changeset bump。
-  編輯 packages/contracts、ts-rest 路徑、DTO、錯誤碼、OpenAPI，或客戶端可見欄位時使用。
+  編輯 packages/contracts、defineContract 路由、DTO、錯誤碼、OpenAPI，或客戶端可見欄位時使用。
   中文：合約、OpenAPI、破壞性變更、錯誤碼、changeset。
   不要用於沒有 DTO／路徑改動的 application 規則，或 Prisma SQL（用 db-migration）。
 ---
@@ -11,7 +11,7 @@ description: >
 
 Language: [English](contract-change.md) · 中文
 
-`@ysk-kit/contracts` 是 enum、DTO、錯誤碼與 ts-rest 路徑的唯一來源。法律：[AGENTS.zh.md](../../AGENTS.zh.md)。相關：[envelope-api](envelope-api.zh.md)、[add-module](add-module.zh.md)、[db-migration](db-migration.zh.md)。
+`@ysk-kit/contracts` 是 enum、DTO、錯誤碼與 `defineContract` 路由的唯一來源。法律：[AGENTS.zh.md](../../AGENTS.zh.md)。相關：[envelope-api](envelope-api.zh.md)、[add-module](add-module.zh.md)、[db-migration](db-migration.zh.md)。
 
 ## 觸發
 
@@ -45,7 +45,7 @@ Language: [English](contract-change.md) · 中文
 ## 步驟
 
 1. 用表分類改動。若屬破壞性，停下來問，除非使用者已經批准。
-2. **先**改 `@ysk-kit/contracts`：DTO、`as const` + Zod（不要 TypeScript `enum`）、`OkSchema`／`ErrSchema`、ts-rest 路徑。新錯誤碼放進 `packages/contracts/src/errors/codes.ts` **以及** `messages.ts` 的 `ERROR_MESSAGE`（`zh-HK` + `en`）。`AppError` HTTP 狀態在 `packages/domain-kernel/src/index.ts` 的 `HTTP_STATUS`。
+2. **先**改 `@ysk-kit/contracts`：DTO、`as const` + Zod（不要 TypeScript `enum`）、`OkSchema`／`ErrSchema`、`defineContract` 路由。新錯誤碼放進 `packages/contracts/src/errors/codes.ts` **以及** `messages.ts` 的 `ERROR_MESSAGE`（`zh-HK` + `en`）。`AppError` HTTP 狀態在 `packages/domain-kernel/src/index.ts` 的 `HTTP_STATUS`。當存在 `crates/contracts`（`--runtime rust`）時，一併執行 `pnpm ysk-kit generate rust-contracts`。
 3. 更新 SDK resource／web-sdk hooks／capability 模板，使模板化時與活樹 byte-match。
 4. `pnpm gen:openapi`。然後：
 
@@ -120,4 +120,4 @@ Consumers: SDK / web-sdk / templates / examples
 - OpenAPI Initiative — <https://spec.openapis.org/oas/latest.html>
 - oasdiff（可選 CLI） — <https://github.com/tufin/oasdiff>
 - Changesets versioning — <https://github.com/changesets/changesets>
-- ts-rest 合約作為真相來源 — [架構](../architecture.zh.md)
+- `defineContract` 合約作為真相來源 — [架構](../architecture.zh.md)

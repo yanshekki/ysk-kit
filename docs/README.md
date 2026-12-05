@@ -20,7 +20,7 @@ Public manuals for YSK Kit. A reader who has never seen this repository should b
 | Read the phase diary | [History](history.md) |
 | Report a vulnerability | [Security](../SECURITY.md) |
 | See what is planned | [Product direction](product-plan.md) |
-| Read an architecture decision | [ADR 0001: ts-rest](adr/0001-ts-rest.md), [ADR 0002: polyglot clients](adr/0002-polyglot-clients.md) |
+| Read an architecture decision | [ADR 0001: defineContract (ts-rest exit)](adr/0001-ts-rest.md), [ADR 0002: polyglot clients](adr/0002-polyglot-clients.md), [ADR 0003: dual-runtime Rust](adr/0003-dual-runtime-rust.md) |
 | Contribute documentation | [Contributing](contributing.md) |
 
 Generated OpenAPI lives at [`openapi.yaml`](openapi.yaml) (`GET /openapi.json` on a running API). It is produced by `pnpm gen:openapi` and is not translated.

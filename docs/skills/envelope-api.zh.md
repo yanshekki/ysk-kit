@@ -46,8 +46,8 @@ Language: [English](envelope-api.md) · 中文
 **新** code 需要 `codes.ts` + `ERROR_MESSAGE`（`zh-HK` **與** `en`）+ `HTTP_STATUS`。兩個 locale 必須同步。
 
 3. 若傳輸是 JSON，它就是 envelope 路由——包括單一資源。
-4. 若傳輸不能是 JSON，必須屬於：LLM SSE、發票 PDF 302、`GET /docs`、`GET /openapi.json`。任何新例外都寫在這四項旁邊，留在 ts-rest 之外，而且**先問使用者**。
-5. **Webhook 風格 JSON（不經 ts-rest，仍是 envelope）。** Stripe `POST /v1/billing/webhook` 回 `{ ok: true, data: { received: true } }`，但要在 JSON parser **之前**掛 `express.raw`／Fastify `parseAs: 'buffer'`，讓 HMAC 看到原始 bytes。就*路由*而言與四個例外同一家族，回應形狀仍是 envelope。跟隨 [webhook-handling](webhook-handling.zh.md)。不要把這些放上 ts-rest。
+4. 若傳輸不能是 JSON，必須屬於：LLM SSE、發票 PDF 302、`GET /docs`、`GET /openapi.json`。任何新例外都寫在這四項旁邊，留在 `defineContract` 之外，而且**先問使用者**。
+5. **Webhook 風格 JSON（不經 `defineContract`，仍是 envelope）。** Stripe `POST /v1/billing/webhook` 回 `{ ok: true, data: { received: true } }`，但要在 JSON parser **之前**掛 `express.raw`／Fastify `parseAs: 'buffer'`，讓 HMAC 看到原始 bytes。就*路由*而言與四個例外同一家族，回應形狀仍是 envelope。跟隨 [webhook-handling](webhook-handling.zh.md)。不要把這些放上 `defineContract`。
 6. 客戶端呼叫 `@ysk-kit/sdk`。從 `GET /openapi.json` 發現路徑；不要 `fetch`。
 7. [驗證改動](verify-change.zh.md)。
 
@@ -56,7 +56,7 @@ Language: [English](envelope-api.md) · 中文
 - [ ] JSON 夾具顯示 `{ ok: true, data }`／`{ ok: false, error }`
 - [ ] `error.code` 對得上表；`ERROR_MESSAGE` 有 `zh-HK` 與 `en`
 - [ ] 沒有未經使用者批准且未寫進文件的新例外
-- [ ] Webhook 路由維持 envelope + raw-body，不經 ts-rest
+- [ ] Webhook 路由維持 envelope + raw-body，不經 `defineContract`
 - [ ] 客戶端使用 SDK
 
 ## 輸出格式
@@ -80,7 +80,7 @@ Webhook raw-body: yes | n/a
 | `{ success: true, payload }` | `{ ok, data }`／`{ ok, error }` |
 | `res.status(401).json({ message })` | `throw new AppError('UNAUTHENTICATED')` |
 | `ERROR_MESSAGE` 只有英文 | 同一 PR 加 `zh-HK` |
-| Stripe webhook 用 ts-rest handler | raw-body 掛載，envelope ack |
+| Stripe webhook 用 `defineContract` handler | raw-body 掛載，envelope ack |
 
 ## 升級／詢問
 

@@ -3,7 +3,7 @@ import { CAPABILITIES } from './add-capability.js';
 export const HELP = `ysk-kit — generator for YSK Kit products (alias: yskk)
 
 Usage:
-  pnpm ysk-kit add module <kebab-name> [--prisma] [--web] [--no-web] [--crud] [--org-scoped] [--fields <spec>]
+  pnpm ysk-kit add module <kebab-name> [--prisma] [--sqlx] [--web] [--no-web] [--crud] [--org-scoped] [--fields <spec>]
   pnpm ysk-kit add route <module> <action> [--method GET|POST|PATCH|DELETE] [--path /v1/...]
   pnpm ysk-kit add <capability>
   pnpm ysk-kit context [--module <name>] [--contracts] [--json]
@@ -26,6 +26,7 @@ Commands:
       repositories, Express + Fastify handlers, SDK resource, web-sdk hooks,
       optional Vite page, and a memory-repo service test.
       --prisma       Merge Prisma model fragment (off by default)
+      --sqlx         Emit Rust domain/application/infra/axum slice + SQLx migration
       --web          Write apps/web page (on by default)
       --no-web       Skip the Vite page
       --crud         Generate list + get + create + update + remove slice
@@ -54,7 +55,11 @@ Commands:
       not already wire them. A second run is a no-op.
 
   generate openapi
-      Write docs/openapi.yaml from the ts-rest app contract.
+      Write full-fidelity OpenAPI 3.1 docs/openapi.yaml from appContract.
+
+  generate rust-contracts
+      Generate crates/contracts/src/generated.rs serde DTOs + route constants
+      from @ysk-kit/contracts.
 
   upgrade [--dry-run]
       Copy allowlisted guardrail files from this kit checkout into the
@@ -70,8 +75,9 @@ Commands:
       apps, pointer files that dropped AGENTS.md, drifted skill copies,
       root + nested AGENTS.md over 24 KiB, docs-budget (README Unreleased
       length, new CHANGELOG phrases, lean-plan size, git-added QA PNGs),
-      and (when present) a dest ysk-sidecar crate that is not an
-      ICryptoPort adapter. Prints rule id + file:line.
+      Rust hexagonal crate boundaries (ysk-domain / ysk-application), and
+      (when present) a dest ysk-sidecar crate that is not an ICryptoPort
+      adapter. Prints rule id + file:line.
       Exit 1 when anything matches.
 
   check docs-budget
@@ -127,7 +133,7 @@ Environment:
   YSK_ROOT    Product root to patch (default: this repository)
 
 After add module / add capability:
-  pnpm db:migrate && pnpm gen:openapi && pnpm layers && pnpm typecheck && pnpm test && pnpm ysk-kit check agent && pnpm ysk-kit check errors && pnpm ysk-kit check docs-budget
+  pnpm db:migrate && pnpm ysk-kit verify --agent
 
 Manual: docs/cli/ysk-kit.md
 Chinese: docs/cli/ysk-kit.zh.md

@@ -7,10 +7,10 @@ This document is for people who change YSK Kit itself: code, tests, or documenta
 ## Code
 
 1. Read [AGENTS.md](../AGENTS.md) before writing code.
-2. New HTTP resources start with `pnpm ysk-kit add module <kebab> --prisma --web`.
-3. Put business rules in `application/`. Keep Prisma in `infra/`.
+2. New HTTP resources start with `pnpm ysk-kit add module <kebab> --prisma --web` (`--crud --fields <spec> --org-scoped --sqlx` optional).
+3. Put business rules in `application/`. Keep Prisma in `infra/` (and SQLx in `crates/infra` on `--runtime rust`).
 4. When [When to plan](../AGENTS.md#when-to-plan) requires a plan, write `docs/plans/<yyyy-mm-dd>-<slug>.md` first (`pnpm ysk-kit plan <slug>`). Default is lean English. `pnpm ysk-kit plan --check <file>` must pass before implementation.
-5. Before you finish: single package `pnpm --filter <pkg> test`; cross-package `pnpm layers && pnpm typecheck && pnpm test && pnpm gen:openapi && pnpm ysk-kit check agent && pnpm ysk-kit check errors && pnpm ysk-kit check docs-budget`.
+5. Before you finish: single package `pnpm --filter <pkg> test`; cross-package `pnpm ysk-kit verify --agent` (`pnpm layers && pnpm typecheck && pnpm test && pnpm gen:openapi && pnpm ysk-kit check agent && pnpm ysk-kit check errors && pnpm ysk-kit check docs-budget`).
 
 Do not add an industry domain (salon, trading venue, map product) to this kit. Build those in a product repository created by `create-ysk-app`.
 

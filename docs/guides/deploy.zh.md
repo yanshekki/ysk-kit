@@ -36,6 +36,8 @@ pm2 start ecosystem.config.cjs
 
 開發環境可設 `RUN_WORKERS=1`，讓 API 行程同時跑 worker。
 
+在 `--runtime rust` 產品（[ADR 0003](../adr/0003-dual-runtime-rust.zh.md)）中，以 `cargo build --release -p ysk-api` 編譯原生執行檔，並以同一組 `.env` 環境變數（`API_PORT`、`DATABASE_URL`、`JWT_SECRET`）執行 `./target/release/ysk-api`。
+
 ## Adapter 開關
 
 | 變數 | 作用 |

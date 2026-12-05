@@ -16,7 +16,7 @@ Language: [中文](fix-layers.zh.md) · English
 ## Trigger
 
 - `pnpm layers` exited non-zero.
-- dependency-cruiser reported `clients-no-server-infra`, `domain-no-infra`, `api-no-react-ui`, `contracts-leaf`, or `sdk-ui-logic-no-node-react-prisma`.
+- dependency-cruiser reported `clients-no-server-infra`, `domain-no-infra`, `application-no-infra`, `api-no-react-ui`, `contracts-leaf`, or `sdk-ui-logic-no-node-react-prisma`.
 
 ## Inputs
 
@@ -34,7 +34,7 @@ Language: [中文](fix-layers.zh.md) · English
 | Rule | Typical bad import | Correct fix |
 |---|---|---|
 | `clients-no-server-infra` | `apps/web` → `@prisma/client`, Express, jobs, mail, llm, `@ysk-kit/observability` | Call `@ysk-kit/sdk` / `@ysk-kit/web-sdk`. Keep Prisma in API `infra/` |
-| `domain-no-infra` | `application/` or `domain/` → Prisma, Express, Fastify, BullMQ | Inject a port; implement in `infra/` |
+| `domain-no-infra` / `application-no-infra` | `application/` or `domain/` → `infra/`, Prisma, Express, Fastify, BullMQ | Inject a port or pure mapper; implement adapters in `infra/` |
 | `api-no-react-ui` | `apps/api` → `react`, `@ysk-kit/ui`, `@ysk-kit/web-sdk` | Keep UI in apps/web\|admin; API returns envelope JSON |
 | `contracts-leaf` | `packages/contracts` → sdk, apps, Prisma | Move the type into contracts; other packages import contracts |
 | `sdk-ui-logic-no-node-react-prisma` | `packages/sdk` → `react`, `node:fs`, Prisma | Keep sdk fetch-based; UI in `@ysk-kit/ui` |

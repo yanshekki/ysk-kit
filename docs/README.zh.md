@@ -20,7 +20,7 @@ YSK Kit 的公開手冊。從未見過本倉的讀者，應能從這裏開始：
 | 閱讀階段日記 | [歷史](history.zh.md) |
 | 報告漏洞 | [安全](../SECURITY.zh.md) |
 | 查看下一步方向 | [產品方向](product-plan.zh.md) |
-| 閱讀架構決定 | [ADR 0001：ts-rest](adr/0001-ts-rest.zh.md)、[ADR 0002：多語言客戶端](adr/0002-polyglot-clients.zh.md) |
+| 閱讀架構決定 | [ADR 0001：defineContract（由 ts-rest 退場）](adr/0001-ts-rest.zh.md)、[ADR 0002：多語言客戶端](adr/0002-polyglot-clients.zh.md)、[ADR 0003：Node.js 與 Rust 雙後端](adr/0003-dual-runtime-rust.zh.md) |
 | 投稿文件 | [貢獻指引](contributing.zh.md) |
 
 產生出來的 OpenAPI 在 [`openapi.yaml`](openapi.yaml)（運行中的 API 提供 `GET /openapi.json`）。由 `pnpm gen:openapi` 寫出，不另譯語言。

@@ -21,7 +21,7 @@ export const ErrSchema = z.object({
 });
 ```
 
-Every ts-rest success and error response should wrap with `OkSchema` / `ErrSchema`. `@ysk-kit/sdk` unwraps `ok: true` and throws on `ok: false`. Do not `fetch` kit paths from a client.
+Every `defineContract` success and error response wraps with `OkSchema` / `ErrSchema` (and `crates/contracts` `ApiEnvelope<T>` mirrors the exact wire format on `--runtime rust`). `@ysk-kit/sdk` (`client.contract` and resource helpers) unwraps `ok: true` and throws on `ok: false`. Do not `fetch` kit paths from a client.
 
 Error `code` values live in contracts (`VALIDATION_FAILED`, `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `RATE_LIMITED`, `INTERNAL`, …). Frontends, logs, and metrics key off `code`, not a translated `message`. HTTP adapters write `logger.error` for `INTERNAL` / HTTP 5xx (with `err`, `requestId`, `code`). Expected 4xx `AppError` stays off ERROR; the access log still records status. Guide: [observability](observability.md).
 
@@ -38,4 +38,4 @@ Only these four transports skip the JSON envelope:
 
 LLM complete (`POST /v1/llm/complete`) stays in the envelope. Invoice list (`GET /v1/billing/invoices`) stays in the envelope.
 
-New routes default to the envelope. If a transport cannot be JSON, document it next to these four and keep the handler off ts-rest. Procedure: [envelope-api skill](../skills/envelope-api.md).
+New routes default to the envelope. If a transport cannot be JSON, document it next to these four and keep the handler off `defineContract`. Procedure: [envelope-api skill](../skills/envelope-api.md).

@@ -36,6 +36,8 @@ pm2 start ecosystem.config.cjs
 
 Development may set `RUN_WORKERS=1` so the API process also runs workers.
 
+On `--runtime rust` products ([ADR 0003](../adr/0003-dual-runtime-rust.md)), build the native release binary with `cargo build --release -p ysk-api` and run `./target/release/ysk-api` with the same `.env` variables (`API_PORT`, `DATABASE_URL`, `JWT_SECRET`).
+
 ## Adapter switches
 
 | Variable | Effect |

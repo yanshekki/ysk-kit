@@ -22,14 +22,14 @@ This guide refreshes a **generated product**. Kit-repo dependency bumps, Dependa
 ```json
 {
   "kit": "ysk-kit",
-  "version": "1.0.2",
+  "version": "1.7.1",
   "flavor": "saas",
   "preset": "thin",
   "db": "mysql"
 }
 ```
 
-`version` is the kit `package.json` version at scaffold time. Generated `README.md` / `README.zh.md` record the same origin and point at `pnpm ysk-kit upgrade`.
+`version` is the kit `package.json` version at scaffold time (`"runtime": "rust"` is also recorded when scaffolded with `--runtime rust`). Generated `README.md` / `README.zh.md` record the same origin and point at `pnpm ysk-kit upgrade`.
 
 ## How to run
 

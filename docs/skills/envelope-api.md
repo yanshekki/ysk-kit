@@ -46,8 +46,8 @@ New HTTP behaviour must keep the envelope unless it is one of the four exception
 A **new** code needs `codes.ts` + `ERROR_MESSAGE` (`zh-HK` **and** `en`) + `HTTP_STATUS`. Keep the two locales in lockstep.
 
 3. If the transport is JSON, it is an envelope route — including single resources.
-4. If the transport cannot be JSON, it must be one of: LLM SSE, invoice PDF 302, `GET /docs`, `GET /openapi.json`. Document any new exception next to those four, keep it off ts-rest, and **ask the user** before adding it.
-5. **Webhook-style JSON (off ts-rest, still envelope).** Stripe `POST /v1/billing/webhook` returns `{ ok: true, data: { received: true } }` but mounts `express.raw` / Fastify `parseAs: 'buffer'` **before** JSON parsers so HMAC sees the bytes. Same family as the four exceptions for *routing*, not for the response shape. Follow [webhook-handling](webhook-handling.md). Do not put these on ts-rest.
+4. If the transport cannot be JSON, it must be one of: LLM SSE, invoice PDF 302, `GET /docs`, `GET /openapi.json`. Document any new exception next to those four, keep it off `defineContract`, and **ask the user** before adding it.
+5. **Webhook-style JSON (off `defineContract`, still envelope).** Stripe `POST /v1/billing/webhook` returns `{ ok: true, data: { received: true } }` but mounts `express.raw` / Fastify `parseAs: 'buffer'` **before** JSON parsers so HMAC sees the bytes. Same family as the four exceptions for *routing*, not for the response shape. Follow [webhook-handling](webhook-handling.md). Do not put these on `defineContract`.
 6. Clients call `@ysk-kit/sdk`. Discover paths from `GET /openapi.json`; do not `fetch`.
 7. [verify-change](verify-change.md).
 
@@ -56,7 +56,7 @@ A **new** code needs `codes.ts` + `ERROR_MESSAGE` (`zh-HK` **and** `en`) + `HTTP
 - [ ] JSON fixtures show `{ ok: true, data }` / `{ ok: false, error }`
 - [ ] `error.code` matches the table; `ERROR_MESSAGE` has `zh-HK` and `en`
 - [ ] No new exception exists unless the user approved it and docs list it
-- [ ] Webhook routes stay envelope + raw-body, off ts-rest
+- [ ] Webhook routes stay envelope + raw-body, off `defineContract`
 - [ ] Clients use the SDK
 
 ## Output format
@@ -80,7 +80,7 @@ The route matches the contract, OpenAPI (or the documented exception) is updated
 | `{ success: true, payload }` | `{ ok, data }` / `{ ok, error }` |
 | `res.status(401).json({ message })` | `throw new AppError('UNAUTHENTICATED')` |
 | English-only `ERROR_MESSAGE` | Add `zh-HK` in the same PR |
-| ts-rest handler for Stripe webhook | Raw-body mount, envelope ack |
+| `defineContract` handler for Stripe webhook | Raw-body mount, envelope ack |
 
 ## Escalate / ask
 

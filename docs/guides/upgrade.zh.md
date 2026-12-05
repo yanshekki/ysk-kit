@@ -22,14 +22,14 @@ Language: [English](upgrade.md) · 中文
 ```json
 {
   "kit": "ysk-kit",
-  "version": "1.0.2",
+  "version": "1.7.1",
   "flavor": "saas",
   "preset": "thin",
   "db": "mysql"
 }
 ```
 
-`version` 是產生當下 kit `package.json` 的版本。產生出來的 `README.md` / `README.zh.md` 會記下同一來源，並指向 `pnpm ysk-kit upgrade`。
+`version` 是產生當下 kit `package.json` 的版本（以 `--runtime rust` 產生時亦會記錄 `"runtime": "rust"`）。產生出來的 `README.md` / `README.zh.md` 會記下同一來源，並指向 `pnpm ysk-kit upgrade`。
 
 ## 如何執行
 

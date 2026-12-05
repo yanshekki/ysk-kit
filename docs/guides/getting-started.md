@@ -2,7 +2,7 @@
 
 Language: [中文](getting-started.zh.md) · English
 
-Two paths: run this repository, or scaffold a new product. Both need **Node 26** and **pnpm 12**.
+Two paths: run this repository, or scaffold a new product. Both need **Node 26** and **pnpm 12** (plus **Rust 1.85+** / 2024 edition when scaffolding `--runtime rust` or `--with-rust-sidecar`).
 
 ## Path A — this repository (living `saas`)
 
@@ -34,17 +34,20 @@ On a TTY you may omit the flags; the command runs a numbered guided wizard (best
 From npm (`@ysk-kit/create-app`). There is no unscoped `create-ysk-app` package:
 
 ```bash
-pnpm create @ysk-kit/app my-product --preset thin --db mysql --flavor saas
-# or: npm create @ysk-kit/app my-product --preset thin --db mysql --flavor saas
+# Node.js runtime (default: Express 5 / Fastify 5 + Prisma 7)
+pnpm create @ysk-kit/app my-product --preset thin --db mysql --flavor saas --runtime node
+
+# or Rust runtime (Rust 2024: Axum 0.8 + SQLx 0.8 + Tokio)
+pnpm create @ysk-kit/app my-product --preset thin --db mysql --flavor saas --runtime rust
 ```
 
 From this checkout:
 
 ```bash
-pnpm --filter @ysk-kit/create-app start my-product --preset thin --db mysql --flavor saas
+pnpm --filter @ysk-kit/create-app start my-product --preset thin --db mysql --flavor saas --runtime node
 ```
 
-Then:
+Then (Node.js runtime):
 
 ```bash
 cd my-product
@@ -52,14 +55,26 @@ pnpm install
 cp .env.example .env
 docker compose up -d mysql
 pnpm db:generate && pnpm db:migrate && pnpm db:seed
-pnpm ysk-kit add module appointment --prisma --web
+pnpm ysk-kit add module appointment --prisma --web --crud --fields "title:string,amount:int"
 pnpm gen:openapi
 pnpm dev
 ```
 
+Or on the Rust runtime (`--runtime rust`):
+
+```bash
+cd my-product
+pnpm install
+cp .env.example .env
+docker compose up -d mysql
+cargo test --workspace
+pnpm ysk-kit add module appointment --crud --fields "title:string,amount:int" --sqlx --web
+cargo run -p ysk-api
+```
+
 Thin has identity, files, notifications, jobs, mail, API keys, crypto, and realtime. It does not ship llm, billing, organizations, or push devices. Add them later with `pnpm ysk-kit add …`. Full copy: `--preset full`.
 
-The product root contains `.ysk-kit.json` (kit version, flavor, preset, database). Refresh kit guardrails later with `pnpm ysk-kit upgrade` from a kit checkout — see [Refreshing a generated product](upgrade.md).
+The product root contains `.ysk-kit.json` (kit version, flavor, preset, database, and optional `runtime: "rust"`). Refresh kit guardrails later with `pnpm ysk-kit upgrade` from a kit checkout — see [Refreshing a generated product](upgrade.md).
 
 ## Path C — a worked system
 

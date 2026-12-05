@@ -31,7 +31,11 @@ Writes one hexagonal HTTP slice. Name must match `^[a-z][a-z0-9-]*$` (example: `
 
 | Flag | Default | Effect |
 |---|---|---|
-| `--prisma` | off | Merge a `title` / `body` / `authorId` model into `apps/api/prisma/schema.prisma` and write `modules/<name>/prisma/<name>.prisma` |
+| `--prisma` | off | Merge a model into `apps/api/prisma/schema.prisma` and write `modules/<name>/prisma/<name>.prisma` |
+| `--sqlx` | off | Scaffold Rust `crates/{domain,application,infra,api}` slice files and an SQLx migration when `crates/` is present (`--runtime rust`) |
+| `--crud` | off | Generate full 5-endpoint CRUD (`list`, `get`, `create`, `update`, `remove`) instead of `list` + `create` only |
+| `--fields <spec>` | `title:string,body:string` | Comma-separated field spec (`title:string,amount:int,active:boolean,dueAt:datetime?,status:enum(DRAFT\|PAID)`) emitted across Zod DTOs, Prisma/SQLx, service, memory repo, and UI |
+| `--org-scoped` | off | Include `organizationId` tenancy isolation and membership checks in `application/` |
 | `--web` | on | Write `apps/web/src/features/<name>/<name>-page.tsx` |
 | `--no-web` | — | Skip the Vite page |
 
@@ -39,8 +43,8 @@ Files created (skipped if they already exist):
 
 | Path | Role |
 |---|---|
-| `packages/contracts/src/dto/<name>.ts` | DTO + create command |
-| `packages/contracts/src/api/<name>.ts` | ts-rest list + create, `OkSchema` / `ErrSchema` |
+| `packages/contracts/src/dto/<name>.ts` | DTO + commands + `as const` enums |
+| `packages/contracts/src/api/<name>.ts` | `defineContract` routes, `OkSchema` / `ErrSchema` |
 | `apps/api/src/modules/<name>/domain/` | Repository port |
 | `apps/api/src/modules/<name>/application/` | Service |
 | `apps/api/src/modules/<name>/infra/` | Memory + Prisma repos, `HttpHandler` map, Express register, service test |
@@ -49,15 +53,55 @@ Files created (skipped if they already exist):
 
 When the files exist, the command also patches `appContract`, `apps/api/src/app.ts`, `app-fastify.ts`, `composition.ts`, `main.ts`, and `create-memory-input.ts`. Express routers are mounted before `errorHandler`. A second run on the same name is a no-op for existing files.
 
-After generate: edit the Prisma model if you need more fields, put rules in `application/`, then:
+After generate: edit the Prisma/SQLx model if you need more fields, put rules in `application/`, then:
 
 ```bash
 pnpm db:migrate
-pnpm gen:openapi
-pnpm layers && pnpm typecheck && pnpm test
+pnpm ysk-kit verify --agent
 ```
 
 Recipe: [add-module](../recipes/add-module.md).
+
+## `ysk-kit add route`
+
+Wires a single endpoint (`<action>`) onto an existing module across `packages/contracts/src/api/<module>.ts`, `apps/api/src/modules/<module>/application/`, `infra/`, and `packages/sdk/src/resources/<module>.ts`.
+
+```text
+pnpm ysk-kit add route <module> <action> [--method GET|POST|PATCH|DELETE] [--path /v1/...]
+```
+
+## `ysk-kit context`
+
+Prints a compact (~1–2 KiB), deterministic, zero-LLM index of the workspace (enums, DTOs, `defineContract` routes, Prisma/SQLx models, module ports/services, SDK resources, and active skills) so AI agents orient without reading dozens of files.
+
+```text
+pnpm ysk-kit context
+pnpm ysk-kit context --module identity
+pnpm ysk-kit context --contracts
+pnpm ysk-kit context --json
+```
+
+| Flag | Effect |
+|---|---|
+| `--module <name>` | Scope output to one module's DTOs, routes, ports, and files |
+| `--contracts` | Print only contract enums, DTOs, error codes, and routes |
+| `--json` | Emit machine-readable JSON |
+
+## `ysk-kit verify`
+
+Runs the full verification chain (`pnpm layers`, `pnpm typecheck`, `pnpm test`, `pnpm gen:openapi`, `check agent`, `check errors`, `check docs-budget`, plus `cargo test --workspace` when `Cargo.toml` exists) with RTK-style output compression: a single summary line when green, or deduplicated `file:line` diagnostics when red.
+
+```text
+pnpm ysk-kit verify --agent
+pnpm ysk-kit verify --agent --changed
+pnpm ysk-kit verify --json
+```
+
+| Flag | Effect |
+|---|---|
+| `--agent` | Compress runner logs to one pass line or deduplicated `file:line` errors |
+| `--changed` | Scope `turbo typecheck` and `turbo test` to packages modified since `HEAD` / `origin/main` during inner-loop edits |
+| `--json` | Emit `{ ok, durationMs, steps, errors }` |
 
 ## `ysk-kit add <capability>`
 
@@ -92,7 +136,15 @@ Recipe: [add-capability](../recipes/add-capability.md).
 
 ## `ysk-kit generate openapi`
 
-Reads the ts-rest `appContract` and writes `docs/openapi.yaml`. Equivalent: `pnpm gen:openapi`.
+Reads `appContract` (`defineContract`) and writes full-fidelity OpenAPI 3.1 `docs/openapi.yaml` (including `OkSchema` / `ErrSchema` response JSON Schemas, `path` and exploded `query` parameters, and `BearerAuth` security). Equivalent: `pnpm gen:openapi`.
+
+## `ysk-kit generate rust-contracts`
+
+Generates `crates/contracts/src/generated.rs` (`serde` structs, enums, and route constants) directly from `@ysk-kit/contracts` so `--runtime rust` backends stay lockstep with TypeScript contracts.
+
+```text
+pnpm ysk-kit generate rust-contracts
+```
 
 ## `ysk-kit upgrade`
 
@@ -141,6 +193,7 @@ Exit 0 prints `ysk-kit check agent: ok`. Exit 1 prints one line per finding: `ru
 | `agents-md-budget` | Every `AGENTS.md` under the product root | Combined UTF-8 size exceeds 24 KiB |
 | `docs-budget` | README Unreleased, CHANGELOG new zone, `plan: lean` files, git index | Unreleased cell over 800 characters; forbidden phrases between `<!-- docs-budget-new -->` and `<!-- docs-budget-legacy -->`; lean plan over 8 KiB; git-added `docs/qa/**/*.png` |
 | `rust-sidecar-boundary` | `crates/ysk-sidecar/Cargo.toml` and the create-app crate template when present | Depends on axum / actix-web / warp; README omits `ICryptoPort`; `unsafe` in `src/main.rs` |
+| `rust-layer-boundary` | `crates/domain/src/**`, `crates/application/src/**` when present | Imports `axum::`, `sqlx::`, `ysk_infra::`, `ysk_api::`, or uses `unsafe` |
 
 Skipped: `*.test.ts` / `*.test.tsx`, comment lines, `node_modules`, `dist`, `generated`, `coverage`. Prisma schema `enum UserStatus` in `.prisma` files is not TypeScript and is not scanned.
 
@@ -163,6 +216,7 @@ Exit 0 prints `ysk-kit check errors: ok`. Exit 1 prints one line per finding: `r
 | `application-throw-plain-error` | `**/application/**` (`.ts` / `.tsx`) | `throw new Error(` — throw `AppError` instead |
 | `console-in-api` | `apps/api/**` | `console.log` / `console.error` / `console.warn` / `console.debug` / `console.info` |
 | `log-process-env` | `apps/**`, `packages/**` | `JSON.stringify(process.env)` or `logger.*(… process.env` |
+| `rust-handler-unwrap` | `crates/api/src/**` (non-test `.rs`) | `.unwrap()` in Axum handlers — return `ApiError` instead |
 
 Skipped: `*.test.ts` / `*.test.tsx`, comment lines, `node_modules`, `dist`, `generated`, `coverage`. Allowlisted console: `apps/api/src/infra/seed.ts`. CI runs this scan. Doctor reports findings as **warnings**. Procedure: [error-log-review](../skills/error-log-review.md).
 
@@ -198,7 +252,7 @@ Exit 0 prints `ysk-kit check supply: ok` (kernel reminders may print first as wa
 
 | Rule | What it flags |
 |---|---|
-| `runtime-below-floor` | Host/CLI Node or PHP below the catalog line min (CVE-2026-123863 / CVE-2026-111497, php2shell) |
+| `runtime-below-floor` | Host/CLI Node, PHP, or Rust (`rust-toolchain.toml` / `rustc`) below the catalog line min (CVE-2026-123863 / CVE-2026-111497, php2shell, Rust floor) |
 | `constraint-below-floor` | `engines.node` or composer `require.php` still allows a vulnerable patch |
 | `runtime-eol` | PHP ≤8.1 (no upstream fix) |
 | `compromised-package` | Lockfile name@version in the catalog IOC seed |

@@ -3,7 +3,7 @@ name: contract-change
 description: >
   Change YSK Kit contracts first: breaking-change table, gen:openapi diff
   (optional oasdiff), deprecation, new error codes, lockstep changeset bump.
-  Use when editing packages/contracts, ts-rest paths, DTOs, error codes,
+  Use when editing packages/contracts, defineContract routes, DTOs, error codes,
   OpenAPI, or a client-visible field. 中文：合約、OpenAPI、破壞性變更、錯誤碼、changeset。
   Do not use for application-only rules with no DTO/path change, or for Prisma
   SQL (use db-migration).
@@ -13,7 +13,7 @@ description: >
 
 Language: [中文](contract-change.zh.md) · English
 
-`@ysk-kit/contracts` is the only source of enums, DTOs, error codes, and ts-rest paths. Law: [AGENTS.md](../../AGENTS.md). Related: [envelope-api](envelope-api.md), [add-module](add-module.md), [db-migration](db-migration.md).
+`@ysk-kit/contracts` is the only source of enums, DTOs, error codes, and `defineContract` routes. Law: [AGENTS.md](../../AGENTS.md). Related: [envelope-api](envelope-api.md), [add-module](add-module.md), [db-migration](db-migration.md).
 
 ## Trigger
 
@@ -47,7 +47,7 @@ Ask the user before a breaking contract change (AGENTS.md). Do not silently drop
 ## Steps
 
 1. Classify the change with the table. If breaking, stop and ask unless the user already approved it.
-2. Edit `@ysk-kit/contracts` **first**: DTO, `as const` + Zod (no TypeScript `enum`), `OkSchema` / `ErrSchema`, ts-rest path. New error codes go in `packages/contracts/src/errors/codes.ts` **and** `ERROR_MESSAGE` (`zh-HK` + `en`) in `messages.ts`. `AppError` HTTP status lives in `packages/domain-kernel/src/index.ts` `HTTP_STATUS`.
+2. Edit `@ysk-kit/contracts` **first**: DTO, `as const` + Zod (no TypeScript `enum`), `OkSchema` / `ErrSchema`, `defineContract` route. New error codes go in `packages/contracts/src/errors/codes.ts` **and** `ERROR_MESSAGE` (`zh-HK` + `en`) in `messages.ts`. `AppError` HTTP status lives in `packages/domain-kernel/src/index.ts` `HTTP_STATUS`. When `crates/contracts` exists (`--runtime rust`), also run `pnpm ysk-kit generate rust-contracts`.
 3. Update SDK resource / web-sdk hooks / capability templates so they byte-match living trees when the file is templated.
 4. `pnpm gen:openapi`. Then:
 
@@ -122,4 +122,4 @@ Ask before removing a published field or path, adding an envelope exception, or 
 - OpenAPI Initiative — <https://spec.openapis.org/oas/latest.html>
 - oasdiff (optional CLI) — <https://github.com/tufin/oasdiff>
 - Changesets versioning — <https://github.com/changesets/changesets>
-- ts-rest contracts as source of truth — [architecture](../architecture.md)
+- `defineContract` contracts as source of truth — [architecture](../architecture.md)

@@ -1,4 +1,5 @@
 import {
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -35,6 +36,7 @@ import {
 
 const kitRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const ci = readFileSync(join(kitRoot, '.github/workflows/ci.yml'), 'utf8');
+const flavorSmoke = readFileSync(join(kitRoot, '.github/scripts/flavor-smoke.sh'), 'utf8');
 const release = readFileSync(join(kitRoot, '.github/workflows/release.yml'), 'utf8');
 const publishScript = (
   JSON.parse(readFileSync(join(kitRoot, 'package.json'), 'utf8')) as {
@@ -84,7 +86,47 @@ describe('CI workflows', () => {
     expect(ci).toContain('- thin');
     expect(ci).toContain('- full');
     expect(ci).toContain('flavor-smoke.sh');
+    expect(ci).toContain('rust-smoke:');
+    expect(ci).toContain('--runtime rust');
+    expect(ci).toContain('cargo test --workspace');
     expect(ci).toContain('cache: pnpm');
+
+    const loopMatch = flavorSmoke.match(/for rel in \\\n([\s\S]*?)\n\s*do/);
+    expect(loopMatch).not.toBeNull();
+    const checkedPaths = (loopMatch?.[1] ?? '')
+      .split('\n')
+      .map((line) => line.replace(/\\\s*$/, '').trim())
+      .filter(Boolean);
+    expect(checkedPaths).toContain('.agents/skills/plan/SKILL.md');
+    expect(checkedPaths).toContain('.agents/skills/implement/SKILL.md');
+    expect(checkedPaths).toContain('.agents/skills/verify/SKILL.md');
+    expect(checkedPaths).toContain('.agents/skills/review/SKILL.md');
+    expect(checkedPaths).not.toContain('.agents/skills/security-review/SKILL.md');
+    expect(checkedPaths).not.toContain('.agents/skills/plan-feature/SKILL.md');
+
+    const agentTemplates = join(kitRoot, 'tooling/ysk-cli/templates/agent');
+    for (const rel of checkedPaths) {
+      const fromRepo = existsSync(join(kitRoot, rel));
+      const fromSkillRouter =
+        /^\.(agents|claude)\/skills\/([^/]+)\/SKILL\.md$/.test(rel) &&
+        existsSync(
+          join(
+            agentTemplates,
+            'skills',
+            rel.replace(/^\.(agents|claude)\/skills\//, '').replace(/\/SKILL\.md$/, ''),
+            'SKILL.md',
+          ),
+        );
+      const fromCursorRule =
+        rel === '.cursor/rules/ysk-kit.mdc'
+          ? existsSync(join(agentTemplates, 'ysk-kit.mdc'))
+          : rel.startsWith('.cursor/rules/') &&
+            existsSync(join(agentTemplates, 'rules', rel.slice('.cursor/rules/'.length)));
+      expect(
+        fromRepo || fromSkillRouter || fromCursorRule,
+        `flavor-smoke.sh guidance file must exist in kit or templates: ${rel}`,
+      ).toBe(true);
+    }
   });
 
   it('pack-and-run smokes published tarballs as a required-check candidate', () => {

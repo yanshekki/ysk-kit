@@ -1,5 +1,16 @@
 # @ysk-kit/ui-logic
 
+## 1.7.0
+
+### Minor Changes
+
+- Selectable Node.js and Rust 2024 backend runtimes (`create-ysk-app --runtime node|rust` with hexagonal `Axum 0.8` + `SQLx 0.8` + in-memory ports), token-lean agent CLI (`ysk-kit context`, `ysk-kit verify --agent --changed`, `ysk-kit add module --crud --fields --org-scoped --sqlx`, `ysk-kit add route`, `ysk-kit generate rust-contracts`), in-tree `defineContract` replacing `@ts-rest/core` (ADR 0001 v2 exit), full-fidelity OpenAPI 3.1 response/parameter schemas, contract-driven `createContractClient`, and transitive security overrides.
+
+### Patch Changes
+
+- Updated dependencies
+  - @ysk-kit/contracts@1.7.0
+
 ## 1.6.15
 
 ### Patch Changes

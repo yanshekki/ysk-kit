@@ -39,6 +39,26 @@ The phase diary (Phase 1 through Phase 53) stays in [docs/history.md](docs/histo
 
 <!-- docs-budget-new -->
 
+## v1.7.0
+
+### New features
+
+- **Selectable Node.js and Rust backend runtimes** ([ADR 0003](docs/adr/0003-dual-runtime-rust.md)): `create-ysk-app --runtime node|rust` (and guided TTY prompt) on API flavors (`saas`, `desktop`, `gateway`, `trading`). `--runtime rust` scaffolds a Rust 2024 Edition (`1.99.1`, `unsafe_code = "forbid"`) hexagonal Cargo workspace (`crates/{contracts,domain,application,infra,api}`) with **Axum 0.8**, **SQLx 0.8** (`mysql` / `postgresql` / `sqlite` migrations), and in-memory ports speaking the exact same OpenAPI 3.1 + `{ ok, data }` / `{ ok, error }` envelope to `@ysk-kit/sdk` clients.
+- **Token-lean agent CLI**: `pnpm ysk-kit context [--module <name>] [--contracts] [--json]` prints a compact deterministic map of enums, DTOs, routes, models, ports, and SDK resources; `pnpm ysk-kit verify [--agent] [--changed]` compresses multi-runner logs into a one-line pass summary or deduplicated `file:line` diagnostics; `pnpm ysk-kit add module` adds `--crud`, `--fields`, `--org-scoped`, and `--sqlx`; `pnpm ysk-kit add route` and `pnpm ysk-kit generate rust-contracts` automate cross-layer wiring.
+- **Typed contract SDK**: `createContractClient` (`client.contract`) in `@ysk-kit/sdk` and `createContractHooks` in `@ysk-kit/web-sdk` alongside existing resource helpers.
+
+### Improvements
+
+- **ADR 0001 exit completed**: in-tree zero-dependency `defineContract` (`initContract` alias preserved) replaces `@ts-rest/core` across contracts, templates, and worked examples.
+- **Full-fidelity OpenAPI 3.1**: `buildOpenApiDocument` emits `OkSchema` / `ErrSchema` response schemas, `path` and exploded `query` parameters, and `BearerAuth` security schemes.
+- **Hexagonal & Rust guardrails**: `.dependency-cruiser.cjs` adds `application-no-infra` and strict `contracts-leaf`; `check agent`, `check errors`, `check supply`, and `verify` enforce Rust layer boundaries, handler `.unwrap()` bans, and `rust-toolchain` (`>=1.99.1`) floors.
+
+### Security
+
+- Transitive overrides: `cross-spawn@7` **7.1.2** (GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f), `engine.io` **6.6.13** (GHSA-v775-f652-7rv6, GHSA-c8pq-854x-25q2), `ws@8` **8.23.1** / `ws@7` **7.5.14** (GHSA-37g9-w4hg-h9qr), `terser` **5.51.4** (GHSA-6jpm-p5cq-9q44), `glob@14` **14.0.7** / `minimatch@11` **11.0.10** (GHSA-qxr8-q827-836c, GHSA-c6wh-w8c3-cv3g, GHSA-cf2h-pxjq-68xw, GHSA-hqmv-qgp3-jx75). Expo CLI `minimatch 10` adds `GHSA-c859-jr93-m5j4` to `ignoreGhsas`.
+
+<!-- docs-budget-legacy -->
+
 ## v1.6.15
 
 ### Dependency upgrades

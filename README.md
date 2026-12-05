@@ -6,7 +6,7 @@ Language: [中文](README.zh.md) · English
 
 | | |
 |---|---|
-| **Version** | 1.6.15 |
+| **Version** | 1.7.0 |
 | **License** | MIT |
 | **Company** | [YSK Limited](https://ysk.hk/) |
 | **Contact** | email@ysk.hk |
@@ -118,6 +118,21 @@ See [architecture](docs/architecture.md) and [AGENTS.md](./AGENTS.md).
 
 The latest three versions. Older versions are in the full changelog.
 
+### v1.7.0
+
+#### New features
+
+- **Node.js and Rust dual backend runtime** ([ADR 0003](docs/adr/0003-dual-runtime-rust.md)): `create-ysk-app --runtime node|rust` scaffolds a Rust 2024 (`Axum 0.8` + `SQLx 0.8` + in-memory ports) hexagonal workspace speaking the same OpenAPI 3.1 + `{ ok, data }` envelope to `@ysk-kit/sdk`.
+- **Token-lean agent CLI**: `pnpm ysk-kit context`, `pnpm ysk-kit verify --agent --changed`, `add module --crud --fields --org-scoped --sqlx`, `add route`, `generate rust-contracts`, and typed `client.contract` SDK helpers.
+
+#### Improvements
+
+- In-tree `defineContract` replaces `@ts-rest/core` ([ADR 0001](docs/adr/0001-ts-rest.md)). Full OpenAPI 3.1 response/parameter schemas, `application-no-infra` layer rule, and Rust guardrails.
+
+#### Security
+
+- Overrides for `cross-spawn@7` **7.1.2**, `engine.io` **6.6.13**, `ws` **8.23.1 / 7.5.14**, `terser` **5.51.4**, `glob@14` **14.0.7**, and `minimatch@11` **11.0.10**.
+
 ### v1.6.15
 
 #### Dependency upgrades
@@ -145,16 +160,6 @@ The latest three versions. Older versions are in the full changelog.
 #### Internal/CI
 
 - Coding-tools table: Grok Build no longer claims `GEMINI.md`. Copilot and Gemini CLI load `.agents/skills/`. Held: TypeScript 7, Prisma 8 RC, pnpm 12.22.0 (`next-12`).
-
-### v1.6.13
-
-#### Improvements
-
-- CI `thin-smoke` checks the four skill routers (`plan`, `implement`, `verify`, `review`). `docs/agent/NOW.md` in-progress is empty.
-
-#### Dependency upgrades
-
-- Electron **45.4.1**. Biome **2.6.8**. `@testing-library/user-event` **14.6.13**. OpenTelemetry `api` **1.10.0**, `resources` / `sdk-metrics` / `sdk-trace` **3.1.1**, experimental **0.301.2**.
 
 Full changelog: [CHANGELOG.md](CHANGELOG.md).
 

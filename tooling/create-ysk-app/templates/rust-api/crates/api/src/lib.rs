@@ -109,7 +109,7 @@ async fn get_docs() -> Html<&'static str> {
 async fn get_openapi() -> impl IntoResponse {
     let doc = serde_json::json!({
         "openapi": "3.1.0",
-        "info": { "title": "YSK Kit Rust API", "version": "1.6.14" },
+        "info": { "title": "YSK Kit Rust API", "version": "1.7.0" },
         "paths": {
             "/health": { "get": { "operationId": "health.get" } },
             "/ready": { "get": { "operationId": "health.ready" } },

@@ -153,7 +153,7 @@ export const buildOpenApiDocument = (
     openapi: '3.1.0',
     info: {
       title: opts?.title ?? 'YSK Kit API',
-      version: opts?.version ?? '1.6.14',
+      version: opts?.version ?? '1.7.0',
     },
     components: {
       securitySchemes: {

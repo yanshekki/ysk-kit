@@ -6,7 +6,7 @@ Language: [English](README.md) · 中文
 
 | | |
 |---|---|
-| **版本** | 1.6.15 |
+| **版本** | 1.7.0 |
 | **授權** | MIT |
 | **公司** | [YSK Limited](https://ysk.hk/) |
 | **聯絡** | email@ysk.hk |
@@ -118,6 +118,21 @@ PostgreSQL 或 SQLite：新產品用 `create-ysk-app --db postgresql|sqlite` 改
 
 最近三個版本。較舊的版本在完整變更紀錄。
 
+### v1.7.0
+
+#### 新功能
+
+- **Node.js 與 Rust 雙後端執行環境**（[ADR 0003](docs/adr/0003-dual-runtime-rust.zh.md)）：`create-ysk-app --runtime node|rust` 支援產生 Rust 2024（`Axum 0.8` + `SQLx 0.8` + 記憶體 Port）六角架構工作區，向 `@ysk-kit/sdk` 提供一致的 OpenAPI 3.1 與 `{ ok, data }` envelope。
+- **節省 Token 的 Agent CLI**：新增 `pnpm ysk-kit context`、`pnpm ysk-kit verify --agent --changed`、`add module --crud --fields --org-scoped --sqlx`、`add route`、`generate rust-contracts`，以及自動型別 `client.contract` SDK。
+
+#### 改進
+
+- 倉內 `defineContract` 取代 `@ts-rest/core`（[ADR 0001](docs/adr/0001-ts-rest.zh.md)）；補齊完整 OpenAPI 3.1 Schema、`application-no-infra` 分層防線與 Rust 護欄。
+
+#### 安全
+
+- 安全覆寫：`cross-spawn@7` **7.1.2**、`engine.io` **6.6.13**、`ws` **8.23.1／7.5.14**、`terser` **5.51.4**、`glob@14` **14.0.7**、`minimatch@11` **11.0.10**。
+
 ### v1.6.15
 
 #### 依賴升級
@@ -145,16 +160,6 @@ PostgreSQL 或 SQLite：新產品用 `create-ysk-app --db postgresql|sqlite` 改
 #### 內部／CI
 
 - 編碼工具表：Grok Build 不再聲稱讀 `GEMINI.md`。Copilot 與 Gemini CLI 會載入 `.agents/skills/`。暫緩：TypeScript 7、Prisma 8 RC、pnpm 12.22.0（`next-12`）。
-
-### v1.6.13
-
-#### 改進
-
-- CI `thin-smoke` 檢查四個 skill 路由器（`plan`、`implement`、`verify`、`review`）。`docs/agent/NOW.md` 進行中清單為空。
-
-#### 依賴升級
-
-- Electron **45.4.1**。Biome **2.6.8**。`@testing-library/user-event` **14.6.13**。OpenTelemetry `api` **1.10.0**、`resources`／`sdk-metrics`／`sdk-trace` **3.1.1**、實驗 **0.301.2**。
 
 完整變更紀錄：[CHANGELOG.zh.md](CHANGELOG.zh.md)。
 

@@ -26,6 +26,7 @@ Do not invent a parallel monorepo layout. Do not copy this kit by hand. Do not p
 |---|---|---|
 | Product name | yes | — |
 | `--flavor` | no | `saas` |
+| `--runtime` | no | `node` (`node` \| `rust` on API flavors) |
 | `--preset` | no | `thin` |
 | `--db` | no | `mysql` |
 | `--yes` | agents: yes | Skip TTY prompts |
@@ -42,7 +43,8 @@ Agents pass flags. Do not wait for TTY prompts. Humans on a TTY get a numbered g
 | PHP/TS envelope client only | `php-bridge` |
 | API + web, product owns market data | `trading` |
 | Vite web, no Prisma | `static-web3` |
-| CPU-hot crypto sidecar (not a flavor) | API flavor + `--with-rust-sidecar` ([recipe](../recipes/rust-sidecar.md)) |
+| Native Rust HTTP backend (`Axum 0.8` + `SQLx 0.8`) | API flavor + `--runtime rust` ([ADR 0003](../adr/0003-dual-runtime-rust.md)) |
+| CPU-hot crypto sidecar on Node API (not a flavor) | API flavor + `--with-rust-sidecar` ([recipe](../recipes/rust-sidecar.md)) |
 
 See [flavors](../guides/flavors.md). Agents pass `--flavor` / `--preset` / `--db`; do not wait for TTY. Sidecar default is off; pass the flag when the product needs it.
 

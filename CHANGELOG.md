@@ -39,6 +39,20 @@ The phase diary (Phase 1 through Phase 53) stays in [docs/history.md](docs/histo
 
 <!-- docs-budget-new -->
 
+## v1.7.1
+
+### Improvements
+
+- **Complete bilingual documentation & CLI sync**: align root `README`, `AGENTS`, `SECURITY`, architecture, guides, CLI manuals, recipes, skill procedures, agent templates, and published package `README`s with `--runtime node|rust`, in-tree `defineContract`, `ysk-kit context`, `ysk-kit verify --agent --changed`, `add module --crud --fields --org-scoped --sqlx`, `add route`, and `generate rust-contracts`.
+
+### Dependency upgrades
+
+- `@aws-sdk/client-s3` and `@aws-sdk/s3-request-presigner` **`^3.1180.0`** in `@ysk-kit/storage`.
+
+### Internal/CI
+
+- Align `.github/scripts/flavor-smoke.sh` with the four skill routers (`plan`, `implement`, `verify`, `review`), add `rust-smoke` job in `.github/workflows/ci.yml` (`CARGO_TARGET_DIR` cached outside scaffold destination), and add CI workflow regression tests in `@ysk-kit/cli`.
+
 ## v1.7.0
 
 ### New features

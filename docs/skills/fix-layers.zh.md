@@ -16,7 +16,7 @@ Language: [English](fix-layers.md) · 中文
 ## 觸發
 
 - `pnpm layers` 非零退出。
-- dependency-cruiser 報告 `clients-no-server-infra`、`domain-no-infra`、`api-no-react-ui`、`contracts-leaf` 或 `sdk-ui-logic-no-node-react-prisma`。
+- dependency-cruiser 報告 `clients-no-server-infra`、`domain-no-infra`、`application-no-infra`、`api-no-react-ui`、`contracts-leaf` 或 `sdk-ui-logic-no-node-react-prisma`。
 
 ## 輸入
 
@@ -34,7 +34,7 @@ Language: [English](fix-layers.md) · 中文
 | 規則 | 典型壞 import | 正確修復 |
 |---|---|---|
 | `clients-no-server-infra` | `apps/web` → `@prisma/client`、Express、jobs、mail、llm、`@ysk-kit/observability` | 呼叫 `@ysk-kit/sdk`／`@ysk-kit/web-sdk`。Prisma 留在 API `infra/` |
-| `domain-no-infra` | `application/` 或 `domain/` → Prisma、Express、Fastify、BullMQ | 注入 port；在 `infra/` 實作 |
+| `domain-no-infra`／`application-no-infra` | `application/` 或 `domain/` → `infra/`、Prisma、Express、Fastify、BullMQ | 注入 port 或純函式 mapper；adapter 實作放在 `infra/` |
 | `api-no-react-ui` | `apps/api` → `react`、`@ysk-kit/ui`、`@ysk-kit/web-sdk` | UI 留在 apps/web\|admin；API 回 envelope JSON |
 | `contracts-leaf` | `packages/contracts` → sdk、apps、Prisma | 把型別移進 contracts；其他套件 import contracts |
 | `sdk-ui-logic-no-node-react-prisma` | `packages/sdk` → `react`、`node:fs`、Prisma | sdk 維持 fetch；UI 放 `@ysk-kit/ui` |

@@ -65,9 +65,12 @@ Text scan of the product root. Exit 1 on any finding.
 | `no-ts-enum` | TypeScript `enum` / `const enum` in `apps`, `packages`, or `modules` |
 | `clients-no-prisma` | web / admin / mobile / desktop imported Prisma or the generated client |
 | `clients-no-raw-fetch` | those apps called `fetch(` |
+| `pointer-agents-md` / `skill-drift` / `agents-md-budget` / `docs-budget` | guidance files dropped `AGENTS.md`, skill copies drifted, combined `AGENTS.md` > 24 KiB, or docs-budget exceeded |
+| `rust-layer-boundary` / `rust-sidecar-boundary` | `crates/domain` or `crates/application` imported `axum`/`sqlx`/`unsafe`, or `ysk-sidecar` broke its `ICryptoPort` boundary |
 | `application-throw-plain-error` | `application/` threw `new Error(` — throw `AppError` |
 | `console-in-api` | `apps/api` called `console.*` (`seed.ts` allowlisted) |
 | `log-process-env` | `JSON.stringify(process.env)` or `logger` + `process.env` |
+| `rust-handler-unwrap` | `crates/api/src` called `.unwrap()` instead of returning `ApiError` |
 
 `*.test.ts` files, comment lines, and generated folders are skipped. The Admin Bull Board probe at `apps/admin/src/features/queues/queues-page.tsx` may use `fetch`. CLI reference: [`ysk-kit check agent`](../cli/ysk-kit.md#ysk-kit-check-agent), [`ysk-kit check errors`](../cli/ysk-kit.md#ysk-kit-check-errors). Error JSON: [`ysk-kit check logs`](../cli/ysk-kit.md#ysk-kit-check-logs) when you have JSONL. Runtimes / lockfile: [`ysk-kit check supply`](../cli/ysk-kit.md#ysk-kit-check-supply).
 
@@ -81,6 +84,7 @@ Biome `style.noEnum` is `error` in `@ysk-kit/biome`, so `pnpm lint` also rejects
 | `pack-and-run` | `pnpm build:packages` then `.github/pack-and-run.mjs`: pack all 26 public packages, install tarballs in a clean dir, `import('@ysk-kit/<pkg>')`, CLI `--help`, in-tree php-bridge create |
 | `thin-smoke` | `create-ysk-app --preset thin --flavor saas --no-admin --no-mobile --db sqlite`, then generate / layers / `ysk-kit check agent` / `ysk-kit check errors` / typecheck / test / OpenAPI |
 | `flavor-smoke` | Matrix of every flavor × `thin` and `full`. sqlite. install, typecheck, test, build. pnpm store and Electron download are cached |
+| `rust-smoke` | `create-ysk-app --flavor saas --runtime rust --preset thin --db sqlite`, then `ysk-kit check agent`, typecheck, test, and `cargo test --workspace` |
 | `example-smoke` | Apply each worked example onto a sqlite dest |
 | `e2e` | MySQL 8.4.13 service, migrate deploy, seed, Chromium Playwright. API via `tsx`. No Redis, Stripe, Twilio, FCM, Jaeger, Grafana |
 | `Release` | Provenance via `pnpm publish --provenance`, `NPM_CONFIG_PROVENANCE=true`, and `id-token: write`. npm Trusted Publishing (OIDC) is the only credential. The job fails if that OIDC token is unavailable. After a successful publish it creates annotated `vX.Y.Z` and a GitHub Release, then verifies the published tarballs and CLI bins |
@@ -88,5 +92,5 @@ Biome `style.noEnum` is `error` in `@ysk-kit/biome`, so `pnpm lint` also rejects
 After a feature, the local bar is:
 
 ```bash
-pnpm layers && pnpm typecheck && pnpm test && pnpm gen:openapi && pnpm ysk-kit check agent && pnpm ysk-kit check errors
+pnpm ysk-kit verify --agent
 ```

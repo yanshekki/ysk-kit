@@ -2,7 +2,7 @@
 
 Language: [English](scan-supply.md) · 中文
 
-如何用 `ysk-kit check supply` 盤點 Node、PHP、kernel、lockfile、Actions 與 compose pin。法律：[AGENTS.zh.md](../../AGENTS.zh.md)。Skill：[supply-scan](../skills/supply-scan.zh.md)。CLI：[ysk-kit](../cli/ysk-kit.zh.md)。
+如何用 `ysk-kit check supply` 盤點 Node、PHP、Rust、kernel、lockfile、Actions 與 compose pin。法律：[AGENTS.zh.md](../../AGENTS.zh.md)。Skill：[supply-scan](../skills/supply-scan.zh.md)。CLI：[ysk-kit](../cli/ysk-kit.zh.md)。
 
 ## 命令
 
@@ -29,6 +29,7 @@ constraint-below-floor  engines.node  have=>=26.0.0 need=26.13.1  package.json  
 |---|---|
 | Node 低於下限 | 安裝 ≥26.13.1；把 `engines.node` 設成 `>=26.13.1` |
 | PHP 低於下限 | 安裝已修補線（8.2.36／8.3.37／8.4.28／8.5.13）；composer `>=8.2.36` |
+| Rust 低於下限 | 將 `rustc`／`rust-toolchain.toml` 升至 `1.99.1` 或更新 |
 | GHSA | 工作區 override 到已修補版本，或有說明的 `ignoreGhsas` |
 | 未釘的 Action | `uses: owner/repo@<40 字元 sha>` |
 | Compose `latest` | 釘版本標籤 |

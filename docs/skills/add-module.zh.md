@@ -25,13 +25,14 @@ Language: [English](add-module.md) · 中文
 | 輸入 | 必要 | 備註 |
 |---|---|---|
 | Kebab 名稱 | 是 | `booking`、`inventory-item`。必須符合 `^[a-z][a-z0-9-]*$` |
-| `--prisma` | 通常 | 合併 `title`／`body`／`authorId` model；其後再擴充 |
+| `--prisma`／`--sqlx` | 通常 | `--prisma` 合併 Prisma model fragment；`--sqlx` 於 `--runtime rust` 產生 Rust `crates/*` 切片與 SQLx 遷移檔 |
+| `--crud`／`--fields <spec>`／`--org-scoped` | 否 | `--crud` 輸出五端點 CRUD；`--fields` 定義 DTO／DB／UI 欄位；`--org-scoped` 加入 `organizationId` 租戶隔離 |
 | `--web`／`--no-web` | 否 | 預設 `--web`。沒有 Vite 應用時用 `--no-web` |
 
 ## 步驟
 
-1. 選 kebab-case 名稱。不要人手建立資料夾。
-2. `pnpm ysk-kit add module <name> --prisma --web`（或 `--no-web`）。
+1. 選 kebab-case 名稱。不要人手建立資料夾。（若只需為既有模組加單一端點，改用 `pnpm ysk-kit add route <module> <action>`。）
+2. `pnpm ysk-kit add module <name> --prisma --web [--crud --fields "<spec>" --org-scoped]`（`--runtime rust` 用 `--sqlx`；沒有 Vite 用 `--no-web`）。
 3. 在 `@ysk-kit/contracts` 與 Prisma model 擴充 DTO、command 與欄位。保留 `OkSchema`／`ErrSchema`。
 4. 規則放在 `application/<name>-service.ts`。
 5. Prisma 留在 `infra/`。客戶端只用 `@ysk-kit/sdk`／`@ysk-kit/web-sdk`。
@@ -43,7 +44,7 @@ Language: [English](add-module.md) · 中文
 
 ```bash
 pnpm --filter @ysk-kit/api exec vitest run src/modules/<name>
-pnpm layers && pnpm typecheck && pnpm test && pnpm gen:openapi && pnpm ysk-kit check agent
+pnpm ysk-kit verify --agent
 ```
 
 - [ ] 切片檔來自產生器（沒有平行目錄樹）

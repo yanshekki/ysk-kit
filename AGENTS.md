@@ -6,17 +6,17 @@ This file is the **only** source of agent law. Do not copy it into tool wrappers
 
 **Read [docs/agent/NOW.md](docs/agent/NOW.md) first.** Procedures: [docs/skills/index.md](docs/skills/index.md). Architecture: [docs/architecture.md](docs/architecture.md). Commands: [docs/cli/](docs/cli/).
 
-This checkout is the living `saas` flavor. Product domains stay out of the kit. New HTTP resources: `pnpm ysk-kit add module <kebab-name> --prisma --web`.
+This checkout is the living `saas` flavor (Node.js runtime). Generated products choose `--runtime node` (default) or `--runtime rust` (`Axum 0.8` + `SQLx 0.8`). Product domains stay out of the kit. Orient fast with `pnpm ysk-kit context [--module <name>]`. New HTTP resources: `pnpm ysk-kit add module <kebab-name> --prisma --web [--crud --fields <spec> --org-scoped --sqlx]`.
 
 ## Hard rules
 
-1. **`@ysk-kit/contracts` is the only source** of enums, DTOs, error codes, and ts-rest paths. Add the DTO plus `OkSchema` / `ErrSchema` before handlers, SDK methods, or UI.
+1. **`@ysk-kit/contracts` is the only source** of enums, DTOs, error codes, and `defineContract` routes. Add the DTO plus `OkSchema` / `ErrSchema` before handlers, SDK methods, or UI.
 2. **No TypeScript `enum`.** Use `as const` + Zod in contracts.
-3. **Prisma stays in `apps/api/src/modules/*/infra`** (and shared `apps/api/src/infra`). Clients never import `@prisma/client`, `@ysk-kit/db-prisma`, `apps/api/src/generated`, or `generated/prisma`.
-4. **Web / admin / mobile / desktop talk to the API only through `@ysk-kit/sdk`** (React Query via `@ysk-kit/web-sdk`). No raw `fetch` to kit paths.
-5. **Domain and application import neither Express, Fastify, Prisma, React, nor BullMQ.** `pnpm layers` enforces the graph.
+3. **Prisma stays in `apps/api/src/modules/*/infra`** (and shared `apps/api/src/infra`; SQLx stays in `crates/infra` on Rust workspaces). Clients never import `@prisma/client`, `@ysk-kit/db-prisma`, `apps/api/src/generated`, or `generated/prisma`.
+4. **Web / admin / mobile / desktop talk to the API only through `@ysk-kit/sdk`** (`client.contract` or resource helpers; React Query via `@ysk-kit/web-sdk`). No raw `fetch` to kit paths.
+5. **Domain and application import neither Express, Fastify, Prisma, React, BullMQ, Axum, nor SQLx.** `pnpm layers` and `ysk-kit check agent` enforce the graph.
 6. **Every JSON route uses `{ ok: true, data }` / `{ ok: false, error }`.**
-7. **Envelope exceptions are only:** LLM SSE (`POST /v1/llm/stream`), invoice PDF HTTP 302, `GET /docs`, `GET /openapi.json`. A new exception needs an explicit user decision and a docs update next to those four, off ts-rest.
+7. **Envelope exceptions are only:** LLM SSE (`POST /v1/llm/stream`), invoice PDF HTTP 302, `GET /docs`, `GET /openapi.json`. A new exception needs an explicit user decision and a docs update next to those four, off `defineContract`.
 8. **`exactOptionalPropertyTypes` is on.** Omit optional keys; do not pass `undefined`.
 9. **Tests use in-memory ports.** Do not start Redis, Stripe, Twilio, FCM, Jaeger, or Grafana in CI.
 10. **Discover paths from `GET /openapi.json` or `docs/openapi.yaml`.** Still call them through `@ysk-kit/sdk`.
@@ -33,7 +33,7 @@ Skip a plan (unless asked) for typo-only, comment-only, or one-file mechanical r
 
 ## Verify
 
-`pnpm layers && pnpm typecheck && pnpm test && pnpm gen:openapi && pnpm ysk-kit check agent && pnpm ysk-kit check errors && pnpm ysk-kit check docs-budget`
+`pnpm ysk-kit verify --agent` (runs `pnpm layers && pnpm typecheck && pnpm test && pnpm gen:openapi && pnpm ysk-kit check agent && pnpm ysk-kit check errors && pnpm ysk-kit check docs-budget`, plus `cargo test --workspace` when `Cargo.toml` is present; use `--changed` during inner-loop edits).
 
 Single package: `pnpm --filter <pkg> test`. Run the full chain only for cross-package work.
 

@@ -140,6 +140,10 @@ Cursor/Grok skill wrappers live in `tooling/ysk-cli/templates/agent/` and are wr
 
 **v1.6.4:** `ysk-kit check supply` (vendored catalog 2026-10-21), `engines.node` `>=26.12.1`, php-bridge `>=8.2.35`, override `launch-editor` 2.14.2. Skill `supply-scan`.
 
+**v1.7.1:** Complete bilingual documentation, CLI `--help`, agent template, and package README sync for dual-runtime Rust, `defineContract`, and token-lean CLI commands. `@aws-sdk/client-s3` and `@aws-sdk/s3-request-presigner` `^3.1180.0`. `flavor-smoke.sh` router sync and `rust-smoke` CI cache isolation.
+
+**v1.7.0:** Selectable Node.js and Rust 2024 backend runtimes (`create-ysk-app --runtime node|rust` with hexagonal `Axum 0.8` + `SQLx 0.8` + in-memory ports; [ADR 0003](adr/0003-dual-runtime-rust.md)). In-tree `defineContract` replaces `@ts-rest/core` ([ADR 0001](adr/0001-ts-rest.md)). Full OpenAPI 3.1 response/parameter schemas, `createContractClient` / `createContractHooks`, and `application-no-infra` layer rule. Token-lean CLI (`ysk-kit context`, `ysk-kit verify --agent --changed`, `add module --crud --fields --org-scoped --sqlx`, `add route`, `generate rust-contracts`). CI adds `rust-smoke`.
+
 **v1.6.15:** Stable-only weekly (2026-11-29). pnpm 12.23.0, Vite 8.4.0, Expo 58.1.0, Electron 45.5.0, Biome 2.6.9, Vitest 5.1.2, TanStack Query 5.108.4, BullMQ 6.7.10, AWS SDK 3.1179.0, Grafana 13.3.2, Redis 8.12.0-alpine, node-forge 1.4.4. Coding-tools: Copilot `.github/skills` (no mirror). Held: TypeScript 7, Prisma 8 RC, pnpm 12.24.0 (`next-12`), undici 8, seroval 1.8.
 
 **v1.6.14:** Stable-only weekly (2026-11-22). turbo 2.11.13, Expo 58.0.26, Vitest 5.1.1, jose 6.2.18, nodemailer 10.6.1, BullMQ 6.7.8, `@bull-board/*` 9.14.0, AWS SDK 3.1175.0, TanStack Query 5.108.2, dependency-cruiser 18.8.0, source-map-js 1.2.4. Supply catalog PHP floors 8.2.36 / 8.3.37 / 8.4.28 / 8.5.13 plus catalog-only 8.6.0 (`updated` 2026-11-22). php-bridge `>=8.2.36`. pnpm stays 12.21.0. Held: TypeScript 7, Prisma 8 RC, pnpm 12.22.0 (`next-12`), undici 8, seroval 1.8.

@@ -140,6 +140,10 @@ Cursor／Grok skill 包裝放在 `tooling/ysk-cli/templates/agent/`，由 `creat
 
 **v1.6.4：** `ysk-kit check supply`（內建目錄 2026-10-21）、`engines.node` `>=26.12.1`、php-bridge `>=8.2.35`、override `launch-editor` 2.14.2。Skill `supply-scan`。
 
+**v1.7.1：** 全面同步中英文手冊、CLI `--help`、agent 模板與公開套件 README 至雙後端 Rust、`defineContract` 與節省 Token 的 CLI 命令。`@aws-sdk/client-s3` 與 `@aws-sdk/s3-request-presigner` 升至 `^3.1180.0`。同步 `flavor-smoke.sh` 四個路由器並隔離 `rust-smoke` CI 快取。
+
+**v1.7.0：** 可選 Node.js 與 Rust 2024 雙後端執行環境（`create-ysk-app --runtime node|rust`，含六角架構 `Axum 0.8` + `SQLx 0.8` + 記憶體 port；[ADR 0003](adr/0003-dual-runtime-rust.zh.md)）。倉內 `defineContract` 取代 `@ts-rest/core`（[ADR 0001](adr/0001-ts-rest.zh.md)）。補齊完整 OpenAPI 3.1 Schema、`createContractClient`／`createContractHooks` 與 `application-no-infra` 分層規則。新增節省 Token 的 CLI（`ysk-kit context`、`ysk-kit verify --agent --changed`、`add module --crud --fields --org-scoped --sqlx`、`add route`、`generate rust-contracts`）。CI 新增 `rust-smoke`。
+
 **v1.6.15：** 只升穩定版的週期 bump（2026-11-29）。pnpm 12.23.0、Vite 8.4.0、Expo 58.1.0、Electron 45.5.0、Biome 2.6.9、Vitest 5.1.2、TanStack Query 5.108.4、BullMQ 6.7.10、AWS SDK 3.1179.0、Grafana 13.3.2、Redis 8.12.0-alpine、node-forge 1.4.4。編碼工具表：Copilot `.github/skills`（不加鏡像）。暫緩：TypeScript 7、Prisma 8 RC、pnpm 12.24.0（`next-12`）、undici 8、seroval 1.8。
 
 **v1.6.14：** 只升穩定版的週期 bump（2026-11-22）。turbo 2.11.13、Expo 58.0.26、Vitest 5.1.1、jose 6.2.18、nodemailer 10.6.1、BullMQ 6.7.8、`@bull-board/*` 9.14.0、AWS SDK 3.1175.0、TanStack Query 5.108.2、dependency-cruiser 18.8.0、source-map-js 1.2.4。供應鏈目錄 PHP 下限 8.2.36／8.3.37／8.4.28／8.5.13，另加目錄專用 8.6.0（`updated` 2026-11-22）。php-bridge `>=8.2.36`。pnpm 維持 12.21.0。暫緩：TypeScript 7、Prisma 8 RC、pnpm 12.22.0（`next-12`）、undici 8、seroval 1.8。

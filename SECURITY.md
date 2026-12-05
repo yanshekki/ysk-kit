@@ -8,7 +8,8 @@ Report a vulnerability in YSK Kit to [email@ysk.hk](mailto:email@ysk.hk). Please
 
 | Version | Status |
 |---|---|
-| 1.0.x | Supported |
+| 1.7.x | Supported |
+| < 1.7.0 | Unsupported |
 
 ## What we expect in production
 
@@ -23,4 +24,4 @@ The IP rate limit is in-memory on a single process. Set `REDIS_URL` to share one
 
 ## Supply chain
 
-GitHub Actions are pinned to commit SHAs. npm publish from `.github/workflows/release.yml` uses npm Trusted Publishing (OIDC) only and requests provenance. The workflow does not pass a static npm credential. Dependabot opens weekly update PRs for npm, Actions, and Docker.
+GitHub Actions are pinned to commit SHAs. npm publish from `.github/workflows/release.yml` uses npm Trusted Publishing (OIDC) only and requests provenance. The workflow does not pass a static npm credential. `pnpm ysk-kit check supply` inventories Node, PHP, Rust toolchains, lockfiles, and Actions SHA pins against a vendored security catalog, and generated Rust workspaces enforce `unsafe_code = "forbid"`. Dependabot opens weekly update PRs for npm, Actions, and Docker.

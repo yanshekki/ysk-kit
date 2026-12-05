@@ -42,7 +42,7 @@ Do not use for outbound SDK calls to Stripe, or for a repo-wide security review 
 6. **Retries / replay.** Handlers must be safe to run twice. Tests replay the same signed payload.
 7. **Secrets.** `STRIPE_WEBHOOK_SECRET` only from env. Prefer Stripe restricted keys `rk_` over `sk_` for app-side API. Never log the secret or the full payload.
 
-Webhook JSON still uses the envelope. The route is **off ts-rest** because of the raw body (same family as the four documented exceptions, but the response remains `{ ok, data }`). Do not invent a fifth envelope exception.
+Webhook JSON still uses the envelope. The route is **off `defineContract`** because of the raw body (same family as the four documented exceptions, but the response remains `{ ok, data }`). Do not invent a fifth envelope exception.
 
 ## Stripe minimum event set
 

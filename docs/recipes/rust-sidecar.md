@@ -2,7 +2,7 @@
 
 Language: [中文](rust-sidecar.zh.md) · English
 
-Opt-in **process-local** AES-256-GCM behind the existing TypeScript `ICryptoPort`. Not a flavor, not a catalogue capability, not `pnpm worker`, and **not a public API**. Decision: [ADR 0002 addendum](../adr/0002-polyglot-clients.md#addendum-optional-rust-sidecar-2026-11-08). Flavor table: [Client language choice](../guides/flavors.md#client-language-choice).
+Opt-in **process-local** AES-256-GCM behind the existing TypeScript `ICryptoPort` on Node.js API flavors. Not a flavor, not a catalogue capability, not `pnpm worker`, and **not a public API**. Decision: [ADR 0002 addendum](../adr/0002-polyglot-clients.md#addendum-optional-rust-sidecar-2026-11-08). (If you want the **entire HTTP backend** in Rust with Axum 0.8 + SQLx 0.8 instead of Node.js, scaffold with `create-ysk-app --runtime rust` — see [ADR 0003](../adr/0003-dual-runtime-rust.md) and [Client language choice](../guides/flavors.md#client-language-choice).)
 
 TypeScript `application/` still owns membership, billing, tenancy, and the JSON envelope. The crate implements the same blob as `@ysk-kit/crypto`.
 

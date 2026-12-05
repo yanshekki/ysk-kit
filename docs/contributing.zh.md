@@ -7,10 +7,10 @@ Language: [English](contributing.md) · 中文
 ## 程式
 
 1. 寫程式之前先讀 [AGENTS.zh.md](../AGENTS.zh.md)。
-2. 新的 HTTP 資源由 `pnpm ysk-kit add module <kebab> --prisma --web` 開始。
-3. 業務規則放在 `application/`。Prisma 留在 `infra/`。
+2. 新的 HTTP 資源由 `pnpm ysk-kit add module <kebab> --prisma --web`（可選 `--crud --fields <spec> --org-scoped --sqlx`）開始。
+3. 業務規則放在 `application/`。Prisma 留在 `infra/`（`--runtime rust` 的 SQLx 留在 `crates/infra`）。
 4. [何時寫計劃](../AGENTS.zh.md#何時寫計劃)要求計劃時，先寫 `docs/plans/<yyyy-mm-dd>-<slug>.md`（`pnpm ysk-kit plan <slug>`）。預設英文精簡。實作之前 `pnpm ysk-kit plan --check <file>` 必須通過。
-5. 完成前：單一套件 `pnpm --filter <pkg> test`；跨套件 `pnpm layers && pnpm typecheck && pnpm test && pnpm gen:openapi && pnpm ysk-kit check agent && pnpm ysk-kit check errors && pnpm ysk-kit check docs-budget`。
+5. 完成前：單一套件 `pnpm --filter <pkg> test`；跨套件 `pnpm ysk-kit verify --agent`（`pnpm layers && pnpm typecheck && pnpm test && pnpm gen:openapi && pnpm ysk-kit check agent && pnpm ysk-kit check errors && pnpm ysk-kit check docs-budget`）。
 
 不要把行業 domain（沙龍、交易所、地圖產品）加進本 kit。那些業務寫在 `create-ysk-app` 產生的產品倉。
 

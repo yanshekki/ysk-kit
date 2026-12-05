@@ -1,5 +1,14 @@
 # @ysk-kit/web-sdk
 
+## 1.7.1
+
+### Patch Changes
+
+- Align bilingual public manuals, CLI help, agent templates, and package READMEs with v1.7 dual-runtime Rust (`--runtime node|rust`), in-tree `defineContract`, and token-lean CLI commands; bump `@aws-sdk/client-s3` and `@aws-sdk/s3-request-presigner` (`^3.1180.0`), and add `rust-smoke` CI coverage.
+- Updated dependencies
+  - @ysk-kit/contracts@1.7.1
+  - @ysk-kit/sdk@1.7.1
+
 ## 1.7.0
 
 ### Minor Changes

@@ -64,7 +64,7 @@ Language: 英文配對 `{{date}}-{{slug}}.md` · 中文 `{{date}}-{{slug}}.zh.md
 
 ## 合約先行
 
-DTO 名稱、欄位、error code、ts-rest 路徑。先加 `OkSchema`／`ErrSchema`，才寫 handler。
+DTO 名稱、欄位、error code、`defineContract` 路由。先加 `OkSchema`／`ErrSchema`，才寫 handler。
 
 | 項目 | 名稱／路徑 | 備註 |
 |---|---|---|
@@ -112,7 +112,7 @@ Model、欄位、關聯。Prisma 留在 `apps/api/src/modules/*/infra`。註明�
 | `pnpm layers` | 退出碼 0；客戶端不碰 Express／Prisma／jobs／mail／push／AWS SDK |
 | `pnpm typecheck` | 退出碼 0 |
 | `pnpm test` | 退出碼 0 |
-| `pnpm gen:openapi` | `docs/openapi.yaml` 與 ts-rest 合約相符 |
+| `pnpm gen:openapi` | `docs/openapi.yaml` 與 `appContract` 合約相符 |
 | `pnpm ysk-kit check agent` | 印出 `ysk-kit check agent: ok` |
 | `pnpm ysk-kit plan --check docs/plans/{{date}}-{{slug}}.zh.md` | 印出 `ysk-kit plan --check: ok` |
 

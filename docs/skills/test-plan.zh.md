@@ -47,9 +47,9 @@ Language: [English](test-plan.md) · 中文
 
 | 層 | 測甚麼 | 位置 | 做法 |
 |---|---|---|---|
-| 合約 | Zod DTO、error code、ts-rest 路徑、Prisma enum 漂移 | `packages/contracts/src/*.test.ts`、`@ysk-kit/db-prisma` | 合法通過／不合法拒絕；不走 HTTP |
+| 合約 | Zod DTO、error code、`defineContract` 路徑、Prisma enum 漂移 | `packages/contracts/src/*.test.ts`、`@ysk-kit/db-prisma` | 合法通過／不合法拒絕；不走 HTTP |
 | Domain／用例 | 業務規則、租戶、授權 | `apps/api/src/modules/<name>/application/`，測試放在記憶體 adapter 旁（`*.app.test.ts` 或 `*.test.ts`） | 記憶體 repository。沒有 Prisma、Express、Redis |
-| API（envelope） | 狀態碼、`{ ok, data }`／`{ ok, error }`、code | `apps/api/src/*.test.ts`，經 `createApp(createMemoryInput())` 與 SuperTest | 打 ts-rest 路徑。斷言 `res.body.ok` 與 `error.code` |
+| API（envelope） | 狀態碼、`{ ok, data }`／`{ ok, error }`、code | `apps/api/src/*.test.ts`，經 `createApp(createMemoryInput())` 與 SuperTest（`--runtime rust` 則用 `crates/api/tests/` 的 `tower::ServiceExt::oneshot`） | 打 `defineContract` 路徑。斷言 `res.body.ok` 與 `error.code` |
 | SDK | 解開 envelope、token、可選資源 | `packages/sdk/src/*.test.ts` | 注入 `fetchImpl`。不要打真實 API |
 | 客戶端 | 表單、空白／錯誤／載入、`Can` | `apps/web|admin/src/**/*.test.tsx`、`packages/ui/src/ui.test.tsx` | Testing Library：role、label、`userEvent` |
 | E2E | 單元測試看不見的登入／shell 路徑 | `apps/web/e2e/*.spec.ts` | Playwright Chromium。需要已遷移資料庫與種子。連接埠 3001／5173 |

@@ -7,22 +7,29 @@ Language: [English](add-module.md) · 中文
 ## 命令
 
 ```bash
+# 最簡 list + create 切片
 pnpm ysk-kit add module appointment --prisma --web
+
+# 完整五端點 CRUD + 型別欄位 + 組織租戶隔離
+pnpm ysk-kit add module appointment --prisma --web --crud --org-scoped --fields "title:string,amount:int,status:enum(DRAFT|PAID)"
+
+# 於 --runtime rust 產品（SQLx + Axum + TS contracts/SDK/web）
+pnpm ysk-kit add module appointment --crud --fields "title:string,amount:int" --sqlx --web
+
 pnpm db:migrate
-pnpm gen:openapi
-pnpm layers && pnpm typecheck && pnpm test
+pnpm ysk-kit verify --agent
 ```
 
-使用 kebab-case 名稱（`appointment`、`note`、`inventory-item`）。URL 是 `/v1/<name>`。Prisma model 是該名稱的 PascalCase。
+使用 kebab-case 名稱（`appointment`、`note`、`inventory-item`）。URL 是 `/v1/<name>`。Prisma model 是該名稱的 PascalCase。若只需為既有模組新增單一端點，可執行 `pnpm ysk-kit add route <module> <action> --method POST --path /v1/...`。
 
-`--web` 預設開啟。`--no-web` 略過 Vite 頁面。`--prisma` 合併 `title` / `body` / `authorId` model。
+`--web` 預設開啟。`--no-web` 略過 Vite 頁面。`--prisma` 合併 model fragment（`--crud`／`--fields`／`--org-scoped` 可自訂產生的切片；`--sqlx` 輸出 Rust 切片與 SQLx 遷移檔）。
 
 ## 產生器寫出甚麼
 
 | 路徑 | 職責 |
 |---|---|
-| `packages/contracts/src/dto/<name>.ts` | DTO + create command |
-| `packages/contracts/src/api/<name>.ts` | ts-rest list + create，`OkSchema` / `ErrSchema` |
+| `packages/contracts/src/dto/<name>.ts` | DTO + commands + `as const` enum |
+| `packages/contracts/src/api/<name>.ts` | `defineContract` 路由，`OkSchema` / `ErrSchema` |
 | `apps/api/src/modules/<name>/domain/` | Repository port |
 | `apps/api/src/modules/<name>/application/` | Service — **業務規則寫在這裏** |
 | `apps/api/src/modules/<name>/infra/` | 記憶體 + Prisma repo、`HttpHandler` map、Express 註冊、service 測試 |
@@ -47,9 +54,10 @@ pnpm layers && pnpm typecheck && pnpm test
 
 ```text
 Follow AGENTS.md.
+Run pnpm ysk-kit context first.
 Add a <name> module with fields <...>.
-Use: pnpm ysk-kit add module <name> --prisma --web
-Then fill business rules in application/ and the Prisma model.
+Use: pnpm ysk-kit add module <name> --prisma --web --crud --fields "<spec>"
+Then fill business rules in application/.
 Do not invent folders. Do not add TypeScript enums.
-Run pnpm layers && pnpm typecheck && pnpm test && pnpm gen:openapi.
+Run pnpm ysk-kit verify --agent.
 ```

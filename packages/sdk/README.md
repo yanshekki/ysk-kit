@@ -1,6 +1,6 @@
 # @ysk-kit/sdk
 
-Typed HTTP and realtime client for YSK Kit.
+Typed HTTP (`client.contract` + resource helpers) and realtime client for YSK Kit.
 
 - Homepage: https://ysk.hk/products/ysk-kit
 - Source: https://github.com/yanshekki/ysk-kit/tree/main/packages/sdk

@@ -6,17 +6,17 @@ Language: [English](AGENTS.md) · 中文
 
 **先讀 [docs/agent/NOW.md](docs/agent/NOW.md)。** 程序：[docs/skills/index.zh.md](docs/skills/index.zh.md)。架構：[docs/architecture.zh.md](docs/architecture.zh.md)。命令：[docs/cli/](docs/cli/)。
 
-本 checkout 是活的 `saas` flavor。產品 domain 不進本 kit。新 HTTP 資源：`pnpm ysk-kit add module <kebab-name> --prisma --web`。
+本 checkout 是活的 `saas` flavor（Node.js 執行環境）。新產品可選 `--runtime node`（預設）或 `--runtime rust`（`Axum 0.8` + `SQLx 0.8`）。產品 domain 不進本 kit。快速定位：`pnpm ysk-kit context [--module <name>]`。新 HTTP 資源：`pnpm ysk-kit add module <kebab-name> --prisma --web [--crud --fields <spec> --org-scoped --sqlx]`。
 
 ## 硬規則
 
-1. **`@ysk-kit/contracts` 是 enums、DTO、錯誤碼與 ts-rest 路徑的唯一來源。** 在 handler、SDK 或 UI 之前先加 DTO 與 `OkSchema`／`ErrSchema`。
+1. **`@ysk-kit/contracts` 是 enums、DTO、錯誤碼與 `defineContract` 路由的唯一來源。** 在 handler、SDK 或 UI 之前先加 DTO 與 `OkSchema`／`ErrSchema`。
 2. **不要用 TypeScript `enum`。** 在 contracts 用 `as const` + Zod。
-3. **Prisma 留在 `apps/api/src/modules/*/infra`**（以及共用的 `apps/api/src/infra`）。客戶端不得 import `@prisma/client`、`@ysk-kit/db-prisma`、`apps/api/src/generated` 或 `generated/prisma`。
-4. **web／admin／mobile／desktop 只經 `@ysk-kit/sdk` 呼叫 API**（React Query 經 `@ysk-kit/web-sdk`）。不要對 kit 路徑 raw `fetch`。
-5. **domain 與 application 不得 import Express、Fastify、Prisma、React 或 BullMQ。** `pnpm layers` 強制分層。
+3. **Prisma 留在 `apps/api/src/modules/*/infra`**（以及共用的 `apps/api/src/infra`；Rust 工作區的 SQLx 留在 `crates/infra`）。客戶端不得 import `@prisma/client`、`@ysk-kit/db-prisma`、`apps/api/src/generated` 或 `generated/prisma`。
+4. **web／admin／mobile／desktop 只經 `@ysk-kit/sdk` 呼叫 API**（`client.contract` 或資源輔助器；React Query 經 `@ysk-kit/web-sdk`）。不要對 kit 路徑 raw `fetch`。
+5. **domain 與 application 不得 import Express、Fastify、Prisma、React、BullMQ、Axum 或 SQLx。** `pnpm layers` 與 `ysk-kit check agent` 強制分層。
 6. **每條 JSON 路由都用 `{ ok: true, data }`／`{ ok: false, error }`。**
-7. **envelope 例外只有：** LLM SSE（`POST /v1/llm/stream`）、發票 PDF HTTP 302、`GET /docs`、`GET /openapi.json`。新例外必須有明確使用者決定，並在那四項旁邊更新文件，且不走 ts-rest。
+7. **envelope 例外只有：** LLM SSE（`POST /v1/llm/stream`）、發票 PDF HTTP 302、`GET /docs`、`GET /openapi.json`。新例外必須有明確使用者決定，並在那四項旁邊更新文件，且不走 `defineContract`。
 8. **`exactOptionalPropertyTypes` 已開啟。** 省略可選鍵；不要傳 `undefined`。
 9. **測試用記憶體 port。** CI 不要啟動 Redis、Stripe、Twilio、FCM、Jaeger 或 Grafana。
 10. **從 `GET /openapi.json` 或 `docs/openapi.yaml` 發現路徑。** 呼叫仍走 `@ysk-kit/sdk`。
@@ -33,7 +33,7 @@ Language: [English](AGENTS.md) · 中文
 
 ## 驗證
 
-`pnpm layers && pnpm typecheck && pnpm test && pnpm gen:openapi && pnpm ysk-kit check agent && pnpm ysk-kit check errors && pnpm ysk-kit check docs-budget`
+`pnpm ysk-kit verify --agent`（執行 `pnpm layers && pnpm typecheck && pnpm test && pnpm gen:openapi && pnpm ysk-kit check agent && pnpm ysk-kit check errors && pnpm ysk-kit check docs-budget`，當存在 `Cargo.toml` 時一併執行 `cargo test --workspace`；開發迴圈期間可用 `--changed`）。
 
 單一套件：`pnpm --filter <pkg> test`。只有跨套件工作才跑完整鏈。
 

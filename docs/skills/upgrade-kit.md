@@ -44,7 +44,7 @@ Do not use to copy guardrails into a product (`ysk-kit upgrade`), to add a modul
 
    `--repo-only --online` is what CI runs. Do not add Trivy. Do not invent a static npm registry token (Trusted Publishing / OIDC only).
 
-4. **Classify.** Safe patch / minor that satisfies engines and peers → bump. Major or peer-breaking → hold for user approval. Ranked hold examples: TypeScript **7**, Prisma **8** (`latest` is still RC). Electron **45** was approved and is on the living kit. Existing `@ts-rest/core` `3.53.0-rc.1` stays; do not introduce **new** pre-releases.
+4. **Classify.** Safe patch / minor that satisfies engines and peers → bump. Major or peer-breaking → hold for user approval. Ranked hold examples: TypeScript **7**, Prisma **8** (`latest` is still RC). Electron **45** was approved and is on the living kit. `@ts-rest/core` was replaced by in-tree `defineContract` in v1.7.0; do not re-introduce it or any new pre-releases.
 
 5. **One branch.** Apply safe bumps + critical vuln fixes together. Lockstep patch changeset across public `@ysk-kit/*` when user-facing packages change. Dependabot-only merges on `main` without product/docs/AGENTS work do **not** need a release by themselves.
 

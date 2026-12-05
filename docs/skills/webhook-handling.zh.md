@@ -40,7 +40,7 @@ Language: [English](webhook-handling.md) · 中文
 6. **重試／重放。** Handler 必須跑兩次也安全。測試要重放同一份已簽名 payload。
 7. **密鑰。** `STRIPE_WEBHOOK_SECRET` 只從 env 讀。應用端 API 優先用 Stripe restricted key `rk_` 而不是 `sk_`。永遠不要 log secret 或完整 payload。
 
-Webhook JSON 仍然用 envelope。因為 raw body，此路由 **不經 ts-rest**（與四個已文件化例外同一家族，但回應仍是 `{ ok, data }`）。不要發明第五個 envelope 例外。
+Webhook JSON 仍然用 envelope。因為 raw body，此路由 **不經 `defineContract`**（與四個已文件化例外同一家族，但回應仍是 `{ ok, data }`）。不要發明第五個 envelope 例外。
 
 ## Stripe 最低事件集
 

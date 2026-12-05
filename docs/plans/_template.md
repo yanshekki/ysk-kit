@@ -64,7 +64,7 @@ At least two viable approaches when a real alternative exists. Each row: tradeof
 
 ## Contracts first
 
-DTO names, fields, error codes, and ts-rest paths. Add `OkSchema` / `ErrSchema` before handlers.
+DTO names, fields, error codes, and `defineContract` routes. Add `OkSchema` / `ErrSchema` before handlers.
 
 | Item | Name / path | Notes |
 |---|---|---|
@@ -112,7 +112,7 @@ Each command has an expected result. Add or drop rows to match the change.
 | `pnpm layers` | exit 0; clients stay off Express / Prisma / jobs / mail / push / AWS SDK |
 | `pnpm typecheck` | exit 0 |
 | `pnpm test` | exit 0 |
-| `pnpm gen:openapi` | `docs/openapi.yaml` matches the ts-rest contract |
+| `pnpm gen:openapi` | `docs/openapi.yaml` matches `appContract` |
 | `pnpm ysk-kit check agent` | prints `ysk-kit check agent: ok` |
 | `pnpm ysk-kit plan --check docs/plans/{{date}}-{{slug}}.md` | prints `ysk-kit plan --check: ok` |
 

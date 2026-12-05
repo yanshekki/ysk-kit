@@ -39,6 +39,20 @@ Changesets 仍然撰寫每個套件的變更紀錄。這些檔案保留：
 
 <!-- docs-budget-new -->
 
+## v1.7.1
+
+### 改進
+
+- **全面同步中英文文件與 CLI 說明**：對齊根目錄 `README`、`AGENTS`、`SECURITY`、架構、指南、CLI 手冊、操作手冊、skill 程序、agent 模板與公開套件 `README` 至 `--runtime node|rust`、倉內 `defineContract`、`ysk-kit context`、`ysk-kit verify --agent --changed`、`add module --crud --fields --org-scoped --sqlx`、`add route` 與 `generate rust-contracts`。
+
+### 依賴升級
+
+- `@ysk-kit/storage` 的 `@aws-sdk/client-s3` 與 `@aws-sdk/s3-request-presigner` 升至 **`^3.1180.0`**。
+
+### 內部／CI
+
+- 更新 `.github/scripts/flavor-smoke.sh` 對齊四個 skill 路由器（`plan`、`implement`、`verify`、`review`），於 `.github/workflows/ci.yml` 新增 `rust-smoke` 工作（`CARGO_TARGET_DIR` 快取獨立於產生目錄之外），並於 `@ysk-kit/cli` 補上 CI 工作流程防回歸測試。
+
 ## v1.7.0
 
 ### 新功能

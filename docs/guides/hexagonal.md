@@ -24,16 +24,18 @@ HTTP adapter → application → domain ports
 
 | Layer | May import | Must not import |
 |---|---|---|
-| domain | `@ysk-kit/domain-kernel`, `@ysk-kit/contracts` | Express, Fastify, Prisma, React, BullMQ |
-| application | domain, contracts | Prisma, HTTP frameworks, React |
+| domain | `@ysk-kit/domain-kernel`, `@ysk-kit/contracts` | Express, Fastify, Prisma, React, BullMQ, `infra/` |
+| application | domain, contracts | `infra/`, Prisma, HTTP frameworks, React, BullMQ |
 | infra | everything needed to implement a port | React, `@ysk-kit/ui` |
 | web / admin / mobile / desktop | `@ysk-kit/sdk`, `@ysk-kit/web-sdk`, `@ysk-kit/ui`, `@ysk-kit/contracts` | Prisma, Express, Fastify, `@ysk-kit/auth`, jobs, mail, push, AWS SDK, `@ysk-kit/observability` |
 
-`pnpm layers` runs dependency-cruiser (`.dependency-cruiser.cjs`). Typical failures:
+`pnpm layers` runs dependency-cruiser (`.dependency-cruiser.cjs`, including `domain-no-infra` and `application-no-infra`). Typical failures:
 
 - A Vite page imports `@prisma/client` or `apps/api/src/generated`.
-- A domain file imports `infra/`.
+- A domain or application file imports `infra/`.
 - Contracts import `@ysk-kit/sdk`.
+
+On `--runtime rust` products ([ADR 0003](../adr/0003-dual-runtime-rust.md)), Cargo enforces the same hexagonal boundary across five crates (`crates/contracts`, `crates/domain`, `crates/application`, `crates/infra`, `crates/api`), and `pnpm ysk-kit check agent` (`rust-layer-boundary`) rejects any `axum`, `sqlx`, `ysk_infra`, `ysk_api`, or `unsafe` reference in `crates/domain` and `crates/application`.
 
 Fix by moving the import to the correct layer, not by weakening the rule. Procedure: [fix-layers skill](../skills/fix-layers.md).
 

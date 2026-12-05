@@ -1,35 +1,39 @@
 # YSK Kit
 
-合約先行的全端平台：共用合約、hexagonal API，以及可選的 Web、Admin、流動應用與桌面客戶端。
+合約先行的全端平台：共用合約、hexagonal API（**Node.js** 或 **Rust**），以及可選的 Web、Admin、流動應用與桌面客戶端。
 
 Language: [English](README.md) · 中文
 
 | | |
 |---|---|
-| **版本** | 1.7.0 |
+| **版本** | 1.7.1 |
 | **授權** | MIT |
 | **公司** | [YSK Limited](https://ysk.hk/) |
 | **聯絡** | email@ysk.hk |
 
-需要 **Node 26**（Current）與 **pnpm 12**。Agent 法律：[AGENTS.zh.md](./AGENTS.zh.md)。文件地圖：[docs/README.zh.md](docs/README.zh.md)。
+需要 **Node 26**（Current）與 **pnpm 12**（選用 `--runtime rust` 或 `--with-rust-sidecar` 時另需 **Rust 1.85+**／2024 edition）。Agent 法律：[AGENTS.zh.md](./AGENTS.zh.md)。文件地圖：[docs/README.zh.md](docs/README.zh.md)。
 
-本倉是可運行的 `saas` flavor。身分、檔案、通知、工作、郵件、API 金鑰、加密、即時通訊已經接上。產品業務 domain 不寫入 kit。
+本倉是可運行的 `saas` flavor（Node.js 執行環境）。身分、檔案、通知、工作、郵件、API 金鑰、加密、即時通訊已經接上。產品業務 domain 不寫入 kit。
 
 ## 十五分鐘開一個產品
 
 從 npm（`npm create @ysk-kit/app` 或 `pnpm create @ysk-kit/app`；npm 上沒有無 scope 的 `create-ysk-app` 套件）：
 
 ```bash
-pnpm create @ysk-kit/app my-product --preset thin --db mysql --flavor saas
+# Node.js 後端（預設：Express 5 / Fastify 5 + Prisma 7）
+pnpm create @ysk-kit/app my-product --preset thin --db mysql --flavor saas --runtime node
+
+# 或 Rust 後端（Rust 2024：Axum 0.8 + SQLx 0.8 + Tokio）
+pnpm create @ysk-kit/app my-product --preset thin --db mysql --flavor saas --runtime rust
 ```
 
 從本倉：
 
 ```bash
-pnpm --filter @ysk-kit/create-app start my-product --preset thin --db mysql --flavor saas
+pnpm --filter @ysk-kit/create-app start my-product --preset thin --db mysql --flavor saas --runtime node
 ```
 
-然後：
+然後（Node.js 執行環境）：
 
 ```bash
 cd my-product
@@ -37,9 +41,21 @@ pnpm install
 cp .env.example .env
 docker compose up -d mysql
 pnpm db:generate && pnpm db:migrate && pnpm db:seed
-pnpm ysk-kit add module appointment --prisma --web
+pnpm ysk-kit add module appointment --prisma --web --crud --fields "title:string,amount:int"
 pnpm gen:openapi
 pnpm dev
+```
+
+或選用 Rust 執行環境（`--runtime rust`）：
+
+```bash
+cd my-product
+pnpm install
+cp .env.example .env
+docker compose up -d mysql
+cargo test --workspace
+pnpm ysk-kit add module appointment --crud --fields "title:string,amount:int" --sqlx --web
+cargo run -p ysk-api
 ```
 
 預設 preset 是 **thin**：複製本樹後剝走 llm、billing、organizations 與 push 裝置。`--preset full` 保留完整示範。還原能力：`pnpm ysk-kit add llm|team|billing|push`。
@@ -75,19 +91,22 @@ PostgreSQL 或 SQLite：新產品用 `create-ysk-app --db postgresql|sqlite` 改
 
 | 命令 | 用途 |
 |---|---|
-| `pnpm ysk-kit add module <name> --prisma --web` | hexagonal HTTP 切片 |
+| `pnpm ysk-kit context [--module <name>] [--json]` | 輸出精簡且確定性的架構、DTO、路由與 port 索引（約 1 KB） |
+| `pnpm ysk-kit verify [--agent] [--changed]` | 執行分層、型別檢查、測試、OpenAPI 與護欄，並壓縮輸出 |
+| `pnpm ysk-kit add module <name> --prisma --web [--crud --fields <spec> --org-scoped --sqlx]` | hexagonal HTTP 切片（支援 Node Prisma 或 Rust SQLx） |
+| `pnpm ysk-kit add route <module> <action> [--method POST] [--path /v1/...]` | 為既有模組單點補上合約、service、handler 與 SDK 路由 |
 | `pnpm ysk-kit add <capability>` | 合併一項已編目的能力 |
+| `pnpm ysk-kit generate openapi`／`generate rust-contracts` | 寫出完整 OpenAPI 3.1 `docs/openapi.yaml` 或 Rust `serde` 合約型別 |
 | `pnpm ysk-kit upgrade` | 更新允許清單上的 kit 護欄 |
 | `pnpm ysk-kit plan <slug>` | 寫英文精簡計劃（可選 `--full`／`--zh`） |
 | `pnpm ysk-kit plan --check <file>` | 缺必要標題時失敗 |
-| `pnpm ysk-kit check agent` | 標記 TypeScript enum、客戶端 Prisma、raw fetch、指針漂移、docs-budget |
+| `pnpm ysk-kit check agent` | 標記 TypeScript enum、客戶端 Prisma、raw fetch、指針／skill 漂移、docs-budget 與 Rust 分層邊界 |
 | `pnpm ysk-kit check docs-budget` | 標記過長 Unreleased、禁止的 CHANGELOG 句子、過大精簡計劃、git-add 的 QA PNG |
-| `pnpm ysk-kit check errors` | 標記 `application/` 普通 `Error`、API `console.log`、`process.env` 日誌 |
+| `pnpm ysk-kit check errors` | 標記 `application/` 普通 `Error`、API `console.log`、`process.env` 日誌與 Rust handler `.unwrap()` |
 | `pnpm ysk-kit check logs --file <jsonl>` | 驗證捕捉到的 Pino JSON（密鑰、ERROR `requestId`） |
-| `pnpm ysk-kit check supply [--json] [--repo-only] [--online]` | 盤點 Node、PHP、lockfile 與 Actions pin，對照內建目錄 |
-| `pnpm create @ysk-kit/app <name>`／`npm create @ysk-kit/app <name>` | 從 npm 產生一個產品 |
-| `pnpm --filter @ysk-kit/create-app start <name>` | 從本倉產生一個產品 |
-| `pnpm layers && pnpm typecheck && pnpm test && pnpm gen:openapi && pnpm ysk-kit check agent && pnpm ysk-kit check errors` | 驗證一次改動 |
+| `pnpm ysk-kit check supply [--json] [--repo-only] [--online]` | 盤點 Node、PHP、Rust、lockfile 與 Actions pin，對照內建目錄 |
+| `pnpm create @ysk-kit/app <name> [--runtime node\|rust]`／`npm create @ysk-kit/app <name>` | 從 npm 產生 Node.js 或 Rust 產品 |
+| `pnpm --filter @ysk-kit/create-app start <name> [--runtime node\|rust]` | 從本倉產生 Node.js 或 Rust 產品 |
 
 完整表格：[CLI](docs/cli/index.zh.md)、[工作區 script](docs/cli/workspace-scripts.zh.md)、[環境變數](docs/cli/env.zh.md)。
 
@@ -95,21 +114,21 @@ PostgreSQL 或 SQLite：新產品用 `create-ysk-app --db postgresql|sqlite` 改
 
 | Flavor | 得到甚麼 |
 |---|---|
-| `saas` | API + web + admin + 可選 mobile |
-| `desktop` | API + Electron |
-| `gateway` | API + admin（機器 API 金鑰） |
+| `saas` | API（`--runtime node\|rust`）+ web + admin + 可選 mobile |
+| `desktop` | API（`--runtime node\|rust`）+ Electron |
+| `gateway` | API（`--runtime node\|rust`）+ admin（機器 API 金鑰） |
 | `php-bridge` | OpenAPI + TypeScript/PHP 客戶端，沒有 Node 應用 |
-| `trading` | API + web + worker |
+| `trading` | API（`--runtime node\|rust`）+ web + worker |
 | `static-web3` | 只有 Vite web |
 
-詳情：[flavors](docs/guides/flavors.zh.md)。
+詳情：[flavors](docs/guides/flavors.zh.md) 與 [ADR 0003](docs/adr/0003-dual-runtime-rust.zh.md)。
 
 ## 規則（短）
 
-- `@ysk-kit/contracts` 是 enum、DTO、error code 與 ts-rest 路由的唯一來源。
+- `@ysk-kit/contracts` 是 enum、DTO、error code 與 `defineContract` 路由的唯一來源（[ADR 0001](docs/adr/0001-ts-rest.zh.md)）。
 - 不用 TypeScript `enum`。
-- 客戶端只經 `@ysk-kit/sdk` 呼叫 API。
-- Prisma 只留在 API infra。
+- 客戶端只經 `@ysk-kit/sdk`（`client.contract` 或資源輔助器；React Query 經 `@ysk-kit/web-sdk`）呼叫 API。
+- Prisma 只留在 API `infra`（`--runtime rust` 的 SQLx 只留在 `crates/infra`）；domain 與 application 保持純粹。
 - JSON 回應用 `{ ok, data }` / `{ ok, error }`，四個已文件化的 envelope 例外除外。
 
 見 [架構](docs/architecture.zh.md) 與 [AGENTS.zh.md](./AGENTS.zh.md)。
@@ -117,6 +136,20 @@ PostgreSQL 或 SQLite：新產品用 `create-ysk-app --db postgresql|sqlite` 改
 ## 變更紀錄
 
 最近三個版本。較舊的版本在完整變更紀錄。
+
+### v1.7.1
+
+#### 改進
+
+- 全面對齊中英文公開手冊、CLI `--help`、agent 模板與發佈套件 `README` 至 `--runtime node|rust`、倉內 `defineContract`、`ysk-kit context`、`ysk-kit verify --agent --changed`、`add module --crud --fields --org-scoped --sqlx`、`add route` 與 `generate rust-contracts`。
+
+#### 依賴升級
+
+- `@ysk-kit/storage` 的 `@aws-sdk/client-s3` 與 `@aws-sdk/s3-request-presigner` 升至 **`^3.1180.0`**。
+
+#### 內部／CI
+
+- 對齊 `flavor-smoke.sh` 四個 skill 路由器，新增 `rust-smoke`（`CARGO_TARGET_DIR` 快取獨立於產生目錄之外）及工作流程防回歸測試。
 
 ### v1.7.0
 
@@ -146,20 +179,6 @@ PostgreSQL 或 SQLite：新產品用 `create-ysk-app --db postgresql|sqlite` 改
 #### 內部／CI
 
 - 編碼工具表：Copilot 官方 `.github/skills`（本倉不加鏡像）。Cursor 亦載入 Claude／Codex skill 目錄。暫緩：TypeScript 7、Prisma 8 RC、pnpm 12.24.0（`next-12`）。
-
-### v1.6.14
-
-#### 依賴升級
-
-- turbo **2.11.13**。Expo **58.0.26**。Vitest **5.1.1**。jose **6.2.18**。nodemailer **10.6.1**。BullMQ **6.7.8**。`@bull-board/*` **9.14.0**。AWS SDK S3 **3.1175.0**。TanStack Query **5.108.2**。dependency-cruiser **18.8.0**。`source-map-js` **1.2.4**。
-
-#### 安全
-
-- 供應鏈目錄 PHP 下限 **8.2.36／8.3.37／8.4.28／8.5.13**，另加目錄專用 **8.6.0**（`updated` 2026-11-22）。php-bridge 仍在 8.2（`>=8.2.36`）。override `effect` **3.22.5**（GHSA-7589-6fvf-x4pw）。
-
-#### 內部／CI
-
-- 編碼工具表：Grok Build 不再聲稱讀 `GEMINI.md`。Copilot 與 Gemini CLI 會載入 `.agents/skills/`。暫緩：TypeScript 7、Prisma 8 RC、pnpm 12.22.0（`next-12`）。
 
 完整變更紀錄：[CHANGELOG.zh.md](CHANGELOG.zh.md)。
 

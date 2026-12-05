@@ -47,7 +47,7 @@ Language: [English](audit-slice.md) · 中文
 3. **不要寫攻擊 PoC** 或對線上流量發動攻擊。對抗性工作是記憶體 port 與 SuperTest 層的 given／when／then，對應既有 envelope 代碼：過大 body → `VALIDATION_FAILED`；另一組織 → `NOT_FOUND`／空頁；缺 JWT → `UNAUTHENTICATED`；未驗證 webhook → 拒絕；限速 → `RATE_LIMITED`；重複 → `CONFLICT`。不要發明新代碼。
 4. **不要加依賴**（Cypress、Jest、axe、knip、Redis cache、額外 Chromium）。先問，與 [write-tests](write-tests.zh.md)／[upgrade-kit](upgrade-kit.zh.md) 相同。
 5. **環境 = doctor + engines + flavor + 驗證命令**，不是 USB。裝置／USB／模擬器／DevTools 只在使用者要求流動／裝置 QA，或範圍含 `apps/mobile`／`apps/desktop` 時，作為可選**人手**列。
-6. **死碼是候選 + 風險**，從來不是「刪光未使用 export」。動態 import、ts-rest `appContract`、Express+Fastify register、flavor 閘檔都是高風險誤報。刪除需要計劃、測試與使用者同意。本審查期間不要刪檔。
+6. **死碼是候選 + 風險**，從來不是「刪光未使用 export」。動態 import、`defineContract` `appContract`、Express+Fastify register、flavor 閘檔都是高風險誤報。刪除需要計劃、測試與使用者同意。本審查期間不要刪檔。
 7. **測試：輸出 [test-plan](test-plan.zh.md) 標題。** 只有使用者要求實作時才貼可跑的 Vitest，而且要放進對應檔（`*.app.test.ts`、Express **與** Fastify 的 SuperTest、SDK `fetchImpl`、Playwright 只用於登入／shell）。禁止 Cypress／Jest 片段。
 8. **效能：** 前端 = 額外 HTTP client、新的重型 UI kit、未標尺寸圖片、Vite 頁面無上限列表。後端 = 無上限 Prisma `findMany`、`infra/` 的 N+1、請求路徑上的同步 fs／crypto、list DTO 缺分頁。不要把 Redis 當預設修復（jobs 已是可選）。先問。
 9. **架構：** hexagonal `domain`／`application`／`infra`、合約先行、客戶端經 `@ysk-kit/sdk`。標出 Vite 元件裏的業務規則、raw `fetch`、客戶端 Prisma、TypeScript `enum`、`any`、把 `undefined` 賦給可選屬性。不要提議 Hono／Drizzle／Nest／Next。

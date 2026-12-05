@@ -21,7 +21,7 @@ export const ErrSchema = z.object({
 });
 ```
 
-每條 ts-rest 成功與錯誤回應都應以 `OkSchema` / `ErrSchema` 包裝。`@ysk-kit/sdk` 會解開 `ok: true`，並在 `ok: false` 時丟出錯誤。客戶端不要對 kit 路徑直接 `fetch`。
+每條 `defineContract` 成功與錯誤回應都以 `OkSchema` / `ErrSchema` 包裝（`--runtime rust` 的 `crates/contracts` `ApiEnvelope<T>` 亦對齊同一線上格式）。`@ysk-kit/sdk`（`client.contract` 與資源輔助器）會解開 `ok: true`，並在 `ok: false` 時丟出錯誤。客戶端不要對 kit 路徑直接 `fetch`。
 
 錯誤 `code` 寫在 contracts（`VALIDATION_FAILED`、`UNAUTHENTICATED`、`FORBIDDEN`、`NOT_FOUND`、`CONFLICT`、`RATE_LIMITED`、`INTERNAL`……）。前端、日誌與監控以 `code` 為鍵，不以翻譯後的 `message` 為鍵。HTTP adapter 對 `INTERNAL`／HTTP 5xx 寫 `logger.error`（帶 `err`、`requestId`、`code`）。預期 4xx `AppError` 不打 ERROR；access log 仍記 status。指南：[觀測](observability.zh.md)。
 
@@ -38,4 +38,4 @@ export const ErrSchema = z.object({
 
 LLM complete（`POST /v1/llm/complete`）仍用 envelope。發票列表（`GET /v1/billing/invoices`）仍用 envelope。
 
-新路由預設使用 envelope。若傳輸不能是 JSON，把它寫在這四項旁邊，並讓 handler 留在 ts-rest 之外。程序：[envelope-api skill](../skills/envelope-api.zh.md)。
+新路由預設使用 envelope。若傳輸不能是 JSON，把它寫在這四項旁邊，並讓 handler 留在 `defineContract` 之外。程序：[envelope-api skill](../skills/envelope-api.zh.md)。

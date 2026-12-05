@@ -2,7 +2,7 @@
 
 Language: [English](rust-sidecar.md) · 中文
 
-可選、**行程本機** 的 AES-256-GCM，放在既有 TypeScript `ICryptoPort` 背後。不是 flavor、不是目錄 capability、不是 `pnpm worker`，也**不是公開 API**。決定：[ADR 0002 補篇](../adr/0002-polyglot-clients.zh.md#補篇-可選-rust-sidecar2026-11-08)。Flavor 表：[客戶端語言選擇](../guides/flavors.zh.md#客戶端語言選擇)。
+在 Node.js API flavor 上，可選、**行程本機**的 AES-256-GCM，放在既有 TypeScript `ICryptoPort` 背後。不是 flavor、不是目錄 capability、不是 `pnpm worker`，也**不是公開 API**。決定：[ADR 0002 補篇](../adr/0002-polyglot-clients.zh.md#補篇-可選-rust-sidecar2026-11-08)。（若你要把**整個 HTTP 後端**改用 Rust `Axum 0.8` + `SQLx 0.8` 而非 Node.js，請改用 `create-ysk-app --runtime rust`——見 [ADR 0003](../adr/0003-dual-runtime-rust.zh.md) 與[客戶端語言選擇](../guides/flavors.zh.md#客戶端語言選擇)。）
 
 TypeScript `application/` 仍然擁有會籍、帳單、租戶與 JSON envelope。crate 實作與 `@ysk-kit/crypto` 相同的密文。
 

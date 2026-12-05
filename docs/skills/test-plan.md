@@ -48,9 +48,9 @@ Do not start Redis, Stripe, Twilio, FCM, Jaeger, or Grafana. Do not write tests 
 
 | Layer | What belongs here | Where | How |
 |---|---|---|---|
-| Contract | Zod DTOs, error codes, ts-rest paths, Prisma enum drift | `packages/contracts/src/*.test.ts`, `@ysk-kit/db-prisma` | Parse valid / reject invalid; no HTTP |
+| Contract | Zod DTOs, error codes, `defineContract` paths, Prisma enum drift | `packages/contracts/src/*.test.ts`, `@ysk-kit/db-prisma` | Parse valid / reject invalid; no HTTP |
 | Domain / use-case | Business rules, tenancy, authz | `apps/api/src/modules/<name>/application/`, tests next to the memory adapter (`*.app.test.ts` or `*.test.ts`) | In-memory repository. No Prisma, Express, Redis |
-| API (envelope) | Status, `{ ok, data }` / `{ ok, error }`, codes | `apps/api/src/*.test.ts` via `createApp(createMemoryInput())` and SuperTest | Hit the ts-rest path. Assert `res.body.ok` and `error.code` |
+| API (envelope) | Status, `{ ok, data }` / `{ ok, error }`, codes | `apps/api/src/*.test.ts` via `createApp(createMemoryInput())` and SuperTest (or `tower::ServiceExt::oneshot` in `crates/api/tests/` on `--runtime rust`) | Hit the `defineContract` path. Assert `res.body.ok` and `error.code` |
 | SDK | Envelope unwrap, tokens, optional resources | `packages/sdk/src/*.test.ts` | Inject `fetchImpl`. Never the live API |
 | Client | Forms, empty / error / loading, `Can` | `apps/web|admin/src/**/*.test.tsx`, `packages/ui/src/ui.test.tsx` | Testing Library: role, label, `userEvent` |
 | E2E | One login/shell path that unit tests cannot see | `apps/web/e2e/*.spec.ts` | Playwright Chromium. Needs migrated DB + seed. Ports 3001 / 5173 |

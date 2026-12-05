@@ -2,16 +2,16 @@
 
 Language: [中文](flavors.zh.md) · English
 
-`--flavor` selects which apps `create-ysk-app` copies. `--preset` then thins optional capabilities. `--no-admin` / `--no-mobile` only apply when the flavor still includes those apps.
+`--flavor` selects which apps `create-ysk-app` copies. `--runtime node|rust` selects the API runtime on API-bearing flavors. `--preset` then thins optional capabilities. `--no-admin` / `--no-mobile` only apply when the flavor still includes those apps.
 
-| Flavor | api | web | admin | mobile | desktop | worker | `--preset` | `--no-admin` | `--no-mobile` | `--db` |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `saas` | yes | yes | yes | yes | no | yes | applied | honoured | honoured | applied |
-| `desktop` | yes | no | no | no | yes | yes | applied | ignored | ignored | applied |
-| `gateway` | yes | no | always | no | no | yes | applied | ignored | ignored | applied |
-| `php-bridge` | no | no | no | no | no | no | ignored | ignored | ignored | ignored |
-| `trading` | yes | yes | no | no | no | yes | applied | ignored | ignored | applied |
-| `static-web3` | no | yes | no | no | no | no | ignored | ignored | ignored | ignored |
+| Flavor | api | `--runtime` | web | admin | mobile | desktop | worker | `--preset` | `--no-admin` | `--no-mobile` | `--db` |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `saas` | yes | `node` \| `rust` | yes | yes | yes | no | yes | applied | honoured | honoured | applied |
+| `desktop` | yes | `node` \| `rust` | no | no | no | yes | yes | applied | ignored | ignored | applied |
+| `gateway` | yes | `node` \| `rust` | no | always | no | no | yes | applied | ignored | ignored | applied |
+| `php-bridge` | no | ignored | no | no | no | no | no | ignored | ignored | ignored | ignored |
+| `trading` | yes | `node` \| `rust` | yes | no | no | no | yes | applied | ignored | ignored | applied |
+| `static-web3` | no | ignored | yes | no | no | no | no | ignored | ignored | ignored | ignored |
 
 ## What each flavor is for
 
@@ -29,7 +29,7 @@ Language: [中文](flavors.zh.md) · English
 
 ## Client language choice
 
-The default stack is TypeScript. A different client language is a **flavor (or future flavor) plus OpenAPI codegen**, not a second domain. Law: [ADR 0002](../adr/0002-polyglot-clients.md). Kit TypeScript apps still call `@ysk-kit/sdk`; they do not gain raw `fetch`.
+The default stack is TypeScript. A different client language is a **flavor (or future flavor) plus OpenAPI codegen**, not a second domain. Law: [ADR 0002](../adr/0002-polyglot-clients.md) and [ADR 0003](../adr/0003-dual-runtime-rust.md). Kit TypeScript apps still call `@ysk-kit/sdk`; they do not gain raw `fetch`.
 
 | Need | Choose | Do not |
 |---|---|---|

@@ -2,7 +2,7 @@
 
 Language: [English](getting-started.md) · 中文
 
-兩條路徑：運行本倉，或產生一個新產品。兩者都需要 **Node 26** 與 **pnpm 12**。
+兩條路徑：運行本倉，或產生一個新產品。兩者都需要 **Node 26** 與 **pnpm 12**（選用 `--runtime rust` 或 `--with-rust-sidecar` 時另需 **Rust 1.85+**／2024 edition）。
 
 ## 路徑 A — 本倉（可運行的 `saas`）
 
@@ -34,17 +34,20 @@ Fastify：在 `.env` 設 `HTTP_ADAPTER=fastify` 並重啟 API。
 從 npm（`@ysk-kit/create-app`）。npm 上沒有無 scope 的 `create-ysk-app` 套件：
 
 ```bash
-pnpm create @ysk-kit/app my-product --preset thin --db mysql --flavor saas
-# 或：npm create @ysk-kit/app my-product --preset thin --db mysql --flavor saas
+# Node.js 執行環境（預設：Express 5 / Fastify 5 + Prisma 7）
+pnpm create @ysk-kit/app my-product --preset thin --db mysql --flavor saas --runtime node
+
+# 或 Rust 執行環境（Rust 2024：Axum 0.8 + SQLx 0.8 + Tokio）
+pnpm create @ysk-kit/app my-product --preset thin --db mysql --flavor saas --runtime rust
 ```
 
 從本倉：
 
 ```bash
-pnpm --filter @ysk-kit/create-app start my-product --preset thin --db mysql --flavor saas
+pnpm --filter @ysk-kit/create-app start my-product --preset thin --db mysql --flavor saas --runtime node
 ```
 
-然後：
+然後（Node.js 執行環境）：
 
 ```bash
 cd my-product
@@ -52,14 +55,26 @@ pnpm install
 cp .env.example .env
 docker compose up -d mysql
 pnpm db:generate && pnpm db:migrate && pnpm db:seed
-pnpm ysk-kit add module appointment --prisma --web
+pnpm ysk-kit add module appointment --prisma --web --crud --fields "title:string,amount:int"
 pnpm gen:openapi
 pnpm dev
 ```
 
+或選用 Rust 執行環境（`--runtime rust`）：
+
+```bash
+cd my-product
+pnpm install
+cp .env.example .env
+docker compose up -d mysql
+cargo test --workspace
+pnpm ysk-kit add module appointment --crud --fields "title:string,amount:int" --sqlx --web
+cargo run -p ysk-api
+```
+
 Thin 包含身分、檔案、通知、工作、郵件、API 金鑰、加密與即時通訊。它不附帶 llm、billing、organizations 或 push 裝置。稍後用 `pnpm ysk-kit add …` 加入。完整複製：`--preset full`。
 
-產品根目錄含有 `.ysk-kit.json`（kit 版本、flavor、preset、資料庫）。稍後在 kit 工作副本執行 `pnpm ysk-kit upgrade` 以更新護欄——見[更新已產生產品的護欄](upgrade.zh.md)。
+產品根目錄含有 `.ysk-kit.json`（kit 版本、flavor、preset、資料庫與可選 `runtime: "rust"`）。稍後在 kit 工作副本執行 `pnpm ysk-kit upgrade` 以更新護欄——見[更新已產生產品的護欄](upgrade.zh.md)。
 
 ## 路徑 C — 一個已完成的系統
 

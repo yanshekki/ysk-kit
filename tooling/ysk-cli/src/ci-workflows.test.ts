@@ -89,6 +89,8 @@ describe('CI workflows', () => {
     expect(ci).toContain('rust-smoke:');
     expect(ci).toContain('--runtime rust');
     expect(ci).toContain('cargo test --workspace');
+    expect(ci).toContain('CARGO_TARGET_DIR: /tmp/ysk-rust-target');
+    expect(ci).not.toContain('/tmp/ysk-rust-smoke/target');
     expect(ci).toContain('cache: pnpm');
 
     const loopMatch = flavorSmoke.match(/for rel in \\\n([\s\S]*?)\n\s*do/);

@@ -1,5 +1,5 @@
-import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
+import { defineContract } from '../contract.js';
 import { PageQuerySchema } from '../dto/user.js';
 import {
   CreateWorkOrderCommandSchema,
@@ -8,7 +8,7 @@ import {
 } from '../dto/work-order.js';
 import { ErrSchema, OkSchema } from '../errors/envelope.js';
 
-const c = initContract();
+const c = defineContract();
 
 export const workOrderContract = c.router({
   list: {

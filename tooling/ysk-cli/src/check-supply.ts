@@ -31,11 +31,13 @@ export type SupplyFinding = {
 export type SupplyInventory = {
   node?: string;
   php?: string;
+  rust?: string;
   pnpm?: string;
   kernel?: string;
   os?: string;
   enginesNode?: string;
   composerPhp?: string;
+  rustToolchain?: string;
 };
 
 export type SupplyReport = {
@@ -56,6 +58,7 @@ export type CheckSupplyOptions = {
   online?: boolean;
   nodeVersion?: string;
   phpVersion?: string | null;
+  rustVersion?: string | null;
   kernelRelease?: string | null;
   osPlatform?: string;
   runAudit?: (root: string) => AuditAdvisory[];
@@ -433,6 +436,59 @@ export const checkSupply = (root: string, opts: CheckSupplyOptions = {}): Supply
         detail: `engines.node allows Node ${major}.x below ${line.min}`,
         advisories: catalog.runtimes.node.advisories,
       });
+    }
+  }
+
+  const toolchainFiles: string[] = [];
+  walkNamed(root, new Set(['rust-toolchain.toml']), toolchainFiles);
+  if (catalog.runtimes.rust) {
+    const rustMin = parseVer(catalog.runtimes.rust.min);
+    for (const abs of toolchainFiles) {
+      const content = readFileSync(abs, 'utf8');
+      const m = /channel\s*=\s*"([^"]+)"/.exec(content);
+      const chan = m?.[1];
+      if (!chan) continue;
+      if (!inventory.rustToolchain) inventory.rustToolchain = chan;
+      const have = parseVer(chan);
+      if (have && rustMin && cmpVer(have, rustMin) < 0) {
+        pushFinding(findings, {
+          rule: 'constraint-below-floor',
+          severity: 'high',
+          component: 'rust-toolchain',
+          have: chan,
+          need: catalog.runtimes.rust.min,
+          file: rel(root, abs),
+          detail: `rust-toolchain channel ${chan} is below ${catalog.runtimes.rust.min}`,
+          advisories: catalog.runtimes.rust.advisories,
+        });
+      }
+    }
+
+    if (
+      !opts.repoOnly &&
+      (opts.rustVersion !== undefined || existsSync(join(root, 'Cargo.toml')))
+    ) {
+      let rustVer = opts.rustVersion;
+      if (rustVer === undefined) {
+        const probe = spawnSync('rustc', ['--version'], { encoding: 'utf8', timeout: 5000 });
+        const vm = /rustc\s+(\d+\.\d+\.\d+)/.exec(probe.stdout ?? '');
+        rustVer = vm?.[1] ?? null;
+      }
+      if (rustVer) {
+        inventory.rust = rustVer;
+        const have = parseVer(rustVer);
+        if (have && rustMin && cmpVer(have, rustMin) < 0) {
+          pushFinding(findings, {
+            rule: 'runtime-below-floor',
+            severity: 'high',
+            component: 'rust',
+            have: rustVer,
+            need: catalog.runtimes.rust.min,
+            detail: `rustc ${rustVer} is below ${catalog.runtimes.rust.min}`,
+            advisories: catalog.runtimes.rust.advisories,
+          });
+        }
+      }
     }
   }
 

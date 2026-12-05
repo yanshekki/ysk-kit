@@ -10,6 +10,10 @@ export type SupplyCatalog = {
       eolMax: string;
       advisories: string[];
     };
+    rust?: {
+      min: string;
+      advisories: string[];
+    };
     linux: {
       advisories: { id: string; name: string; mitigations: string }[];
     };

@@ -49,6 +49,18 @@ overrides:
   # GHSA-w74x-v6f9-j3xg, GHSA-wjr9-j795-jxcr, GHSA-xhq7-xmqj-769h, GHSA-333x-w4r6-6crp: Fastify pulls both 3.x (ajv) and 4.x (fast-json-stringify).
   "fast-uri@3": "3.1.9"
   "fast-uri@4": "4.2.4"
+  # GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f: Prisma dev pulls cross-spawn 7.0.x. Patched in 7.1.1; 7.1.2 is current 7.x.
+  "cross-spawn@7": "7.1.2"
+  # GHSA-v775-f652-7rv6, GHSA-c8pq-854x-25q2: socket.io pulls engine.io <6.6.13.
+  "engine.io": "6.6.13"
+  # GHSA-37g9-w4hg-h9qr: socket.io-adapter pulls ws 8.x (<8.23.0) and react-native/metro pulls ws 7.x (<7.5.14).
+  "ws@8": "8.23.1"
+  "ws@7": "7.5.14"
+  # GHSA-6jpm-p5cq-9q44: vite pulls terser <5.51.3.
+  terser: "5.51.4"
+  # GHSA-qxr8-q827-836c, GHSA-c6wh-w8c3-cv3g, GHSA-cf2h-pxjq-68xw, GHSA-hqmv-qgp3-jx75: @fastify/static pulls glob 14 / minimatch 11 (keep Expo CLI on glob 13 / minimatch 10).
+  "glob@14": "14.0.7"
+  "minimatch@11": "11.0.10"
 
 allowBuilds:
   argon2: true
@@ -65,13 +77,21 @@ allowBuilds:
 # braces 3.0.3 is still pulled by micromatch; GHSA-vfj7-8cjw-p6xm is not reported by npm audit this week.
 # glob <=14.0.1 (GHSA-3g3m-2fjr-6pw4): patched only in 14.0.2+, which requires minimatch 11 and path-scurry 3.
 # Expo CLI still depends on glob 13. No patched 13.x. Do not force glob 14.
-# minimatch <11.0.1 (GHSA-g3hv-75wg-m249): no patched 10.x. glob 13 requires minimatch ^10. Do not force minimatch 11.
+# minimatch <11.0.8 (GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4): no patched 10.x. Expo CLI / @expo/fingerprint require minimatch ^10 (kit server uses minimatch@11 override above).
 auditConfig:
   ignoreGhsas:
     - GHSA-3g3m-2fjr-6pw4
     - GHSA-g3hv-75wg-m249
+    - GHSA-c859-jr93-m5j4
 
 minimumReleaseAgeExclude:
+  - "cross-spawn@7.1.2"
+  - "engine.io@6.6.13"
+  - "engine.io-parser@5.2.3 || 5.2.4"
+  - "ws@8.23.1 || 7.5.14"
+  - "terser@5.51.4"
+  - "glob@14.0.7"
+  - "minimatch@11.0.10"
   - "@biomejs/biome@2.6.9"
   - "@biomejs/cli-darwin-arm64@2.6.9"
   - "@biomejs/cli-darwin-x64@2.6.9"

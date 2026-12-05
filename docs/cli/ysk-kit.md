@@ -5,9 +5,13 @@ Language: [中文](ysk-kit.zh.md) · English
 Generator binary at `tooling/ysk-cli`. Commands: `ysk-kit` and alias `yskk`. Invoke with `pnpm ysk-kit …` from the product root (or `pnpm --filter @ysk-kit/cli start …`).
 
 ```text
-pnpm ysk-kit add module <kebab-name> [--prisma] [--web] [--no-web]
+pnpm ysk-kit add module <kebab-name> [--prisma] [--sqlx] [--web] [--no-web] [--crud] [--org-scoped] [--fields <spec>]
+pnpm ysk-kit add route <module> <action> [--method GET|POST|PATCH|DELETE] [--path /v1/...]
 pnpm ysk-kit add <capability>
+pnpm ysk-kit context [--module <name>] [--contracts] [--json]
+pnpm ysk-kit verify [--agent] [--changed] [--json]
 pnpm ysk-kit generate openapi
+pnpm ysk-kit generate rust-contracts
 pnpm ysk-kit upgrade [--dry-run]
   pnpm ysk-kit check agent
   pnpm ysk-kit check errors

@@ -5,7 +5,23 @@ export type MenuItem = {
   tradeoff: string;
 };
 
-export const LANGUAGE_NOTE = `Client language: the default stack is TypeScript (Node API, Vite, Expo, Electron). php-bridge emits OpenAPI + envelope-aware PHP/TS clients against an existing Kit API. CPU-hot crypto may opt into --with-rust-sidecar (not a flavor; default no). Tauri, Flutter, and Kotlin Multiplatform are deferred (ADR 0002) — this wizard does not scaffold them. Generate an OpenAPI client and point it at API_PUBLIC_URL instead. Do not copy application/ into another language.`;
+export const LANGUAGE_NOTE = `Backend & client language: choose --runtime node (default: Express/Fastify + Prisma) or --runtime rust (Axum + SQLx + Tokio, Rust 2024 edition) on API-bearing flavors; both serve the exact same OpenAPI 3.1 + { ok, data } envelope to @ysk-kit/sdk clients. Node apps may also opt into --with-rust-sidecar behind ICryptoPort (default no). php-bridge emits OpenAPI + envelope-aware PHP/TS clients against an existing Kit API. Tauri, Flutter, and Kotlin Multiplatform are deferred — this wizard does not scaffold them. Generate an OpenAPI client and point it at API_PUBLIC_URL instead. Do not copy application/ into a second public API in the same product.`;
+
+export const RUNTIME_ITEMS: readonly MenuItem[] = [
+  {
+    id: 'node',
+    bestFor: 'Default one-language TypeScript stack: Express 5 / Fastify 5 + Prisma 7 + BullMQ.',
+    avoidWhen: 'You want a native Rust binary API with compile-time hexagonal crate isolation.',
+    tradeoff: 'Fastest TypeScript iteration; optional --with-rust-sidecar for AES-256-GCM.',
+  },
+  {
+    id: 'rust',
+    bestFor: 'High-throughput, low-memory backend: Rust 2024 + Axum 0.8 + SQLx 0.8 + Tokio.',
+    avoidWhen: 'Your team only writes TypeScript or needs Prisma Studio.',
+    tradeoff:
+      'Replaces apps/api with crates/{contracts,domain,application,infra,api}; TS clients still use @ysk-kit/sdk.',
+  },
+] as const;
 
 export const SIDECAR_PROMPT = `Optional Rust sidecar (--with-rust-sidecar). Not a flavor and not pnpm worker. Copies crates/ysk-sidecar behind ICryptoPort (AES-256-GCM). TypeScript application/ stays the only domain. Tauri stays deferred.
   yes — dest-only crate (build with rustc locally; default CI does not compile it).

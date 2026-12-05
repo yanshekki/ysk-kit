@@ -10,4 +10,5 @@ description: >
 
 Read `docs/skills/plan-feature.md`. Law: `AGENTS.md`. Read `docs/agent/NOW.md` first.
 
+Token discipline: run `pnpm ysk-kit context` (or `--module <name>`) before reading multiple source files; delegate broad codebase searches to an isolated subagent.
 `pnpm ysk-kit plan <slug>` writes a lean English plan. `--full` uses the 19-section template. `--zh` writes the Chinese pair. `--lean` and `--full` cannot be used together.

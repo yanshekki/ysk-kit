@@ -572,4 +572,31 @@ describe('create-ysk-app', () => {
       readFileSync(join(dest, 'apps/mobile/src/app.tsx'), 'utf8').match(/<OrgsScreen/g),
     ).toHaveLength(1);
   });
+
+  it('scaffolds --runtime rust with hexagonal Cargo workspace and omits Node apps/api', () => {
+    const dest = join(mkdtempSync(join(tmpdir(), 'ysk-create-rust-')), 'rust-saas');
+    createYskApp({
+      name: 'rust-saas',
+      dest,
+      kitRoot,
+      flavor: 'saas',
+      runtime: 'rust',
+      db: 'sqlite',
+      preset: 'thin',
+      admin: false,
+      mobile: false,
+    });
+    expect(existsSync(join(dest, 'apps/api'))).toBe(false);
+    expect(existsSync(join(dest, 'apps/web'))).toBe(true);
+    expect(existsSync(join(dest, 'Cargo.toml'))).toBe(true);
+    expect(existsSync(join(dest, 'deny.toml'))).toBe(true);
+    expect(existsSync(join(dest, 'crates/contracts/src/lib.rs'))).toBe(true);
+    expect(existsSync(join(dest, 'crates/domain/src/lib.rs'))).toBe(true);
+    expect(existsSync(join(dest, 'crates/application/src/lib.rs'))).toBe(true);
+    expect(existsSync(join(dest, 'crates/infra/src/lib.rs'))).toBe(true);
+    expect(existsSync(join(dest, 'crates/api/src/lib.rs'))).toBe(true);
+    const marker = readMarker(dest) as { runtime?: string };
+    expect(marker.runtime).toBe('rust');
+    expect(readFileSync(join(dest, 'README.md'), 'utf8')).toContain('cargo test --workspace');
+  });
 });

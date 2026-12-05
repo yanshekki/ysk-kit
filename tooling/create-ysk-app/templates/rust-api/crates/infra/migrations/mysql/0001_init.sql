@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS `User` (
+  `id` VARCHAR(36) PRIMARY KEY NOT NULL,
+  `email` VARCHAR(255) UNIQUE,
+  `phone` VARCHAR(32) UNIQUE,
+  `display_name` VARCHAR(200) NOT NULL,
+  `role` VARCHAR(32) NOT NULL DEFAULT 'USER',
+  `status` VARCHAR(32) NOT NULL DEFAULT 'ACTIVE',
+  `password_hash` TEXT,
+  `created_at` VARCHAR(64) NOT NULL
+);

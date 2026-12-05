@@ -11,7 +11,8 @@ export type AgentRule =
   | 'skill-drift'
   | 'agents-md-budget'
   | 'docs-budget'
-  | 'rust-sidecar-boundary';
+  | 'rust-sidecar-boundary'
+  | 'rust-layer-boundary';
 
 export type AgentFinding = {
   rule: AgentRule;
@@ -113,6 +114,34 @@ const rustSidecarBoundary = (productRoot: string): AgentFinding[] => {
   return findings;
 };
 
+const rustLayerBoundary = (productRoot: string): AgentFinding[] => {
+  const findings: AgentFinding[] = [];
+  const walkRs = (dir: string, out: string[]): void => {
+    if (!existsSync(dir)) return;
+    for (const entry of readdirSync(dir)) {
+      const p = join(dir, entry);
+      if (statSync(p).isDirectory()) walkRs(p, out);
+      else if (entry.endsWith('.rs')) out.push(p);
+    }
+  };
+  for (const relDir of ['crates/domain/src', 'crates/application/src']) {
+    const rsFiles: string[] = [];
+    walkRs(join(productRoot, relDir), rsFiles);
+    for (const abs of rsFiles) {
+      const relFile = toPosix(relative(productRoot, abs));
+      const lines = readFileSync(abs, 'utf8').split(/\r?\n/);
+      for (let i = 0; i < lines.length; i += 1) {
+        const line = lines[i] ?? '';
+        if (line.trimStart().startsWith('//')) continue;
+        if (/\b(axum|sqlx|ysk_infra|ysk_api)::/i.test(line) || /\bunsafe\b/.test(line)) {
+          findings.push({ rule: 'rust-layer-boundary', file: relFile, line: i + 1 });
+        }
+      }
+    }
+  }
+  return findings;
+};
+
 export const checkAgent = (productRoot: string): AgentFinding[] => {
   const files: string[] = [];
   for (const root of SCAN_ROOTS) {
@@ -141,6 +170,7 @@ export const checkAgent = (productRoot: string): AgentFinding[] => {
   }
 
   findings.push(...rustSidecarBoundary(productRoot));
+  findings.push(...rustLayerBoundary(productRoot));
   findings.push(...checkAgentGuidance(productRoot));
   findings.push(...checkDocsBudget(productRoot));
   findings.sort(

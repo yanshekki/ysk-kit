@@ -7,6 +7,8 @@ import {
   type ParsedArgs,
   PRESETS,
   type Preset,
+  RUNTIMES,
+  type Runtime,
   rustSidecarApplies,
 } from './scaffold.js';
 import {
@@ -16,6 +18,7 @@ import {
   LANGUAGE_NOTE,
   type MenuItem,
   PRESET_ITEMS,
+  RUNTIME_ITEMS,
   SIDECAR_PROMPT,
 } from './wizard-copy.js';
 
@@ -24,6 +27,7 @@ export type AskFn = (question: string) => Promise<string>;
 export type ResolvedCreateOptions = {
   name: string;
   flavor: string;
+  runtime: Runtime;
   db: Db;
   preset: Preset;
   admin: boolean;
@@ -113,6 +117,17 @@ const pickFlavor = async (ask: AskFn, fallback: string): Promise<string> =>
     hint: 'Flavor (1–6 or slug)',
   });
 
+const pickRuntime = async (ask: AskFn, fallback: string, preamble?: string): Promise<string> =>
+  pickMenu(ask, {
+    label: 'Runtime',
+    title: 'Backend runtime — choose Node.js or Rust. Enter 1–2 or node|rust.',
+    items: RUNTIME_ITEMS,
+    allowed: RUNTIMES,
+    fallback,
+    hint: 'Runtime (1–2 or node|rust)',
+    ...(preamble ? { preamble } : {}),
+  });
+
 const pickPreset = async (ask: AskFn, fallback: string, preamble?: string): Promise<string> =>
   pickMenu(ask, {
     label: 'Preset',
@@ -147,15 +162,23 @@ const confirmCreate = async (
   skipPresetDb: boolean,
   preamble?: string,
 ): Promise<void> => {
+  const sidecarLabel = !rustSidecarApplies(resolved.flavor)
+    ? 'n/a'
+    : resolved.runtime === 'rust'
+      ? 'n/a (rust runtime)'
+      : resolved.rustSidecar
+        ? 'yes'
+        : 'no';
   const summary = [
     'Summary — no files have been written yet.',
     `  Product:  ${resolved.name}`,
     `  Flavor:   ${resolved.flavor}`,
+    `  Runtime:  ${formatIgnored(resolved.flavor, skipPresetDb, resolved.runtime)}`,
     `  Preset:   ${formatIgnored(resolved.flavor, skipPresetDb, resolved.preset)}`,
     `  Database: ${formatIgnored(resolved.flavor, skipPresetDb, resolved.db)}`,
     `  Admin:    ${formatSurface(resolved.flavor, resolved.admin)}`,
     `  Mobile:   ${formatSurface(resolved.flavor, resolved.mobile)}`,
-    `  Rust sidecar: ${rustSidecarApplies(resolved.flavor) ? (resolved.rustSidecar ? 'yes' : 'no') : 'n/a'}`,
+    `  Rust sidecar: ${sidecarLabel}`,
     '',
     'Proceed and write files?',
   ].join('\n');
@@ -170,14 +193,16 @@ export const resolveCreateOptions = async (
 ): Promise<ResolvedCreateOptions> => {
   if (!opts.tty || parsed.yes) {
     const flavor = parsed.flavor;
+    const runtime: Runtime = rustSidecarApplies(flavor) ? parsed.runtime : 'node';
     return {
       name: parsed.name ?? '',
       flavor,
+      runtime,
       db: parsed.db,
       preset: parsed.preset,
       admin: parsed.admin,
       mobile: parsed.mobile,
-      rustSidecar: rustSidecarApplies(flavor) && parsed.rustSidecar,
+      rustSidecar: rustSidecarApplies(flavor) && runtime === 'node' && parsed.rustSidecar,
     };
   }
 
@@ -191,18 +216,27 @@ export const resolveCreateOptions = async (
     return LANGUAGE_NOTE;
   };
 
-  const rustSidecar = !rustSidecarApplies(flavor)
-    ? false
-    : parsed.explicit.rustSidecar
-      ? parsed.rustSidecar
-      : await pickYesNo(
-          opts.ask,
-          'Include Rust sidecar?',
-          false,
-          [takeLanguageNote(), SIDECAR_PROMPT]
-            .filter((line): line is string => Boolean(line))
-            .join('\n'),
-        );
+  const runtime = (
+    !rustSidecarApplies(flavor)
+      ? 'node'
+      : parsed.explicit.runtime
+        ? parsed.runtime
+        : await pickRuntime(opts.ask, 'node', takeLanguageNote())
+  ) as Runtime;
+
+  const rustSidecar =
+    !rustSidecarApplies(flavor) || runtime === 'rust'
+      ? false
+      : parsed.explicit.rustSidecar
+        ? parsed.rustSidecar
+        : await pickYesNo(
+            opts.ask,
+            'Include Rust sidecar?',
+            false,
+            [takeLanguageNote(), SIDECAR_PROMPT]
+              .filter((line): line is string => Boolean(line))
+              .join('\n'),
+          );
 
   const preset = (
     parsed.explicit.preset || skipPresetDb
@@ -247,7 +281,16 @@ export const resolveCreateOptions = async (
             .join('\n'),
         );
 
-  const resolved: ResolvedCreateOptions = { name, flavor, db, preset, admin, mobile, rustSidecar };
+  const resolved: ResolvedCreateOptions = {
+    name,
+    flavor,
+    runtime,
+    db,
+    preset,
+    admin,
+    mobile,
+    rustSidecar,
+  };
   await confirmCreate(opts.ask, resolved, skipPresetDb, takeLanguageNote());
   return resolved;
 };

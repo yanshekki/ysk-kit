@@ -1,4 +1,4 @@
-import { initContract } from '@ts-rest/core';
+import { defineContract } from '../contract.js';
 import {
   CreateStockMoveCommandSchema,
   PaginatedStockMoveSchema,
@@ -7,7 +7,7 @@ import {
 import { PageQuerySchema } from '../dto/user.js';
 import { ErrSchema, OkSchema } from '../errors/envelope.js';
 
-const c = initContract();
+const c = defineContract();
 
 export const stockMoveContract = c.router({
   list: {

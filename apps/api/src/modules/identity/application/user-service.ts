@@ -4,7 +4,7 @@ import type { IJobQueue } from '@ysk-kit/jobs';
 import type { IAuditLogger } from '../../audit-log/domain/audit-logger';
 import type { ISessionRepository } from '../domain/session-repository';
 import type { IUserRepository } from '../domain/user-repository';
-import { toUserDto } from '../infra/user-mapper';
+import { toUserDto } from './to-user-dto';
 
 export const createUserService = (
   users: IUserRepository,

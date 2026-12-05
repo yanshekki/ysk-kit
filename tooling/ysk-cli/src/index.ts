@@ -2,18 +2,23 @@
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import type { ContractHttpMethod } from '@ysk-kit/contracts';
 import { addCapability } from './add-capability.js';
 import { addModule } from './add-module.js';
+import { addRoute } from './add-route.js';
 import { checkAgent, formatAgentFindings } from './check-agent.js';
 import { checkDocsBudget, formatDocsBudgetFindings } from './check-docs-budget.js';
 import { checkErrors, formatErrorFindings } from './check-errors.js';
 import { checkLogs, formatLogReport } from './check-logs.js';
 import { checkSupply, formatSupplyReport } from './check-supply.js';
+import { buildContextMap, formatContextMap } from './context.js';
 import { doctor, formatDoctorReport } from './doctor.js';
 import { generateOpenApi } from './generate-openapi.js';
+import { generateRustContracts } from './generate-rust-contracts.js';
 import { HELP } from './help.js';
 import { checkPlan, parsePlanWriteArgs, writePlan } from './plan.js';
 import { upgrade } from './upgrade.js';
+import { formatVerifyReport, runVerify } from './verify.js';
 
 const isCliEntry = (): boolean => {
   const self = fileURLToPath(import.meta.url);
@@ -26,6 +31,13 @@ const isCliEntry = (): boolean => {
     }
   }
   return false;
+};
+
+const flagValue = (args: string[], flag: string): string | undefined => {
+  const idx = args.indexOf(flag);
+  if (idx < 0) return undefined;
+  const val = args[idx + 1];
+  return val && !val.startsWith('-') ? val : undefined;
 };
 
 const help = (): void => {
@@ -42,24 +54,73 @@ const main = (): void => {
   const root = resolve(process.env.YSK_ROOT ?? kitRoot);
 
   try {
-    if (args[0] === 'add' && args[1] && args[1] !== 'module') {
-      const logs = addCapability(args[1], root);
-      for (const line of logs) console.log(line);
-      process.exit(0);
-    }
-
     if (args[0] === 'add' && args[1] === 'module' && args[2]) {
       const name = args[2];
+      const fieldsVal = flagValue(args, '--fields');
       const logs = addModule(root, name, {
         prisma: args.includes('--prisma'),
+        sqlx: args.includes('--sqlx'),
         web: args.includes('--web') || !args.includes('--no-web'),
+        crud: args.includes('--crud'),
+        orgScoped: args.includes('--org-scoped'),
+        ...(fieldsVal ? { fields: fieldsVal } : {}),
       });
       for (const line of logs) console.log(line);
       process.exit(0);
     }
 
+    if (args[0] === 'add' && args[1] === 'route' && args[2] && args[3]) {
+      const methodRaw = flagValue(args, '--method')?.toUpperCase() as
+        | ContractHttpMethod
+        | undefined;
+      const pathVal = flagValue(args, '--path');
+      const logs = addRoute(root, args[2], args[3], {
+        ...(methodRaw ? { method: methodRaw } : {}),
+        ...(pathVal ? { path: pathVal } : {}),
+      });
+      for (const line of logs) console.log(line);
+      process.exit(0);
+    }
+
+    if (args[0] === 'add' && args[1] && args[1] !== 'module' && args[1] !== 'route') {
+      const logs = addCapability(args[1], root);
+      for (const line of logs) console.log(line);
+      process.exit(0);
+    }
+
+    if (args[0] === 'context') {
+      const mod = flagValue(args, '--module');
+      const map = buildContextMap(root, {
+        ...(mod ? { module: mod } : {}),
+        contractsOnly: args.includes('--contracts'),
+      });
+      if (args.includes('--json')) console.log(JSON.stringify(map, null, 2));
+      else console.log(formatContextMap(map));
+      process.exit(0);
+    }
+
+    if (args[0] === 'verify') {
+      const report = runVerify(root, {
+        changed: args.includes('--changed'),
+      });
+      if (args.includes('--json')) {
+        console.log(JSON.stringify(report, null, 2));
+      } else {
+        console.log(
+          formatVerifyReport(report, args.includes('--agent') || !args.includes('--verbose')),
+        );
+      }
+      process.exit(report.ok ? 0 : 1);
+    }
+
     if (args[0] === 'generate' && args[1] === 'openapi') {
       const out = generateOpenApi(root);
+      console.log(`wrote ${out}`);
+      process.exit(0);
+    }
+
+    if (args[0] === 'generate' && args[1] === 'rust-contracts') {
+      const out = generateRustContracts(root);
       console.log(`wrote ${out}`);
       process.exit(0);
     }

@@ -1,10 +1,10 @@
-import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
+import { defineContract } from '../contract.js';
 import { CreateJobCommandSchema, JobDtoSchema, PaginatedJobSchema } from '../dto/job.js';
 import { PageQuerySchema } from '../dto/user.js';
 import { ErrSchema, OkSchema } from '../errors/envelope.js';
 
-const c = initContract();
+const c = defineContract();
 
 export const jobContract = c.router({
   list: {

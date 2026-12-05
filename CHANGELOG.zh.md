@@ -39,6 +39,26 @@ Changesets 仍然撰寫每個套件的變更紀錄。這些檔案保留：
 
 <!-- docs-budget-new -->
 
+## v1.7.0
+
+### 新功能
+
+- **可自由選擇 Node.js 或 Rust 後端執行環境**（[ADR 0003](docs/adr/0003-dual-runtime-rust.zh.md)）：在帶 API 的 flavor（`saas`、`desktop`、`gateway`、`trading`）支援 `create-ysk-app --runtime node|rust` 及互動式選單。`--runtime rust` 產生 Rust 2024 Edition（`1.99.1`、`unsafe_code = "forbid"`）六角架構 Cargo Workspace（`crates/{contracts,domain,application,infra,api}`），內建 **Axum 0.8**、**SQLx 0.8**（支援 `mysql`／`postgresql`／`sqlite` 遷移）與記憶體 Port，向 `@ysk-kit/sdk` 客戶端提供完全一致的 OpenAPI 3.1 與 `{ ok, data }`／`{ ok, error }` envelope。
+- **節省 Token 的 Agent CLI**：新增 `pnpm ysk-kit context [--module <name>] [--contracts] [--json]` 輸出精簡契約、模型與模組索引；新增 `pnpm ysk-kit verify [--agent] [--changed]` 將驗證輸出壓縮為單行通過摘要或去重後的 `file:line` 錯誤；擴充 `pnpm ysk-kit add module` 支援 `--crud`、`--fields`、`--org-scoped`、`--sqlx`，並新增 `pnpm ysk-kit add route` 與 `pnpm ysk-kit generate rust-contracts`。
+- **合約驅動型別 SDK**：於 `@ysk-kit/sdk` 新增 `createContractClient`（`client.contract`）及於 `@ysk-kit/web-sdk` 新增 `createContractHooks`，並保留既有呼叫介面。
+
+### 改進
+
+- **完成 ADR 0001 退場**：以零外部依賴的倉內 `defineContract`（保留 `initContract` 別名）全面取代 `@ts-rest/core`。
+- **完整 OpenAPI 3.1**：`buildOpenApiDocument` 完整輸出 `OkSchema`／`ErrSchema` 回傳結構、`path` 與展開的 `query` 參數，以及 `BearerAuth` 安全宣告。
+- **六角分層與 Rust 護欄**：`.dependency-cruiser.cjs` 補上 `application-no-infra` 與嚴格 `contracts-leaf`；`check agent`、`check errors`、`check supply` 與 `verify` 加入 Rust 分層檢查、禁止 handler `.unwrap()` 及 `rust-toolchain`（`>=1.99.1`）下限檢查。
+
+### 安全
+
+- 傳遞依賴覆寫：`cross-spawn@7` **7.1.2**（GHSA-ghv9-86vm-4v8m、GHSA-m6qr-m48x-3xhh、GHSA-w3gc-668g-rf8f）、`engine.io` **6.6.13**（GHSA-v775-f652-7rv6、GHSA-c8pq-854x-25q2）、`ws@8` **8.23.1**／`ws@7` **7.5.14**（GHSA-37g9-w4hg-h9qr）、`terser` **5.51.4**（GHSA-6jpm-p5cq-9q44）、`glob@14` **14.0.7**／`minimatch@11` **11.0.10**（GHSA-qxr8-q827-836c、GHSA-c6wh-w8c3-cv3g、GHSA-cf2h-pxjq-68xw、GHSA-hqmv-qgp3-jx75）。Expo CLI 的 `minimatch 10` 於 `ignoreGhsas` 加入 `GHSA-c859-jr93-m5j4`。
+
+<!-- docs-budget-legacy -->
+
 ## v1.6.15
 
 ### 依賴升級

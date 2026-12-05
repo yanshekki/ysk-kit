@@ -1,8 +1,8 @@
-import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
+import { defineContract } from '../contract.js';
 import { ErrSchema, OkSchema } from '../errors/envelope.js';
 
-const c = initContract();
+const c = defineContract();
 
 export const HealthDataSchema = z.object({ status: z.literal('ok') });
 export const ReadyDataSchema = z.object({ status: z.literal('ready') });

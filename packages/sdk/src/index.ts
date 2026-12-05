@@ -1,4 +1,5 @@
-import type { Platform } from '@ysk-kit/contracts';
+import { appContract, type Platform } from '@ysk-kit/contracts';
+import { createContractClient } from './contract-client.js';
 import { HttpClient } from './http.js';
 import { connectRealtime } from './realtime.js';
 import { apiKeysResource } from './resources/api-keys.js';
@@ -42,11 +43,18 @@ export function createYskClient(opts: {
       ...(opts.fetchImpl ? { fetchImpl: opts.fetchImpl } : {}),
     }),
     connectRealtime: () => connectRealtime({ baseUrl, platform: opts.platform, tokenStore }),
+    contract: createContractClient(http, appContract),
   };
 }
 
 export type YskClient = ReturnType<typeof createYskClient>;
+export type {
+  ContractRouteCaller,
+  InferRouteData,
+  RouteCallInput,
+  TypedContractClient,
+} from './contract-client.js';
 export type { DevicePort } from './ports/device.js';
 export type { FilePickerPort } from './ports/file-picker.js';
 export type { TokenStore } from './token-store.js';
-export { connectRealtime, createWebStorageTokenStore, memoryTokenStore };
+export { connectRealtime, createContractClient, createWebStorageTokenStore, memoryTokenStore };

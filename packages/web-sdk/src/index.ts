@@ -163,6 +163,7 @@ export function createUserHooks(client: YskClient) {
 export type UserHooks = ReturnType<typeof createUserHooks>;
 
 export { billingQueryKey, createBillingHooks } from './billing-hooks.js';
+export { createContractHooks } from './contract-hooks.js';
 export { createLlmHooks } from './llm-hooks.js';
 export {
   createOrganizationHooks,

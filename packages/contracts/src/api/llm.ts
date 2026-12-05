@@ -1,8 +1,8 @@
-import { initContract } from '@ts-rest/core';
+import { defineContract } from '../contract.js';
 import { LlmCompleteCommandSchema, LlmCompleteDtoSchema, LlmModelsDtoSchema } from '../dto/llm.js';
 import { ErrSchema, OkSchema } from '../errors/envelope.js';
 
-const c = initContract();
+const c = defineContract();
 
 export const llmContract = c.router({
   complete: {

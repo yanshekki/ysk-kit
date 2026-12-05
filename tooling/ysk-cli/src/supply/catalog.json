@@ -59,6 +59,10 @@
         "CVE-2026-129438"
       ]
     },
+    "rust": {
+      "min": "1.99.1",
+      "advisories": ["RUSTSEC-2026-0001"]
+    },
     "linux": {
       "advisories": [
         {

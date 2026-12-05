@@ -1,6 +1,6 @@
 {
   "name": "ysk-kit",
-  "version": "1.6.15",
+  "version": "1.7.0",
   "private": true,
   "description": "YSK Kit — shared TypeScript monorepo starter for YSK products",
   "license": "MIT",
@@ -17,6 +17,7 @@
     "lint": "biome check .",
     "format": "biome check --write .",
     "layers": "depcruise apps packages --config .dependency-cruiser.cjs",
+    "verify": "pnpm --filter @ysk-kit/cli start verify --agent",
     "db:generate": "pnpm --filter @ysk-kit/api prisma:generate",
     "db:migrate": "pnpm --filter @ysk-kit/api prisma:migrate",
     "db:seed": "pnpm --filter @ysk-kit/api seed",

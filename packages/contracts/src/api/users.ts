@@ -1,5 +1,5 @@
-import { initContract } from '@ts-rest/core';
 import { z } from 'zod';
+import { defineContract } from '../contract.js';
 import {
   CreateUserCommandSchema,
   PageQuerySchema,
@@ -8,7 +8,7 @@ import {
 } from '../dto/user.js';
 import { ErrSchema, OkSchema } from '../errors/envelope.js';
 
-const c = initContract();
+const c = defineContract();
 
 export const usersContract = c.router({
   list: {

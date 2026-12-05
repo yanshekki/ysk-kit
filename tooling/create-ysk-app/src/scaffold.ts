@@ -24,12 +24,15 @@ export const FLAVORS = [
 export type Flavor = (typeof FLAVORS)[number];
 export const PRESETS = ['thin', 'full'] as const;
 export type Preset = (typeof PRESETS)[number];
+export const RUNTIMES = ['node', 'rust'] as const;
+export type Runtime = (typeof RUNTIMES)[number];
 
 export type CreateAppOptions = {
   name: string;
   dest: string;
   kitRoot: string;
   flavor: string;
+  runtime?: Runtime;
   db: Db;
   admin: boolean;
   mobile: boolean;
@@ -180,6 +183,7 @@ const hasOpt = (argv: string[], name: string): boolean =>
 export type ParsedArgs = {
   name: string | undefined;
   flavor: string;
+  runtime: Runtime;
   db: Db;
   preset: Preset;
   admin: boolean;
@@ -188,6 +192,7 @@ export type ParsedArgs = {
   yes: boolean;
   explicit: {
     flavor: boolean;
+    runtime: boolean;
     db: boolean;
     preset: boolean;
     noAdmin: boolean;
@@ -204,6 +209,11 @@ export const parseArgs = (argv: string[]): ParsedArgs => {
   const flavorFlag = argv.find((arg) => arg.startsWith('--flavor='))?.slice('--flavor='.length);
   const flavorIdx = argv.indexOf('--flavor');
   const flavor = flavorFlag ?? (flavorIdx >= 0 ? argv[flavorIdx + 1] : 'saas') ?? 'saas';
+  const runtimeFlag = argv.find((arg) => arg.startsWith('--runtime='))?.slice('--runtime='.length);
+  const runtimeIdx = argv.indexOf('--runtime');
+  const runtime = (runtimeFlag ??
+    (runtimeIdx >= 0 ? argv[runtimeIdx + 1] : 'node') ??
+    'node') as Runtime;
   const dbFlag = argv.find((arg) => arg.startsWith('--db='))?.slice('--db='.length);
   const dbIdx = argv.indexOf('--db');
   const db = (dbFlag ?? (dbIdx >= 0 ? argv[dbIdx + 1] : 'mysql')) as Db;
@@ -219,12 +229,15 @@ export const parseArgs = (argv: string[]): ParsedArgs => {
     'php-bridge',
     'trading',
     'static-web3',
+    'node',
+    'rust',
     'mysql',
     'postgresql',
     'sqlite',
     'thin',
     'full',
     flavor,
+    runtime,
     db,
     preset,
   ]);
@@ -232,6 +245,7 @@ export const parseArgs = (argv: string[]): ParsedArgs => {
   return {
     name: positional[0],
     flavor,
+    runtime,
     db,
     preset,
     admin: !argv.includes('--no-admin'),
@@ -240,6 +254,7 @@ export const parseArgs = (argv: string[]): ParsedArgs => {
     yes: argv.includes('--yes') || argv.includes('-y'),
     explicit: {
       flavor: hasOpt(argv, 'flavor'),
+      runtime: hasOpt(argv, 'runtime'),
       db: hasOpt(argv, 'db'),
       preset: hasOpt(argv, 'preset'),
       noAdmin: argv.includes('--no-admin'),
@@ -423,11 +438,38 @@ const rewritePrismaAdapter = (dest: string, db: Db): void => {
   }
 };
 
+const copyRustApiWorkspace = (dest: string, kitRoot: string): void => {
+  const here = dirname(fileURLToPath(import.meta.url));
+  const fromKit = join(kitRoot, 'tooling/create-ysk-app/templates/rust-api');
+  const fromPkg = join(here, '../templates/rust-api');
+  const templateRoot = existsSync(fromKit) ? fromKit : fromPkg;
+  if (!existsSync(templateRoot)) {
+    throw new Error('rust-api templates missing');
+  }
+  cpSync(templateRoot, dest, { recursive: true });
+  const pkgPath = join(dest, 'package.json');
+  if (existsSync(pkgPath)) {
+    const pkg = JSON.parse(readFileSync(pkgPath, 'utf8')) as {
+      scripts?: Record<string, string>;
+    };
+    pkg.scripts = {
+      ...pkg.scripts,
+      'api:dev': 'cargo run -p ysk-api',
+      'api:test': 'cargo test --workspace',
+    };
+    writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`);
+  }
+};
+
 export const createYskApp = (opts: CreateAppOptions): string => {
   if (!FLAVORS.includes(opts.flavor as Flavor)) {
     throw new Error(
       `flavor '${opts.flavor}' is not in this phase. Use --flavor saas, desktop, gateway, php-bridge, trading, or static-web3.`,
     );
+  }
+  const runtime: Runtime = (opts.runtime ?? 'node') as Runtime;
+  if (!RUNTIMES.includes(runtime)) {
+    throw new Error('--runtime must be node or rust');
   }
   if (!PRESETS.includes(opts.preset)) {
     throw new Error('--preset must be thin or full');
@@ -444,6 +486,8 @@ export const createYskApp = (opts: CreateAppOptions): string => {
   }
 
   const skipApps = new Set<string>();
+  const isRustApi = runtime === 'rust' && rustSidecarApplies(opts.flavor);
+  if (isRustApi) skipApps.add('api');
   const includeAdmin = opts.flavor === 'gateway' || (opts.flavor === 'saas' && opts.admin);
   if (opts.flavor === 'desktop') {
     skipApps.add('web');
@@ -530,7 +574,9 @@ export const createYskApp = (opts: CreateAppOptions): string => {
     applyThinPreset(dest);
   }
 
-  if (opts.rustSidecar && rustSidecarApplies(opts.flavor)) {
+  if (isRustApi) {
+    copyRustApiWorkspace(dest, opts.kitRoot);
+  } else if (opts.rustSidecar && rustSidecarApplies(opts.flavor)) {
     copyRustSidecar(dest, opts.kitRoot);
   }
 
@@ -634,12 +680,14 @@ const kitVersionOf = (kitRoot: string): string => {
 };
 
 const writeKitMarker = (dest: string, opts: CreateAppOptions): void => {
+  const isRustApi = opts.runtime === 'rust' && rustSidecarApplies(opts.flavor);
   const marker = {
     kit: 'ysk-kit',
     version: kitVersionOf(opts.kitRoot),
     flavor: opts.flavor,
     preset: opts.preset,
     db: opts.db,
+    ...(isRustApi ? { runtime: 'rust' } : {}),
   };
   writeFileSync(join(dest, '.ysk-kit.json'), `${JSON.stringify(marker, null, 2)}\n`);
 };
@@ -712,6 +760,56 @@ pnpm --filter @ysk-kit/web dev
 \`\`\`
 
 ${webLineZh}
+文件：[docs/README.zh.md](docs/README.zh.md)。
+`,
+    );
+    return;
+  }
+
+  if (opts.runtime === 'rust' && rustSidecarApplies(opts.flavor)) {
+    writeFileSync(
+      join(dest, 'README.md'),
+      `# ${opts.name}
+
+Language: [中文](README.zh.md) · English
+
+${generatedFromEn(opts)}
+
+\`\`\`bash
+# Rust 1.99.1 + Node 26 + pnpm 12
+pnpm install
+cp .env.example .env
+${compose}cargo test --workspace
+cargo run -p ysk-api
+\`\`\`
+
+- API (Rust / Axum) http://localhost:3001
+${webLine}${adminLine}${desktopLine}
+After startup, sign in as \`admin@ysk.hk\` / \`ysk-admin-dev\`. Add slices with \`pnpm ysk-kit add module <name> --crud --sqlx --web\`.
+
+Documentation: [docs/README.md](docs/README.md).
+`,
+    );
+    writeFileSync(
+      join(dest, 'README.zh.md'),
+      `# ${opts.name}
+
+Language: [English](README.md) · 中文
+
+${generatedFromZh(opts)}
+
+\`\`\`bash
+# Rust 1.99.1 + Node 26 + pnpm 12
+pnpm install
+cp .env.example .env
+${compose}cargo test --workspace
+cargo run -p ysk-api
+\`\`\`
+
+- API（Rust / Axum）http://localhost:3001
+${webLineZh}${adminLineZh}${desktopLineZh}
+啟動後以 \`admin@ysk.hk\` / \`ysk-admin-dev\` 登入。新增模組：\`pnpm ysk-kit add module <name> --crud --sqlx --web\`。
+
 文件：[docs/README.zh.md](docs/README.zh.md)。
 `,
     );

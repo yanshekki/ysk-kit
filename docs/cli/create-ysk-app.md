@@ -42,6 +42,7 @@ Empty input keeps the documented default. Flags already on the command line are 
 | `--preset` | `thin` \| `full` | `thin` | Thin copies then strips llm, billing, organizations, devices. Full keeps the living demonstration. Ignored by `php-bridge` and `static-web3`. |
 | `--db` | `mysql` \| `postgresql` \| `sqlite` | `mysql` | Rewrites Prisma `provider`, driver adapter in `create-prisma.ts`, `DATABASE_URL`, and Compose. SQLite strips `@db.*` native types. |
 | `--flavor` | `saas` \| `desktop` \| `gateway` \| `php-bridge` \| `trading` \| `static-web3` | `saas` | Selects which apps are copied. |
+| `--runtime` | `node` \| `rust` | `node` | On API flavors (`saas`, `desktop`, `gateway`, `trading`), choose Node.js (`apps/api`) or Rust 2024 (`crates/*`: `Axum 0.8` + `SQLx 0.8` + in-memory ports; [ADR 0003](../adr/0003-dual-runtime-rust.md)). |
 | `--no-admin` | flag | admin on | Skip `apps/admin`. Ignored when the flavor already omits admin. Gateway always includes admin. |
 | `--no-mobile` | flag | mobile on | Skip `apps/mobile`. Ignored when the flavor already omits mobile. |
 | `--with-rust-sidecar` | flag | off | Copy dest-only `crates/ysk-sidecar` + `rust-crypto-adapter.ts` on API flavors. Ignored by `php-bridge` and `static-web3`. Not a flavor. Not `pnpm worker`. Recipe: [Rust sidecar](../recipes/rust-sidecar.md). |

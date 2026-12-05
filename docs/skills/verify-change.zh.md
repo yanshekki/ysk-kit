@@ -27,8 +27,10 @@ Language: [English](verify-change.md) · 中文
 **只有跨套件**才跑：
 
 ```bash
-pnpm layers && pnpm typecheck && pnpm test && pnpm gen:openapi && pnpm ysk-kit check agent && pnpm ysk-kit check errors && pnpm ysk-kit check docs-budget
+pnpm ysk-kit verify --agent
 ```
+
+（開發迴圈期間可用 `pnpm ysk-kit verify --agent --changed`；等同執行 `pnpm layers && pnpm typecheck && pnpm test && pnpm gen:openapi && pnpm ysk-kit check agent && pnpm ysk-kit check errors && pnpm ysk-kit check docs-budget` 並壓縮日誌。）
 
 對話只保留**一行結果**。若本回合已經綠、而且工作樹沒再改，重用該結果。
 

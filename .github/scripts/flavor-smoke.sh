@@ -25,42 +25,56 @@ if [[ "$FLAVOR" != "php-bridge" ]]; then
     AGENTS.md \
     CLAUDE.md \
     GEMINI.md \
-    .agents/skills/security-review/SKILL.md \
-    .agents/skills/db-migration/SKILL.md \
-    .agents/skills/webhook-handling/SKILL.md \
-    .agents/skills/desktop-electron/SKILL.md \
-    .agents/skills/contract-change/SKILL.md \
-    .agents/skills/debug-issue/SKILL.md \
-    .agents/skills/review-change/SKILL.md \
-    .agents/skills/llm-feature/SKILL.md \
-    .agents/skills/error-log-review/SKILL.md \
-    .agents/skills/supply-scan/SKILL.md \
-    .agents/skills/audit-slice/SKILL.md \
-    .agents/skills/clarify-feature/SKILL.md \
+    .agents/skills/plan/SKILL.md \
+    .agents/skills/implement/SKILL.md \
+    .agents/skills/verify/SKILL.md \
+    .agents/skills/review/SKILL.md \
+    .claude/skills/plan/SKILL.md \
+    .claude/skills/implement/SKILL.md \
+    .claude/skills/verify/SKILL.md \
+    .claude/skills/review/SKILL.md \
+    docs/skills/index.md \
+    docs/skills/plan-feature.md \
+    docs/skills/clarify-feature.md \
+    docs/skills/verify-change.md \
+    docs/skills/review-change.md \
+    docs/skills/security-review.md \
+    docs/skills/db-migration.md \
+    docs/skills/webhook-handling.md \
+    docs/skills/desktop-electron.md \
+    docs/skills/contract-change.md \
+    docs/skills/debug-issue.md \
+    docs/skills/llm-feature.md \
+    docs/skills/error-log-review.md \
+    docs/skills/supply-scan.md \
+    docs/skills/audit-slice.md \
+    docs/skills/add-module.md \
+    docs/skills/test-plan.md \
+    docs/skills/write-tests.md \
+    docs/skills/ui-design.md \
+    docs/skills/ui-review.md \
+    docs/skills/layout-system.md \
+    .cursor/rules/ysk-kit.mdc \
+    .cursor/rules/contracts.mdc \
+    .cursor/rules/tests.mdc \
+    .cursor/rules/ui.mdc \
     .cursor/rules/security.mdc \
     .cursor/rules/desktop.mdc \
     docs/plans/_template.md \
     docs/plans/_template.zh.md \
-    .agents/skills/add-module/SKILL.md \
-    .agents/skills/plan-feature/SKILL.md \
-    .agents/skills/test-plan/SKILL.md \
-    .agents/skills/write-tests/SKILL.md \
-    .agents/skills/ui-design/SKILL.md \
-    .agents/skills/ui-review/SKILL.md \
-    .agents/skills/layout-system/SKILL.md \
-    .claude/skills/add-module/SKILL.md \
+    docs/plans/_template-lean.md \
     .github/copilot-instructions.md \
-    .gemini/settings.json \
-    .cursor/rules/ysk-kit.mdc \
-    .cursor/rules/contracts.mdc \
-    .cursor/rules/tests.mdc \
-    .cursor/rules/ui.mdc
+    .gemini/settings.json
   do
     if [[ ! -f "$DEST/$rel" ]]; then
       echo "missing agent guidance file: $rel"
       exit 1
     fi
   done
+  if [[ -e "$DEST/.agents/skills/plan-feature/SKILL.md" || -e "$DEST/.agents/skills/security-review/SKILL.md" ]]; then
+    echo "unexpected legacy skill wrapper in .agents/skills"
+    exit 1
+  fi
   grep -q AGENTS.md "$DEST/CLAUDE.md"
   grep -q AGENTS.md "$DEST/.gemini/settings.json"
   grep -q '## Current state and reuse' "$DEST/docs/plans/_template.md"
@@ -91,8 +105,13 @@ EOF
   pnpm exec tsc --pretty false --declaration --outDir "$DEST/ts/dist" --esModuleInterop --module nodenext --moduleResolution nodenext --target es2022 \
     "$DEST/ts/src/client.ts"
   if ! command -v php >/dev/null 2>&1; then
-    sudo apt-get update -y
-    sudo apt-get install -y php-cli
+    if command -v apt-get >/dev/null 2>&1; then
+      sudo apt-get update -y
+      sudo apt-get install -y php-cli
+    else
+      echo "php CLI is required to lint php-bridge output" >&2
+      exit 1
+    fi
   fi
   php -l "$DEST/php/src/YskClient.php"
   exit 0

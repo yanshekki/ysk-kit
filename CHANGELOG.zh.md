@@ -39,6 +39,20 @@ Changesets 仍然撰寫每個套件的變更紀錄。這些檔案保留：
 
 <!-- docs-budget-new -->
 
+## v1.7.2
+
+### 依賴升級
+
+- 只升穩定版（2026-12-06）。pnpm **12.26.0**（`latest` = `latest-12`；跳過 `next-12` **12.27.0**；重解 lockfile）。Vite **8.4.1**（不安 `server.fs.strict: 'extended'`）。`@vitejs/plugin-react` **6.3.1**。Expo **58.1.1**（`expo-secure-store` **58.0.3**、`expo-status-bar` **58.0.5**）。Electron **45.6.1**。Biome **2.6.10**。Playwright／`@playwright/test` **1.65.2**。TanStack Query **5.108.5**。TanStack Router **1.171.0**。`@testing-library/user-event` **14.6.14**。BullMQ **6.7.12**。AWS SDK S3 **3.1185.0**。tailwind-merge **3.7.3**。ioredis **^6.1.1**。jose **6.3.0**。nodemailer **10.6.3**。
+
+### 安全
+
+- Compose Redis **8.12.1-alpine**。override：`source-map-js` **1.3.0**、`mysql2` **3.26.1**（跳過 canary）、`effect` **3.22.6**（3.x／prev；不是 effect 4）、`undici` **7.30.5**（`seven`；不是 undici 8）。pnpm 12.26.0 生命週期 `/bin/sh` 與尾段 tarball 解壓修正。
+
+### 內部／CI
+
+- `actions/setup-node` **v7.2.0**。OpenTelemetry SDK **3.1.2**（`api` **1.10.0**、`semantic-conventions` **1.45.0** 維持）與 instrumentation／exporter **0.302.0**。create-app compose 的 Redis／Grafana／MySQL 命令對齊本倉。暫緩：TypeScript 7、Prisma 8 RC、undici 8、seroval 1.8、effect 4、RN 0.89 RC、Fastify 6 alpha、Electron 46 alpha、Playwright 1.66 alpha、pnpm 12.27.0（`next-12`）。審計忽略維持 GHSA-3g3m、GHSA-g3hv、GHSA-c859（Expo CLI 的 glob 13／minimatch 10）。
+
 ## v1.7.1
 
 ### 改進

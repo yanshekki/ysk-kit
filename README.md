@@ -137,6 +137,20 @@ See [architecture](docs/architecture.md) and [AGENTS.md](./AGENTS.md).
 
 The latest three versions. Older versions are in the full changelog.
 
+### v1.7.2
+
+#### Dependency upgrades
+
+- pnpm **12.26.0**. Vite **8.4.1**. Expo **58.1.1**. Electron **45.6.1**. Biome **2.6.10**. Playwright **1.65.2**. TanStack Query **5.108.5**. TanStack Router **1.171.0**. BullMQ **6.7.12**. AWS SDK S3 **3.1185.0**. jose **6.3.0**. nodemailer **10.6.3**.
+
+#### Security
+
+- Redis **8.12.1-alpine**. Override `undici` **7.30.5** (`seven`; not 8). Override `effect` **3.22.6** (3.x / prev; not 4). Override `mysql2` **3.26.1**. Override `source-map-js` **1.3.0**. pnpm 12.26.0 lifecycle-`sh` and trailing-tarball extract fixes.
+
+#### Internal/CI
+
+- `actions/setup-node` **v7.2.0**. OpenTelemetry SDK **3.1.2** / instrumentation **0.302.0**. Held: TypeScript 7, Prisma 8 RC, pnpm 12.27.0 (`next-12`).
+
 ### v1.7.1
 
 #### Improvements
@@ -165,20 +179,6 @@ The latest three versions. Older versions are in the full changelog.
 #### Security
 
 - Overrides for `cross-spawn@7` **7.1.2**, `engine.io` **6.6.13**, `ws` **8.23.1 / 7.5.14**, `terser` **5.51.4**, `glob@14` **14.0.7**, and `minimatch@11` **11.0.10**.
-
-### v1.6.15
-
-#### Dependency upgrades
-
-- pnpm **12.23.0**. Vite **8.4.0**. Expo **58.1.0**. Electron **45.5.0**. Biome **2.6.9**. Vitest **5.1.2**. TanStack Query **5.108.4**. BullMQ **6.7.10**. AWS SDK S3 **3.1179.0**. dependency-cruiser **18.9.0**. `@changesets/cli` **3.1.0**.
-
-#### Security
-
-- Grafana **13.3.2** (CVE-2026-107561, CVE-2026-88960). Redis **8.12.0-alpine**. Override `node-forge` **1.4.4** (GHSA-w73w-hhm4-q25p). `fast-uri@4` **4.2.4**.
-
-#### Internal/CI
-
-- Coding-tools table: Copilot official `.github/skills` (no kit mirror). Cursor also loads Claude/Codex skill dirs. Held: TypeScript 7, Prisma 8 RC, pnpm 12.24.0 (`next-12`).
 
 Full changelog: [CHANGELOG.md](CHANGELOG.md).
 

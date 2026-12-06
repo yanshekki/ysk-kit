@@ -9,7 +9,7 @@ Language: [中文](deploy.zh.md) · English
 | Service | Image | Ports |
 |---|---|---|
 | mysql | `mysql:8.4.13` | 3306 |
-| redis | `redis:8.12.0-alpine` | 6379 |
+| redis | `redis:8.12.1-alpine` | 6379 |
 | jaeger | `jaegertracing/jaeger:2.23.0` | 16686 UI, 4318 OTLP HTTP |
 | prometheus | `prom/prometheus:v3.16.0` | 9090 |
 | grafana | `grafana/grafana:13.3.2` | 3000 (`admin` / `admin`) |

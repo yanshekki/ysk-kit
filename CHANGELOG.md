@@ -39,6 +39,20 @@ The phase diary (Phase 1 through Phase 53) stays in [docs/history.md](docs/histo
 
 <!-- docs-budget-new -->
 
+## v1.7.2
+
+### Dependency upgrades
+
+- Stable-only weekly for 2026-12-06. pnpm **12.26.0** (`latest` = `latest-12`; skip `next-12` **12.27.0**; re-resolve lockfile). Vite **8.4.1** (`server.fs.strict: 'extended'` not enabled). `@vitejs/plugin-react` **6.3.1**. Expo **58.1.1** (`expo-secure-store` **58.0.3**, `expo-status-bar` **58.0.5**). Electron **45.6.1**. Biome **2.6.10**. Playwright / `@playwright/test` **1.65.2**. TanStack Query **5.108.5**. TanStack Router **1.171.0**. `@testing-library/user-event` **14.6.14**. BullMQ **6.7.12**. AWS SDK S3 **3.1185.0**. tailwind-merge **3.7.3**. ioredis **^6.1.1**. jose **6.3.0**. nodemailer **10.6.3**.
+
+### Security
+
+- Compose Redis **8.12.1-alpine**. Overrides: `source-map-js` **1.3.0**, `mysql2` **3.26.1** (skip canary), `effect` **3.22.6** (3.x / prev; not effect 4), `undici` **7.30.5** (`seven` tag; not undici 8). pnpm 12.26.0 lifecycle-script `/bin/sh` and trailing-tarball extract fixes.
+
+### Internal/CI
+
+- `actions/setup-node` **v7.2.0**. OpenTelemetry SDK **3.1.2** (`api` **1.10.0**, `semantic-conventions` **1.45.0** stay) and instrumentation/exporter line **0.302.0**. create-app compose Redis/Grafana/MySQL command aligned with the living kit. Held: TypeScript 7, Prisma 8 RC, undici 8, seroval 1.8, effect 4, RN 0.89 RC, Fastify 6 alpha, Electron 46 alpha, Playwright 1.66 alpha, pnpm 12.27.0 (`next-12`). Audit ignores stay GHSA-3g3m, GHSA-g3hv, GHSA-c859 (glob 13 / minimatch 10 via Expo CLI).
+
 ## v1.7.1
 
 ### Improvements

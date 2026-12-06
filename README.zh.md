@@ -137,6 +137,20 @@ PostgreSQL 或 SQLite：新產品用 `create-ysk-app --db postgresql|sqlite` 改
 
 最近三個版本。較舊的版本在完整變更紀錄。
 
+### v1.7.2
+
+#### 依賴升級
+
+- pnpm **12.26.0**。Vite **8.4.1**。Expo **58.1.1**。Electron **45.6.1**。Biome **2.6.10**。Playwright **1.65.2**。TanStack Query **5.108.5**。TanStack Router **1.171.0**。BullMQ **6.7.12**。AWS SDK S3 **3.1185.0**。jose **6.3.0**。nodemailer **10.6.3**。
+
+#### 安全
+
+- Redis **8.12.1-alpine**。override `undici` **7.30.5**（`seven`；不是 8）。override `effect` **3.22.6**（3.x／prev；不是 4）。override `mysql2` **3.26.1**。override `source-map-js` **1.3.0**。pnpm 12.26.0 生命週期 `sh` 與尾段 tarball 解壓修正。
+
+#### 內部／CI
+
+- `actions/setup-node` **v7.2.0**。OpenTelemetry SDK **3.1.2**／instrumentation **0.302.0**。暫緩：TypeScript 7、Prisma 8 RC、pnpm 12.27.0（`next-12`）。
+
 ### v1.7.1
 
 #### 改進
@@ -165,20 +179,6 @@ PostgreSQL 或 SQLite：新產品用 `create-ysk-app --db postgresql|sqlite` 改
 #### 安全
 
 - 安全覆寫：`cross-spawn@7` **7.1.2**、`engine.io` **6.6.13**、`ws` **8.23.1／7.5.14**、`terser` **5.51.4**、`glob@14` **14.0.7**、`minimatch@11` **11.0.10**。
-
-### v1.6.15
-
-#### 依賴升級
-
-- pnpm **12.23.0**。Vite **8.4.0**。Expo **58.1.0**。Electron **45.5.0**。Biome **2.6.9**。Vitest **5.1.2**。TanStack Query **5.108.4**。BullMQ **6.7.10**。AWS SDK S3 **3.1179.0**。dependency-cruiser **18.9.0**。`@changesets/cli` **3.1.0**。
-
-#### 安全
-
-- Grafana **13.3.2**（CVE-2026-107561、CVE-2026-88960）。Redis **8.12.0-alpine**。override `node-forge` **1.4.4**（GHSA-w73w-hhm4-q25p）。`fast-uri@4` **4.2.4**。
-
-#### 內部／CI
-
-- 編碼工具表：Copilot 官方 `.github/skills`（本倉不加鏡像）。Cursor 亦載入 Claude／Codex skill 目錄。暫緩：TypeScript 7、Prisma 8 RC、pnpm 12.24.0（`next-12`）。
 
 完整變更紀錄：[CHANGELOG.zh.md](CHANGELOG.zh.md)。
 

@@ -280,7 +280,7 @@ const jaegerService = `  jaeger:
     volumes:
       - ./deploy/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
   grafana:
-    image: grafana/grafana:13.3.1
+    image: grafana/grafana:13.3.2
     restart: unless-stopped
     ports:
       - "3000:3000"
@@ -306,9 +306,9 @@ const mysqlCompose = `services:
       - "3306:3306"
     volumes:
       - ysk_kit_mysql:/var/lib/mysql
-    command: ["--default-authentication-plugin=mysql_native_password", "--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
   redis:
-    image: redis:8.10.3-alpine
+    image: redis:8.12.1-alpine
     restart: unless-stopped
     ports:
       - "6379:6379"
@@ -330,7 +330,7 @@ const pgCompose = `services:
     volumes:
       - ysk_kit_pg:/var/lib/postgresql/data
   redis:
-    image: redis:8.10.3-alpine
+    image: redis:8.12.1-alpine
     restart: unless-stopped
     ports:
       - "6379:6379"
@@ -341,7 +341,7 @@ volumes:
 
 const sqliteCompose = `services:
   redis:
-    image: redis:8.10.3-alpine
+    image: redis:8.12.1-alpine
     restart: unless-stopped
     ports:
       - "6379:6379"
@@ -527,6 +527,9 @@ export const createYskApp = (opts: CreateAppOptions): string => {
           'API_PUBLIC_URL=http://localhost:3001',
           'WEB_PUBLIC_URL=http://localhost:5173',
           'ADMIN_PUBLIC_URL=http://localhost:5174',
+          'RPC_HTTP_URL=',
+          'RPC_WS_URL=',
+          'RPC_API_KEY=',
         ]
       : [
           'NODE_ENV=development',
@@ -536,6 +539,7 @@ export const createYskApp = (opts: CreateAppOptions): string => {
           includeAdmin ? 'ADMIN_PUBLIC_URL=http://localhost:5174' : '',
           'REDIS_URL=',
           'CRYPTO_MASTER_KEY=',
+          ...(opts.flavor === 'trading' ? ['RPC_HTTP_URL=', 'RPC_WS_URL=', 'RPC_API_KEY='] : []),
           opts.db === 'mysql'
             ? 'DATABASE_URL=mysql://ysk:ysk@localhost:3306/ysk_kit'
             : opts.db === 'postgresql'
@@ -590,10 +594,11 @@ export const createYskApp = (opts: CreateAppOptions): string => {
 
 Language: [中文](WEB3.zh.md) · English
 
-Vite web plus \`@ysk-kit/config\` / \`@ysk-kit/sdk\`. This product has no API.
+Vite web plus \`@ysk-kit/config\`, \`@ysk-kit/sdk\`, and \`@ysk-kit/rpc\`. This product has no API.
 
 - Point \`API_PUBLIC_URL\` at a remote Kit API if the UI needs one.
-- Add wallet connect (viem, wagmi, or similar) in this product.
+- Point \`RPC_HTTP_URL\`, \`RPC_WS_URL\`, and \`RPC_API_KEY\` at a \`ysk-server\` Multi-Chain RPC Gateway (supports \`asEip1193Provider()\` for \`viem\` custom transport, JSON-RPC 2.0 batching, REST, and \`/k/<key>/ws\` WebSockets; see \`docs/recipes/blockchain-rpc.md\`).
+- Add wallet signing UI (viem, wagmi, \`@solana/web3.js\`, or similar) in this product.
 `,
     );
     writeFileSync(
@@ -602,10 +607,11 @@ Vite web plus \`@ysk-kit/config\` / \`@ysk-kit/sdk\`. This product has no API.
 
 Language: [English](WEB3.md) · 中文
 
-Vite 前端，連同 \`@ysk-kit/config\` / \`@ysk-kit/sdk\`。此產品沒有 API。
+Vite 前端，連同 \`@ysk-kit/config\`、\`@ysk-kit/sdk\` 與 \`@ysk-kit/rpc\`。此產品沒有 API。
 
 - 若介面需要後端，將 \`API_PUBLIC_URL\` 指向一套遠端 Kit API。
-- 錢包連線（viem、wagmi 等）寫在此產品內。
+- 將 \`RPC_HTTP_URL\`、\`RPC_WS_URL\` 與 \`RPC_API_KEY\` 指向 \`ysk-server\` 多鏈 RPC Gateway（支援 \`asEip1193Provider()\` 嵌入 \`viem\` custom transport、JSON-RPC 2.0 Batch、REST 與 \`/k/<key>/ws\` WebSocket；詳見 \`docs/recipes/blockchain-rpc.zh.md\`）。
+- 錢包簽名介面（viem、wagmi、\`@solana/web3.js\` 等）寫在此產品內。
 `,
     );
   }
@@ -617,10 +623,11 @@ Vite 前端，連同 \`@ysk-kit/config\` / \`@ysk-kit/sdk\`。此產品沒有 AP
 
 Language: [中文](TRADING.zh.md) · English
 
-API + web + worker skeleton. Market data, orders, and exchange connectors stay in this product.
+API + web + worker skeleton. Market data, orders, on-chain execution, and exchange connectors stay in this product.
 
 - Run \`pnpm worker\` or PM2 \`ysk-worker\` (set \`REDIS_URL\` in production).
 - Enqueue work with \`@ysk-kit/jobs\`.
+- Optional on-chain RPC: \`pnpm ysk-kit add rpc\` (or use \`@ysk-kit/rpc\` with \`RPC_HTTP_URL\` / \`RPC_WS_URL\` / \`RPC_API_KEY\` against a \`ysk-server\` RPC Gateway; see \`docs/recipes/blockchain-rpc.md\`).
 `,
     );
     writeFileSync(
@@ -629,10 +636,11 @@ API + web + worker skeleton. Market data, orders, and exchange connectors stay i
 
 Language: [English](TRADING.md) · 中文
 
-API、Web 與 worker 骨架。行情、下單與交易所連接器寫在此產品內。
+API、Web 與 worker 骨架。行情、下單、鏈上執行與交易所連接器寫在此產品內。
 
 - 執行 \`pnpm worker\` 或 PM2 \`ysk-worker\`（生產環境設定 \`REDIS_URL\`）。
 - 用 \`@ysk-kit/jobs\` 入列工作。
+- 可選鏈上 RPC：執行 \`pnpm ysk-kit add rpc\`（或以 \`@ysk-kit/rpc\` 配合 \`RPC_HTTP_URL\` / \`RPC_WS_URL\` / \`RPC_API_KEY\` 連接 \`ysk-server\` 多鏈 RPC Gateway；詳見 \`docs/recipes/blockchain-rpc.zh.md\`）。
 `,
     );
   }

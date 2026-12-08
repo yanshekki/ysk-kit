@@ -185,6 +185,10 @@ export const CATALOG: Record<Capability, CapabilityRecipe> = {
     env: ['CRYPTO_MASTER_KEY'],
     apiDeps: ['@ysk-kit/crypto'],
   },
+  rpc: {
+    env: ['RPC_HTTP_URL', 'RPC_WS_URL', 'RPC_API_KEY'],
+    apiDeps: ['@ysk-kit/rpc'],
+  },
   billing: {
     prisma: 'modules/billing/prisma/subscription.prisma',
     organizationFields: ['stripeCustomerId String?', 'subscription Subscription?'],

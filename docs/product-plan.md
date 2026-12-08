@@ -11,7 +11,7 @@ YSK Kit exists so a new product spends its first day on business rules, not on r
 | Scaffold | `pnpm create @ysk-kit/app` or `create-ysk-app --preset thin\|full --runtime node\|rust` (default thin, Node) and six flavors. `--runtime rust` replaces `apps/api` with `crates/*` (`Axum 0.8` + `SQLx 0.8`). Optional `--with-rust-sidecar` on Node API flavors (dest `ICryptoPort` crate). TTY numbered guided wizard + confirm-before-write; `--yes` skips prompts |
 | npmjs | Public `@ysk-kit/*` libraries and `@ysk-kit/create-app` 1.7.x on [npmjs.com/org/ysk-kit](https://www.npmjs.com/org/ysk-kit). Dest products still use copy-tree + `ysk-kit upgrade` |
 | Slice & context | `ysk-kit context` (~1 KB repo/module map); `ysk-kit add module` (`--crud`, `--fields`, `--org-scoped`, `--prisma`, `--sqlx`, `--web`); `ysk-kit add route`; `ysk-kit generate rust-contracts` |
-| Capabilities | Sixteen catalogued adds; `llm`, `team`, `billing`, `push` copy source when missing |
+| Capabilities | Seventeen catalogued adds; `llm`, `team`, `billing`, `push` copy source when missing |
 | Clients | Vite 8.4 web/admin with AppShell; Expo 58.1 mobile with organisation list and invite; Electron 45 desktop (Vite 8 + electron-vite 6); `client.contract` + `createContractHooks` |
 | Data | `pnpm db:seed` upserts `admin@ysk.hk` and `user@ysk.hk` |
 | Verify | `pnpm ysk-kit verify --agent [--changed]` (`pnpm layers`, typecheck, Vitest memory ports, OpenAPI 3.1, guardrails, plus `cargo test --workspace` on Rust workspaces); one Playwright smoke |

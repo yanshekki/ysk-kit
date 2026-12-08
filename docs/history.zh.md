@@ -140,6 +140,8 @@ Cursor／Grok skill 包裝放在 `tooling/ysk-cli/templates/agent/`，由 `creat
 
 **v1.6.4：** `ysk-kit check supply`（內建目錄 2026-10-21）、`engines.node` `>=26.12.1`、php-bridge `>=8.2.35`、override `launch-editor` 2.14.2。Skill `supply-scan`。
 
+**v1.7.2：** 只升穩定版的週期 bump（2026-12-06）。pnpm 12.26.0、Vite 8.4.1、Expo 58.1.1、Electron 45.6.1、Biome 2.6.10、Playwright 1.65.2、TanStack Query 5.108.5、Router 1.171.0、BullMQ 6.7.12、AWS SDK 3.1185.0、jose 6.3.0、nodemailer 10.6.3、Redis 8.12.1-alpine、setup-node v7.2.0、OTEL 3.1.2／0.302.0。override：undici 7.30.5、effect 3.22.6、mysql2 3.26.1、source-map-js 1.3.0。暫緩：TypeScript 7、Prisma 8 RC、pnpm 12.27.0（`next-12`）。
+
 **v1.7.1：** 全面同步中英文手冊、CLI `--help`、agent 模板與公開套件 README 至雙後端 Rust、`defineContract` 與節省 Token 的 CLI 命令。`@aws-sdk/client-s3` 與 `@aws-sdk/s3-request-presigner` 升至 `^3.1180.0`。同步 `flavor-smoke.sh` 四個路由器並隔離 `rust-smoke` CI 快取。
 
 **v1.7.0：** 可選 Node.js 與 Rust 2024 雙後端執行環境（`create-ysk-app --runtime node|rust`，含六角架構 `Axum 0.8` + `SQLx 0.8` + 記憶體 port；[ADR 0003](adr/0003-dual-runtime-rust.zh.md)）。倉內 `defineContract` 取代 `@ts-rest/core`（[ADR 0001](adr/0001-ts-rest.zh.md)）。補齊完整 OpenAPI 3.1 Schema、`createContractClient`／`createContractHooks` 與 `application-no-infra` 分層規則。新增節省 Token 的 CLI（`ysk-kit context`、`ysk-kit verify --agent --changed`、`add module --crud --fields --org-scoped --sqlx`、`add route`、`generate rust-contracts`）。CI 新增 `rust-smoke`。

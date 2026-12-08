@@ -9,7 +9,7 @@ Language: [中文](deploy.zh.md) · English
 | Service | Image | Ports |
 |---|---|---|
 | mysql | `mysql:8.4.13` | 3306 |
-| redis | `redis:8.12.0-alpine` | 6379 |
+| redis | `redis:8.12.1-alpine` | 6379 |
 | jaeger | `jaegertracing/jaeger:2.23.0` | 16686 UI, 4318 OTLP HTTP |
 | prometheus | `prom/prometheus:v3.16.0` | 9090 |
 | grafana | `grafana/grafana:13.3.2` | 3000 (`admin` / `admin`) |
@@ -48,5 +48,10 @@ On `--runtime rust` products ([ADR 0003](../adr/0003-dual-runtime-rust.md)), bui
 | `S3_*` | S3-compatible storage instead of local files |
 | `STRIPE_SECRET_KEY` + `STRIPE_PRICE_PRO` | Stripe Checkout instead of log billing |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | Traces |
+| `RPC_HTTP_URL` + `RPC_API_KEY` | Multi-chain JSON-RPC / REST / WSS gateway via `@ysk-kit/rpc` |
+
+## Deploying on `ysk-server`
+
+`ysk-server` hosts YSK Kit products natively (isolated `ysks_*` Unix user, systemd unit or PM2, Nginx vhost + Let's Encrypt TLS, MariaDB/PostgreSQL, Redis, and proactive Telegram/Webhook alerting). When your product also interacts with L1 blockchains (`trading`, `static-web3`, or `ysk-kit add rpc`), provision a co-located or dedicated `ysk-server` node with `--profile rpc` and `validators rpc-publish`, then point `RPC_HTTP_URL`, `RPC_WS_URL`, and `RPC_API_KEY` at that gateway — see [Blockchain RPC Gateway](../recipes/blockchain-rpc.md).
 
 Environment catalogue: [env](../cli/env.md).

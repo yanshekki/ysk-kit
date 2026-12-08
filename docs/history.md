@@ -140,6 +140,8 @@ Cursor/Grok skill wrappers live in `tooling/ysk-cli/templates/agent/` and are wr
 
 **v1.6.4:** `ysk-kit check supply` (vendored catalog 2026-10-21), `engines.node` `>=26.12.1`, php-bridge `>=8.2.35`, override `launch-editor` 2.14.2. Skill `supply-scan`.
 
+**v1.7.2:** Stable-only weekly (2026-12-06). pnpm 12.26.0, Vite 8.4.1, Expo 58.1.1, Electron 45.6.1, Biome 2.6.10, Playwright 1.65.2, TanStack Query 5.108.5, Router 1.171.0, BullMQ 6.7.12, AWS SDK 3.1185.0, jose 6.3.0, nodemailer 10.6.3, Redis 8.12.1-alpine, setup-node v7.2.0, OTEL 3.1.2 / 0.302.0. Overrides: undici 7.30.5, effect 3.22.6, mysql2 3.26.1, source-map-js 1.3.0. Held: TypeScript 7, Prisma 8 RC, pnpm 12.27.0 (`next-12`).
+
 **v1.7.1:** Complete bilingual documentation, CLI `--help`, agent template, and package README sync for dual-runtime Rust, `defineContract`, and token-lean CLI commands. `@aws-sdk/client-s3` and `@aws-sdk/s3-request-presigner` `^3.1180.0`. `flavor-smoke.sh` router sync and `rust-smoke` CI cache isolation.
 
 **v1.7.0:** Selectable Node.js and Rust 2024 backend runtimes (`create-ysk-app --runtime node|rust` with hexagonal `Axum 0.8` + `SQLx 0.8` + in-memory ports; [ADR 0003](adr/0003-dual-runtime-rust.md)). In-tree `defineContract` replaces `@ts-rest/core` ([ADR 0001](adr/0001-ts-rest.md)). Full OpenAPI 3.1 response/parameter schemas, `createContractClient` / `createContractHooks`, and `application-no-infra` layer rule. Token-lean CLI (`ysk-kit context`, `ysk-kit verify --agent --changed`, `add module --crud --fields --org-scoped --sqlx`, `add route`, `generate rust-contracts`). CI adds `rust-smoke`.

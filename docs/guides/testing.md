@@ -81,7 +81,7 @@ Biome `style.noEnum` is `error` in `@ysk-kit/biome`, so `pnpm lint` also rejects
 | Job | What it runs |
 |---|---|
 | `check` | `pnpm lint && pnpm check:links && pnpm ysk-kit check supply --repo-only --online && pnpm layers && pnpm ysk-kit check agent && pnpm ysk-kit check errors && pnpm typecheck && pnpm test` |
-| `pack-and-run` | `pnpm build:packages` then `.github/pack-and-run.mjs`: pack all 26 public packages, install tarballs in a clean dir, `import('@ysk-kit/<pkg>')`, CLI `--help`, in-tree php-bridge create |
+| `pack-and-run` | `pnpm build:packages` then `.github/pack-and-run.mjs`: pack all 27 public packages, install tarballs in a clean dir, `import('@ysk-kit/<pkg>')`, CLI `--help`, in-tree php-bridge create |
 | `thin-smoke` | `create-ysk-app --preset thin --flavor saas --no-admin --no-mobile --db sqlite`, then generate / layers / `ysk-kit check agent` / `ysk-kit check errors` / typecheck / test / OpenAPI |
 | `flavor-smoke` | Matrix of every flavor × `thin` and `full`. sqlite. install, typecheck, test, build. pnpm store and Electron download are cached |
 | `rust-smoke` | `create-ysk-app --flavor saas --runtime rust --preset thin --db sqlite`, then `ysk-kit check agent`, typecheck, test, and `cargo test --workspace` |

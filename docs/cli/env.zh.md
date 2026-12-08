@@ -29,6 +29,7 @@ Language: [English](env.md) · 中文
 | `HTTP_ADAPTER` | `express`（預設）或 `fastify`。 |
 | `CRYPTO_MASTER_KEY` | AES-256-GCM 用的 64 個十六進位字元。 |
 | `CRYPTO_ADAPTER` | 以 `--with-rust-sidecar` 產生的 Node API flavor 可選設為 `rust`（須先在 `crates/ysk-sidecar` 執行 `cargo build --release`）；省略時預設使用 Node `@ysk-kit/crypto`。 |
+| `RPC_HTTP_URL`、`RPC_WS_URL`、`RPC_API_KEY` | `@ysk-kit/rpc`（`createRpcClientFromEnv`）可選的多鏈 JSON-RPC 2.0／REST／WSS 網關網址與 `yskrpc_…` API 金鑰（另支援 `RPC_FALLBACK_URLS` 及按鏈覆寫的 `RPC_<CHAIN>_HTTP_URL` / `RPC_<CHAIN>_API_KEY`）。空白 → 未設定保護樁。 |
 | `TWILIO_ACCOUNT_SID`、`TWILIO_AUTH_TOKEN`、`TWILIO_FROM` | SMS OTP。生產環境三者皆須。 |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | Traces。空白 → 關閉 OTel traces。Jaeger OTLP HTTP 為 `http://localhost:4318`。 |
 | `OTEL_EXPORTER_OTLP_METRICS_ENDPOINT` | Metrics。不要把 traces 網址重用於 Jaeger（只支援 traces）。 |

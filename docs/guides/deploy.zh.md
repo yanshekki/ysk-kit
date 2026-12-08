@@ -9,7 +9,7 @@ Language: [English](deploy.md) · 中文
 | 服務 | 映像 | 埠 |
 |---|---|---|
 | mysql | `mysql:8.4.13` | 3306 |
-| redis | `redis:8.12.0-alpine` | 6379 |
+| redis | `redis:8.12.1-alpine` | 6379 |
 | jaeger | `jaegertracing/jaeger:2.23.0` | 16686 UI、4318 OTLP HTTP |
 | prometheus | `prom/prometheus:v3.16.0` | 9090 |
 | grafana | `grafana/grafana:13.3.2` | 3000（`admin` / `admin`） |
@@ -48,5 +48,10 @@ pm2 start ecosystem.config.cjs
 | `S3_*` | S3 相容儲存，取代本地檔案 |
 | `STRIPE_SECRET_KEY` + `STRIPE_PRICE_PRO` | Stripe Checkout，取代日誌 billing |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | Traces |
+| `RPC_HTTP_URL` + `RPC_API_KEY` | 經 `@ysk-kit/rpc` 連接多鏈 JSON-RPC／REST／WSS Gateway |
 
-環境變數目錄：[env](../cli/env.zh.md)。
+## 部署至 `ysk-server`
+
+`ysk-server` 原生支援託管 YSK Kit 產品（獨立 `ysks_*` Linux 帳戶、systemd 或 PM2、Nginx 反向代理 + Let's Encrypt TLS、MariaDB／PostgreSQL、Redis 及主動式 Telegram／Webhook 告警）。若產品需要讀寫 L1 區塊鏈（`trading`、`static-web3` 或 `ysk-kit add rpc`），可在同機或專屬 `ysk-server` 節點以 `--profile rpc` 與 `validators rpc-publish` 開通多鏈 RPC Gateway，再將 `RPC_HTTP_URL`、`RPC_WS_URL` 與 `RPC_API_KEY` 指向該網關——詳見 [區塊鏈 RPC Gateway 對接](../recipes/blockchain-rpc.zh.md)。
+
+環境變數目錄：[env](../cli/env.zh.md).

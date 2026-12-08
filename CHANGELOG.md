@@ -29,6 +29,7 @@ Changesets still writes each package changelog. Those files stay:
 | `@ysk-kit/observability` | [packages/observability/CHANGELOG.md](packages/observability/CHANGELOG.md) |
 | `@ysk-kit/push` | [packages/push/CHANGELOG.md](packages/push/CHANGELOG.md) |
 | `@ysk-kit/realtime` | [packages/realtime/CHANGELOG.md](packages/realtime/CHANGELOG.md) |
+| `@ysk-kit/rpc` | [packages/rpc/CHANGELOG.md](packages/rpc/CHANGELOG.md) |
 | `@ysk-kit/sdk` | [packages/sdk/CHANGELOG.md](packages/sdk/CHANGELOG.md) |
 | `@ysk-kit/storage` | [packages/storage/CHANGELOG.md](packages/storage/CHANGELOG.md) |
 | `@ysk-kit/ui` | [packages/ui/CHANGELOG.md](packages/ui/CHANGELOG.md) |
@@ -38,6 +39,24 @@ Changesets still writes each package changelog. Those files stay:
 The phase diary (Phase 1 through Phase 53) stays in [docs/history.md](docs/history.md).
 
 <!-- docs-budget-new -->
+
+## v1.8.0
+
+### New features
+
+- **Multi-chain Blockchain RPC Gateway client (`@ysk-kit/rpc` & `ysk-kit add rpc`)**: zero-dependency WinterCG `IRpcClientPort` supporting JSON-RPC 2.0 single and ID-correlated batch calls, REST `getJson` / `postJson` (Aptos `/v1`, Cosmos LCD `/rest`, Ethereum Beacon `/beacon`, Bitcoin `/rest`), dual-mode `X-YSK-RPC-Key` / `Authorization: Bearer` header and `/k/<apiKey>` URL path authentication, automatic `/k/<apiKey>/ws` WSS endpoint derivation, multi-endpoint failover with exponential backoff on transient HTTP 429/5xx/network errors, `asEip1193Provider()` for `viem` custom transports, `createRpcClientFromEnv()` (`RPC_HTTP_URL`, `RPC_WS_URL`, `RPC_API_KEY`, plus chain-scoped `RPC_<CHAIN>_*` overrides across all 10 `ysk-server` L1 chains), and deterministic `createMemoryRpcClient()` for offline unit tests. Enhanced `static-web3` and `trading` scaffolds and added bilingual recipe [docs/recipes/blockchain-rpc.md](docs/recipes/blockchain-rpc.md) plus `ysk-server` deployment guidance.
+
+### Dependency upgrades
+
+- Stable-only weekly for 2026-12-06 through 2026-12-08. pnpm **12.26.0** (`latest` = `latest-12`; skip `next-12` **12.27.0**; re-resolve lockfile). turbo **2.11.14**. Vite **8.4.1** (`server.fs.strict: 'extended'` not enabled). `@vitejs/plugin-react` **6.3.1**. Expo **58.1.1** (`expo-secure-store` **58.0.3**, `expo-status-bar` **58.0.5**). Electron **45.6.1**. Biome **2.6.10**. Playwright / `@playwright/test` **1.65.2**. TanStack Query **5.108.6**. TanStack Router **1.171.0**. `@testing-library/user-event` **14.6.14**. BullMQ **6.7.13**. AWS SDK S3 **3.1185.0**. tailwind-merge **3.7.3**. ioredis **^6.1.1**. jose **6.3.0**. nodemailer **10.6.4**. Supply catalog `updated` **2026-12-08**.
+
+### Security
+
+- Compose Redis **8.12.1-alpine**. Overrides: `source-map-js` **1.3.0**, `mysql2` **3.26.1** (skip canary), `effect` **3.22.6** (3.x / prev; not effect 4), `undici` **7.30.5** (`seven` tag; not undici 8). pnpm 12.26.0 lifecycle-script `/bin/sh` and trailing-tarball extract fixes.
+
+### Internal/CI
+
+- `actions/setup-node` **v7.2.0**. OpenTelemetry SDK **3.1.2** (`api` **1.10.0**, `semantic-conventions` **1.45.0** stay) and instrumentation/exporter line **0.302.0**. `pack-and-run` packs, installs, and imports all 27 public `@ysk-kit/*` packages. create-app compose Redis/Grafana/MySQL command aligned with the living kit. Held: TypeScript 7, Prisma 8 RC, undici 8, seroval 1.8, effect 4, RN 0.89 RC, Fastify 6 alpha, Electron 46 alpha, Playwright 1.66 alpha, pnpm 12.27.0 (`next-12`), `@prometheus-io/client` replacement for `prom-client`. Audit ignores stay GHSA-3g3m, GHSA-g3hv, GHSA-c859 (glob 13 / minimatch 10 via Expo CLI).
 
 ## v1.7.1
 

@@ -76,6 +76,7 @@ ysk-kit/
 | `@ysk-kit/auth` / `@ysk-kit/apikey` / `@ysk-kit/crypto` | 密碼、JWT、雜湊 API 金鑰、AES-256-GCM |
 | `@ysk-kit/jobs` / `@ysk-kit/mail` / `@ysk-kit/storage` / `@ysk-kit/i18n` | 佇列、郵件 port、預簽署、字典 |
 | `@ysk-kit/llm` / `@ysk-kit/push` / `@ysk-kit/realtime` | Chat Completions、裝置推送、Socket.IO |
+| `@ysk-kit/rpc` | 多鏈 JSON-RPC 2.0、REST 與 WSS 網關客戶端 port（`IRpcClientPort` + `createMemoryRpcClient`） |
 | `@ysk-kit/logger` / `@ysk-kit/observability` / `@ysk-kit/config` | Pino、OTel、環境變數 |
 | `@ysk-kit/db-prisma` | 對 Prisma schema 的 enum-drift 測試 |
 

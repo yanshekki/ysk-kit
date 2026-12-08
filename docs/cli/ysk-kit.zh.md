@@ -124,6 +124,7 @@ pnpm ysk-kit verify --json
 | `team` | Organization + Membership fragment、源碼樹 + web 與 Expo 組織畫面 |
 | `apikey` | ApiKey fragment |
 | `crypto` | `CRYPTO_MASTER_KEY`、`@ysk-kit/crypto` |
+| `rpc` | `RPC_HTTP_URL`、`RPC_WS_URL`、`RPC_API_KEY`、`@ysk-kit/rpc`（對接 `ysk-server` 10 條鏈 RPC Gateway） |
 | `billing` | Organization 上的 Subscription 與 `ProcessedWebhookEvent` fragment；**須先有 `team`** |
 
 對 `llm`、`team`、`billing`、`push`，若產品的 `app.ts` 或 `composition.ts` 尚未包含略過標記（`createLlmService`、`createOrganizationService`、`createBillingService`、`createDeviceService`），命令會複製 `tooling/ysk-cli/templates/capabilities/<name>/`。本倉已經接上那些 service，再加一次是空操作。
@@ -310,7 +311,7 @@ pnpm ysk-kit doctor --json
 
 | 檢查 | 錯誤 | 警告 | 修法 |
 |---|---|---|---|
-| `engines` | Node 或 pnpm 不符合 `package.json` 的 `engines`，或 `PATH` 沒有 `pnpm` | `packageManager` 釘選與 `pnpm --version` 不同，或沒有 `engines` | 安裝 Node 26，執行 `corepack enable && corepack prepare pnpm@12.23.0 --activate` |
+| `engines` | Node 或 pnpm 不符合 `package.json` 的 `engines`，或 `PATH` 沒有 `pnpm` | `packageManager` 釘選與 `pnpm --version` 不同，或沒有 `engines` | 安裝 Node 26，執行 `corepack enable && corepack prepare pnpm@12.26.0 --activate` |
 | `env` | API 產品缺少 `DATABASE_URL` 或 `JWT_SECRET` | `static-web3` 缺少 `API_PUBLIC_URL` 或 `WEB_PUBLIC_URL`；`php-bridge` 缺少 `API_PUBLIC_URL` | `cp .env.example .env` 並設定這些鍵。公開 URL 與 PHP bridge 有 localhost 預設，因此只是警告 |
 | `secrets` | `NODE_ENV=production` 仍用佔位 `JWT_SECRET`、密鑰短於 8 字元、生產環境仍用範例種子密碼，或 `CRYPTO_MASTER_KEY` 不是 64 個十六進位字元 | 開發環境使用範例 `JWT_SECRET`、密鑰短於 32 字元，或生產環境 `CRYPTO_MASTER_KEY` 為空 | `JWT_SECRET` 用 `openssl rand -base64 32`。`CRYPTO_MASTER_KEY` 用 `openssl rand -hex 32` |
 | `database` | 伺服器連不上、SQLite 檔案不存在，或 Prisma 遷移未套用 | — | 開發用 `pnpm db:migrate`，生產用 `pnpm --filter @ysk-kit/api prisma:migrate:deploy`。沒有 `apps/api/prisma/schema.prisma` 時略過（`static-web3`、`php-bridge`） |

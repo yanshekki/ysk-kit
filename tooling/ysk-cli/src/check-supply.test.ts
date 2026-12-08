@@ -239,7 +239,7 @@ describe('ysk-kit check supply', () => {
       catalogUpdated: string;
       inventory: { node?: string };
     };
-    expect(parsed.catalogUpdated).toBe('2026-11-22');
+    expect(parsed.catalogUpdated).toBe('2026-12-08');
     expect(parsed.inventory.node).toBeTruthy();
   });
 });

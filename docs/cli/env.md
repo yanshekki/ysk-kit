@@ -29,6 +29,7 @@ Aligned with `.env.example`. Copy to `.env` for local runs. Never commit secrets
 | `HTTP_ADAPTER` | `express` (default) or `fastify`. |
 | `CRYPTO_MASTER_KEY` | 64 hex chars for AES-256-GCM. |
 | `CRYPTO_ADAPTER` | Optional `rust` on Node API flavors scaffolded with `--with-rust-sidecar` (after `cargo build --release` in `crates/ysk-sidecar`); omit for default Node `@ysk-kit/crypto`. |
+| `RPC_HTTP_URL`, `RPC_WS_URL`, `RPC_API_KEY` | Optional multi-chain JSON-RPC 2.0 / REST / WSS gateway endpoint and `yskrpc_…` API key for `@ysk-kit/rpc` (`createRpcClientFromEnv`, plus optional `RPC_FALLBACK_URLS` and chain-scoped `RPC_<CHAIN>_HTTP_URL` / `RPC_<CHAIN>_API_KEY`). Empty → unconfigured guard. |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` | SMS OTP. All three required in production. |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | Traces. Empty → OTel traces off. Jaeger OTLP HTTP is `http://localhost:4318`. |
 | `OTEL_EXPORTER_OTLP_METRICS_ENDPOINT` | Metrics. Do not reuse the traces URL for Jaeger (traces only). |

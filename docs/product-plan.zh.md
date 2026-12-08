@@ -11,7 +11,7 @@ YSK Kit 的目的，是讓新產品把第一天花在業務規則，而不是重
 | 開倉 | `pnpm create @ysk-kit/app` 或 `create-ysk-app --preset thin\|full --runtime node\|rust`（預設 thin、Node）與六個 flavor。`--runtime rust` 以 `crates/*`（`Axum 0.8` + `SQLx 0.8`）取代 `apps/api`。Node API flavor 可選 `--with-rust-sidecar`（dest `ICryptoPort` crate）。TTY 編號引導式精靈 + 寫入前確認；`--yes` 略過提問 |
 | npmjs | 公開 `@ysk-kit/*` 與 `@ysk-kit/create-app` 1.7.x 在 [npmjs.com/org/ysk-kit](https://www.npmjs.com/org/ysk-kit)。產品 dest 仍然用 copy-tree 加 `ysk-kit upgrade` |
 | 切片與索引 | `ysk-kit context`（約 1 KB 倉／模組地圖）；`ysk-kit add module`（`--crud`、`--fields`、`--org-scoped`、`--prisma`、`--sqlx`、`--web`）；`ysk-kit add route`；`ysk-kit generate rust-contracts` |
-| 能力 | 十六項已編目的 add；`llm`、`team`、`billing`、`push` 在缺失時複製源碼 |
+| 能力 | 十七項已編目的 add；`llm`、`team`、`billing`、`push` 在缺失時複製源碼 |
 | 客戶端 | Vite 8.4 web/admin（AppShell）；Expo 58.1 流動應用（組織列表／邀請）；Electron 45 桌面（Vite 8 + electron-vite 6）；`client.contract` + `createContractHooks` |
 | 資料 | `pnpm db:seed` upsert `admin@ysk.hk` 與 `user@ysk.hk` |
 | 驗證 | `pnpm ysk-kit verify --agent [--changed]`（`pnpm layers`、typecheck、Vitest 記憶體 port、OpenAPI 3.1、護欄，Rust 工作區一併跑 `cargo test --workspace`）；一條 Playwright smoke |

@@ -208,6 +208,22 @@ describe('addCapability', () => {
     expect(readFileSync(join(root, '.env.example'), 'utf8')).toBe(env);
   });
 
+  it('appends env and api deps for rpc on a fixture', () => {
+    const root = mkdtempSync(join(tmpdir(), 'ysk-rpc-'));
+    mkdirSync(join(root, 'apps/api'), { recursive: true });
+    writeFileSync(join(root, '.env.example'), 'NODE_ENV=test\n');
+    writeFileSync(join(root, 'apps/api/package.json'), '{"name":"api","dependencies":{}}\n');
+    const logs = addCapability('rpc', root);
+    expect(logs.join('\n')).toContain('@ysk-kit/rpc');
+    const env = readFileSync(join(root, '.env.example'), 'utf8');
+    expect(env).toContain('RPC_HTTP_URL=');
+    expect(env).toContain('RPC_WS_URL=');
+    expect(env).toContain('RPC_API_KEY=');
+    expect(readFileSync(join(root, 'apps/api/package.json'), 'utf8')).toContain('@ysk-kit/rpc');
+    addCapability('rpc', root);
+    expect(readFileSync(join(root, '.env.example'), 'utf8')).toBe(env);
+  });
+
   it('refuses billing before team', () => {
     const root = mkdtempSync(join(tmpdir(), 'ysk-bill-'));
     mkdirSync(join(root, 'apps/api/prisma'), { recursive: true });

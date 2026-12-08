@@ -76,6 +76,7 @@ A generated product adds its own bounded context under `apps/api/src/modules/<na
 | `@ysk-kit/auth` / `@ysk-kit/apikey` / `@ysk-kit/crypto` | Passwords, JWT, hashed API keys, AES-256-GCM |
 | `@ysk-kit/jobs` / `@ysk-kit/mail` / `@ysk-kit/storage` / `@ysk-kit/i18n` | Queue, mail port, presign, dictionaries |
 | `@ysk-kit/llm` / `@ysk-kit/push` / `@ysk-kit/realtime` | Chat Completions, device push, Socket.IO |
+| `@ysk-kit/rpc` | Multi-chain JSON-RPC 2.0, REST, and WSS gateway client port (`IRpcClientPort` + `createMemoryRpcClient`) |
 | `@ysk-kit/logger` / `@ysk-kit/observability` / `@ysk-kit/config` | Pino, OTel, env |
 | `@ysk-kit/db-prisma` | Enum-drift tests against Prisma schema |
 

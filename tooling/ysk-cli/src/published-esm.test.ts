@@ -56,7 +56,7 @@ describe('published ESM', () => {
   });
 
   it('public packages inherit NodeNext; apps keep bundler', () => {
-    expect(publicPackages()).toHaveLength(26);
+    expect(publicPackages()).toHaveLength(27);
     expect(lockstepVersion(publicPackages())).toMatch(/^\d+\.\d+\.\d+$/);
     for (const pkg of publicPackages()) {
       const tsconfig = JSON.parse(readFileSync(join(pkg.dir, 'tsconfig.json'), 'utf8')) as {

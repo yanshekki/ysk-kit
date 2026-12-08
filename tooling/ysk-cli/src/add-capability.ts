@@ -16,6 +16,7 @@ export const CAPABILITIES = [
   'team',
   'apikey',
   'crypto',
+  'rpc',
   'billing',
 ] as const;
 export type Capability = (typeof CAPABILITIES)[number];
@@ -86,6 +87,11 @@ const HINTS: Record<Capability, string[]> = {
     'AES-256-GCM ICryptoPort; env CRYPTO_MASTER_KEY (64 hex chars)',
     'dev uses a built-in key when NODE_ENV is not production',
     'optional dest crate: create-ysk-app --with-rust-sidecar (recipe docs/recipes/rust-sidecar.md)',
+  ],
+  rpc: [
+    'multi-chain JSON-RPC 2.0, REST, and WSS IRpcClientPort (@ysk-kit/rpc); pairs with ysk-server 10-chain RPC Gateway',
+    'env: RPC_HTTP_URL, RPC_WS_URL, RPC_API_KEY (or chain-scoped RPC_<CHAIN>_HTTP_URL / RPC_<CHAIN>_API_KEY)',
+    'use createMemoryRpcClient() in unit tests; see docs/recipes/blockchain-rpc.md',
   ],
   billing: [
     'requires ysk-kit add team first (Organization + Membership)',

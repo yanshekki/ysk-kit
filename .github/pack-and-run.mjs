@@ -220,8 +220,8 @@ const scaffoldPhpBridge = () => {
 const main = async () => {
   const registry = isRegistryMode();
   const pkgs = publicPackages();
-  if (pkgs.length !== 26) {
-    throw new Error(`expected 26 public packages, found ${pkgs.length}`);
+  if (pkgs.length !== 27) {
+    throw new Error(`expected 27 public packages, found ${pkgs.length}`);
   }
   const version = lockstepVersion(pkgs);
   const packDir = mkdtempSync(join(tmpdir(), 'ysk-pack-tgz-'));

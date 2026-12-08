@@ -137,11 +137,15 @@ See [architecture](docs/architecture.md) and [AGENTS.md](./AGENTS.md).
 
 The latest three versions. Older versions are in the full changelog.
 
-### v1.7.2
+### v1.8.0
+
+#### New features
+
+- **Multi-chain Blockchain RPC Gateway port (`@ysk-kit/rpc` & `ysk-kit add rpc`)**: zero-dependency WinterCG `IRpcClientPort` (`call`, `batch`, `getJson`, `postJson`, `wsUrl`, `asEip1193Provider` for `viem`, `createRpcClientFromEnv`, and offline `createMemoryRpcClient`) pairing directly with `ysk-server` 10-chain HTTPS/WSS + `yskrpc_…` API-key gateways (`eth`, `avax`, `near`, `ada`, `btc`, `cosmos`, `sui`, `aptos`, `dot`, `sol`). Bilingual recipe: [blockchain-rpc](docs/recipes/blockchain-rpc.md).
 
 #### Dependency upgrades
 
-- pnpm **12.26.0**. Vite **8.4.1**. Expo **58.1.1**. Electron **45.6.1**. Biome **2.6.10**. Playwright **1.65.2**. TanStack Query **5.108.5**. TanStack Router **1.171.0**. BullMQ **6.7.12**. AWS SDK S3 **3.1185.0**. jose **6.3.0**. nodemailer **10.6.3**.
+- pnpm **12.26.0**. turbo **2.11.14**. Vite **8.4.1**. Expo **58.1.1**. Electron **45.6.1**. Biome **2.6.10**. Playwright **1.65.2**. TanStack Query **5.108.6**. TanStack Router **1.171.0**. BullMQ **6.7.13**. AWS SDK S3 **3.1185.0**. jose **6.3.0**. nodemailer **10.6.4**. Supply catalog refreshed (`2026-12-08`).
 
 #### Security
 
@@ -149,7 +153,7 @@ The latest three versions. Older versions are in the full changelog.
 
 #### Internal/CI
 
-- `actions/setup-node` **v7.2.0**. OpenTelemetry SDK **3.1.2** / instrumentation **0.302.0**. Held: TypeScript 7, Prisma 8 RC, pnpm 12.27.0 (`next-12`).
+- `actions/setup-node` **v7.2.0**. OpenTelemetry SDK **3.1.2** / instrumentation **0.302.0**. `pack-and-run` covers all 27 public `@ysk-kit/*` packages. Held: TypeScript 7, Prisma 8 RC, pnpm 12.27.0 (`next-12`).
 
 ### v1.7.1
 

@@ -81,7 +81,7 @@ pnpm ysk-kit check errors
 | Job | 運行甚麼 |
 |---|---|
 | `check` | `pnpm lint && pnpm check:links && pnpm ysk-kit check supply --repo-only --online && pnpm layers && pnpm ysk-kit check agent && pnpm ysk-kit check errors && pnpm typecheck && pnpm test` |
-| `pack-and-run` | `pnpm build:packages` 然後 `.github/pack-and-run.mjs`：把 26 個公開套件 pack、在乾淨目錄安裝 tarball、`import('@ysk-kit/<pkg>')`、CLI `--help`、倉內 php-bridge create |
+| `pack-and-run` | `pnpm build:packages` 然後 `.github/pack-and-run.mjs`：把 27 個公開套件 pack、在乾淨目錄安裝 tarball、`import('@ysk-kit/<pkg>')`、CLI `--help`、倉內 php-bridge create |
 | `thin-smoke` | `create-ysk-app --preset thin --flavor saas --no-admin --no-mobile --db sqlite`，然後 generate／layers／`ysk-kit check agent`／`ysk-kit check errors`／typecheck／test／OpenAPI |
 | `flavor-smoke` | 每個 flavor × `thin` 與 `full` 的 matrix。sqlite。install、typecheck、test、build。快取 pnpm store 與 Electron 下載 |
 | `rust-smoke` | `create-ysk-app --flavor saas --runtime rust --preset thin --db sqlite`，然後 `ysk-kit check agent`、typecheck、test 與 `cargo test --workspace` |

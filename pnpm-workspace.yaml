@@ -4,7 +4,7 @@ packages:
   - "tooling/*"
 
 overrides:
-  bullmq: "6.7.12"
+  bullmq: "6.7.13"
   react: "19.3.1"
   react-dom: "19.3.1"
   # Expo 58 + React Native 0.88.1 (keep @react-native/* on the same line).
@@ -132,8 +132,8 @@ minimumReleaseAgeExclude:
   - "@react-native/gradle-plugin@0.88.1"
   - "@react-native/normalize-colors@0.88.1"
   - "@react-native/virtualized-lists@0.88.1"
-  - "@tanstack/query-core@5.108.5"
-  - "@tanstack/react-query@5.108.5"
+  - "@tanstack/query-core@5.108.5 || 5.108.6"
+  - "@tanstack/react-query@5.108.5 || 5.108.6"
   - "@tanstack/react-router@1.171.0"
   - "@vitest/coverage-v8@5.1.2"
   - "@vitest/mocker@5.1.2"
@@ -151,7 +151,7 @@ minimumReleaseAgeExclude:
   - vitest@5.1.2
   - "@react-native/babel-plugin-codegen@0.88.1"
   - "@react-native/js-polyfills@0.88.1"
-  - bullmq@6.7.12
+  - bullmq@6.7.12 || 6.7.13
   - electron@45.6.1
   - body-parser@2.4.0
   - undici@7.30.5
@@ -160,7 +160,7 @@ minimumReleaseAgeExclude:
   - qs@6.17.1
   - node-forge@1.4.4
   - jose@6.3.0
-  - nodemailer@10.6.3
+  - nodemailer@10.6.3 || 10.6.4
   - "@types/node@26.6.11"
   - "@types/react@19.3.3"
   - "@changesets/cli@3.1.0"
@@ -176,7 +176,13 @@ minimumReleaseAgeExclude:
   - "@opentelemetry/exporter-trace-otlp-http@0.302.0"
   - "@opentelemetry/instrumentation@0.302.0"
   - "@opentelemetry/instrumentation-http@0.302.0"
-  - turbo@2.11.13
+  - turbo@2.11.13 || 2.11.14
+  - "@turbo/darwin-arm64@2.11.14"
+  - "@turbo/darwin-x64@2.11.14"
+  - "@turbo/linux-arm64@2.11.14"
+  - "@turbo/linux-x64@2.11.14"
+  - "@turbo/windows-arm64@2.11.14"
+  - "@turbo/windows-x64@2.11.14"
   - dependency-cruiser@18.9.0
   - vite@8.4.1
   - "@vitejs/plugin-react@6.3.1"

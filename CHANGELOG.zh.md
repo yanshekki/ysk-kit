@@ -29,6 +29,7 @@ Changesets 仍然撰寫每個套件的變更紀錄。這些檔案保留：
 | `@ysk-kit/observability` | [packages/observability/CHANGELOG.md](packages/observability/CHANGELOG.md) |
 | `@ysk-kit/push` | [packages/push/CHANGELOG.md](packages/push/CHANGELOG.md) |
 | `@ysk-kit/realtime` | [packages/realtime/CHANGELOG.md](packages/realtime/CHANGELOG.md) |
+| `@ysk-kit/rpc` | [packages/rpc/CHANGELOG.md](packages/rpc/CHANGELOG.md) |
 | `@ysk-kit/sdk` | [packages/sdk/CHANGELOG.md](packages/sdk/CHANGELOG.md) |
 | `@ysk-kit/storage` | [packages/storage/CHANGELOG.md](packages/storage/CHANGELOG.md) |
 | `@ysk-kit/ui` | [packages/ui/CHANGELOG.md](packages/ui/CHANGELOG.md) |
@@ -39,11 +40,15 @@ Changesets 仍然撰寫每個套件的變更紀錄。這些檔案保留：
 
 <!-- docs-budget-new -->
 
-## v1.7.2
+## v1.8.0
+
+### 新功能
+
+- **多鏈區塊鏈 RPC Gateway 客戶端（`@ysk-kit/rpc` 與 `ysk-kit add rpc`）**：零執行期依賴的 WinterCG `IRpcClientPort`，原生支援 JSON-RPC 2.0 單次與按 ID 對應的 Batch 呼叫、REST `getJson`／`postJson`（Aptos `/v1`、Cosmos LCD `/rest`、Ethereum Beacon `/beacon`、Bitcoin `/rest`）、雙模式 `X-YSK-RPC-Key`／`Authorization: Bearer` Header 與 `/k/<apiKey>` 網址路徑認證、自動轉換 `/k/<apiKey>/ws` WSS 網址、針對 HTTP 429/5xx 與暫時性網路錯誤的多節點自動 Failover 與指數退避重試、`viem` custom transport 專用的 `asEip1193Provider()`、`createRpcClientFromEnv()`（支援 `RPC_HTTP_URL`、`RPC_WS_URL`、`RPC_API_KEY` 及全部 10 條 `ysk-server` 公鏈按鏈覆寫的 `RPC_<CHAIN>_*`）與離線單元測試樁 `createMemoryRpcClient()`。同步強化 `static-web3` 與 `trading` 模板，並新增雙語操作手冊 [docs/recipes/blockchain-rpc.zh.md](docs/recipes/blockchain-rpc.zh.md) 及 `ysk-server` 部署指引。
 
 ### 依賴升級
 
-- 只升穩定版（2026-12-06）。pnpm **12.26.0**（`latest` = `latest-12`；跳過 `next-12` **12.27.0**；重解 lockfile）。Vite **8.4.1**（不安 `server.fs.strict: 'extended'`）。`@vitejs/plugin-react` **6.3.1**。Expo **58.1.1**（`expo-secure-store` **58.0.3**、`expo-status-bar` **58.0.5**）。Electron **45.6.1**。Biome **2.6.10**。Playwright／`@playwright/test` **1.65.2**。TanStack Query **5.108.5**。TanStack Router **1.171.0**。`@testing-library/user-event` **14.6.14**。BullMQ **6.7.12**。AWS SDK S3 **3.1185.0**。tailwind-merge **3.7.3**。ioredis **^6.1.1**。jose **6.3.0**。nodemailer **10.6.3**。
+- 只升穩定版（2026-12-06 至 2026-12-08）。pnpm **12.26.0**（`latest` = `latest-12`；跳過 `next-12` **12.27.0**；重解 lockfile）。turbo **2.11.14**。Vite **8.4.1**（不安 `server.fs.strict: 'extended'`）。`@vitejs/plugin-react` **6.3.1**。Expo **58.1.1**（`expo-secure-store` **58.0.3**、`expo-status-bar` **58.0.5**）。Electron **45.6.1**。Biome **2.6.10**。Playwright／`@playwright/test` **1.65.2**。TanStack Query **5.108.6**。TanStack Router **1.171.0**。`@testing-library/user-event` **14.6.14**。BullMQ **6.7.13**。AWS SDK S3 **3.1185.0**。tailwind-merge **3.7.3**。ioredis **^6.1.1**。jose **6.3.0**。nodemailer **10.6.4**。供應鏈目錄 `updated` 更新至 **2026-12-08**。
 
 ### 安全
 
@@ -51,7 +56,7 @@ Changesets 仍然撰寫每個套件的變更紀錄。這些檔案保留：
 
 ### 內部／CI
 
-- `actions/setup-node` **v7.2.0**。OpenTelemetry SDK **3.1.2**（`api` **1.10.0**、`semantic-conventions` **1.45.0** 維持）與 instrumentation／exporter **0.302.0**。create-app compose 的 Redis／Grafana／MySQL 命令對齊本倉。暫緩：TypeScript 7、Prisma 8 RC、undici 8、seroval 1.8、effect 4、RN 0.89 RC、Fastify 6 alpha、Electron 46 alpha、Playwright 1.66 alpha、pnpm 12.27.0（`next-12`）。審計忽略維持 GHSA-3g3m、GHSA-g3hv、GHSA-c859（Expo CLI 的 glob 13／minimatch 10）。
+- `actions/setup-node` **v7.2.0**。OpenTelemetry SDK **3.1.2**（`api` **1.10.0**、`semantic-conventions` **1.45.0** 維持）與 instrumentation／exporter **0.302.0**。`pack-and-run` 打包、安裝並匯入驗證全部 27 個公開 `@ysk-kit/*` 套件。create-app compose 的 Redis／Grafana／MySQL 命令對齊本倉。暫緩：TypeScript 7、Prisma 8 RC、undici 8、seroval 1.8、effect 4、RN 0.89 RC、Fastify 6 alpha、Electron 46 alpha、Playwright 1.66 alpha、pnpm 12.27.0（`next-12`）、`prom-client` 遷移至 `@prometheus-io/client`。審計忽略維持 GHSA-3g3m、GHSA-g3hv、GHSA-c859（Expo CLI 的 glob 13／minimatch 10）。
 
 ## v1.7.1
 

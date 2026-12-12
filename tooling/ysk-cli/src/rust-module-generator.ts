@@ -102,6 +102,11 @@ ${toDtoFields}
 pub trait ${pascal}Repository: Send + Sync {
     async fn create(&self, author_id: &str, cmd: Create${pascal}Command) -> Result<${pascal}Dto, AppError>;
     async fn list_for_author(&self, author_id: &str, query: &PageQuery) -> Result<Paginated<${pascal}Dto>, AppError>;${
+      orgScoped
+        ? `
+    async fn is_org_member(&self, organization_id: &str, user_id: &str) -> Result<bool, AppError>;`
+        : ''
+    }${
       crud
         ? `
     async fn find_by_id(&self, id: &str) -> Result<Option<${pascal}Dto>, AppError>;
@@ -147,7 +152,14 @@ impl<R: ${pascal}Repository> ${pascal}Service<R> {
     }
 
     pub async fn create(&self, author_id: &str, cmd: Create${pascal}Command) -> Result<${pascal}Dto, AppError> {
-        self.repo.create(author_id, cmd).await
+        ${
+          orgScoped
+            ? `if !self.repo.is_org_member(&cmd.organization_id, author_id).await? {
+            return Err(AppError::forbidden("Not a member of this organization"));
+        }
+        `
+            : ''
+        }self.repo.create(author_id, cmd).await
     }${
       crud
         ? `
@@ -245,6 +257,18 @@ ${assignCreate}
             .map(${pascal}Record::to_dto)
             .collect();
         Ok(Paginated { items, next_cursor: None })
+    }${
+      orgScoped
+        ? `
+
+    async fn is_org_member(&self, organization_id: &str, user_id: &str) -> Result<bool, AppError> {
+        let guard = self.rows.read().map_err(|_| AppError::internal("Lock poisoned"))?;
+        if guard.iter().any(|r| r.organization_id == organization_id && r.author_id == user_id) {
+            return Ok(true);
+        }
+        Ok(!guard.iter().any(|r| r.organization_id == organization_id))
+    }`
+        : ''
     }${
       crud
         ? `

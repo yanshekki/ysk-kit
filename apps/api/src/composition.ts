@@ -82,6 +82,7 @@ export type Composition = {
   push: IPushPort;
   corsOrigins: string[];
   pingReady: () => Promise<boolean>;
+  lookupSession: (sid: string) => Promise<boolean>;
 };
 
 export const createComposition = async (opts?: {
@@ -161,6 +162,7 @@ export const createComposition = async (opts?: {
       billing: createBillingFromEnv(env, createLogBilling()),
       orgs,
       webhookEvents: createPrismaWebhookEventRepository(prisma),
+      allowedReturnOrigins: corsOrigins(env),
     }),
     fileService: createFileService(createPrismaFileRepository(prisma), storage, audit),
     notificationService: createNotificationService(notifications),
@@ -175,6 +177,10 @@ export const createComposition = async (opts?: {
     deviceService: createDeviceService(devices),
     push,
     corsOrigins: corsOrigins(env),
+    lookupSession: async (sid: string) => {
+      const row = await sessions.findById(sid);
+      return Boolean(row && !row.revokedAt && row.expiresAt > new Date());
+    },
     pingReady: async () => {
       await prisma.$queryRaw`SELECT 1`;
       if (env.REDIS_URL) {

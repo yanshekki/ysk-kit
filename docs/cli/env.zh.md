@@ -24,7 +24,7 @@ Language: [English](env.md) · 中文
 | `LLM_API_KEY` / `XAI_API_KEY` | LLM 密鑰。非生產環境缺失 → 假 `pong` 模型。生產環境缺失 → 503。 |
 | `LLM_MODEL` | 預設 `grok-4.7`。 |
 | `LLM_SYSTEM_PROMPT` | 伺服器持有的 system prompt，會前置到 `/v1/llm/complete` 與 `/v1/llm/stream`。空白 → kit 預設。客戶端不能傳送 `role=system`。 |
-| `LLM_QUOTA_MAX` | 每個用戶在視窗內的 LLM 完成次數。`0` 關閉。預設 60。 |
+| `LLM_QUOTA_MAX` | 每個用戶在視窗內的 LLM 完成次數。`0` 只可喺開發／測試關閉。生產環境開機拒絕 `0`。預設 60。 |
 | `LLM_QUOTA_WINDOW_MS` | LLM 配額視窗（預設 3600000）。 |
 | `HTTP_ADAPTER` | `express`（預設）或 `fastify`。 |
 | `CRYPTO_MASTER_KEY` | AES-256-GCM 用的 64 個十六進位字元。 |
@@ -37,8 +37,10 @@ Language: [English](env.md) · 中文
 | `LOG_LEVEL` | 可選 Pino 級別（`fatal`／`error`／`warn`／`info`／`debug`／`trace`）。空白 → 生產 `info`，其餘 `debug`。 |
 | `STRIPE_SECRET_KEY`、`STRIPE_PRICE_PRO` | 啟用 Stripe Checkout。未設時預設日誌 billing adapter。 |
 | `STRIPE_WEBHOOK_SECRET` | `POST /v1/billing/webhook`。缺失 → 404。 |
-| `RATE_LIMIT_MAX` | 每個 IP 在視窗內的請求數。`0` 關閉。預設 300。略過 `/health` `/ready` `/metrics`。未設 `REDIS_URL` 時每個行程用記憶體；設了之後多個 API 行程共用同一個 Redis 固定視窗。 |
+| `RATE_LIMIT_MAX` | 每個 IP 在視窗內的請求數。`0` 只可喺開發／測試關閉。生產環境開機拒絕 `0`。預設 300。略過 `/health` `/ready` `/metrics`。未設 `REDIS_URL` 時每個行程用記憶體；設了之後多個 API 行程共用同一個 Redis 固定視窗。OTP 路徑（`/v1/auth/otp/*`、admin OTP）另有每 IP 10 次嘅較緊上限。 |
 | `RATE_LIMIT_WINDOW_MS` | 視窗（預設 60000）。 |
+| `TRUST_PROXY` | `1` 或 `true` 先會用 `X-Forwarded-For` 第一跳做客戶端 IP。預設關閉（偽造 XFF 會被忽略）。只可喺可信反向代理後面開啟。 |
+| `METRICS_TOKEN` | `NODE_ENV=production` 時 `GET /metrics` 需要嘅 Bearer token。開發模式保持 `/metrics` 開放，方便本機 Prometheus。 |
 | `EXPO_ACCESS_TOKEN` | Expo Push API。 |
 | `FCM_PROJECT_ID`、`FCM_CLIENT_EMAIL`、`FCM_PRIVATE_KEY` | 非 Expo 權杖的 FCM HTTP v1。未齊 → 日誌 adapter。 |
 | `SEED_ADMIN_EMAIL`、`SEED_ADMIN_PASSWORD` | 種子 admin（預設 `admin@ysk.hk` / `ysk-admin-dev`）。 |

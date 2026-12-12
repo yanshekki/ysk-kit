@@ -44,6 +44,9 @@ describe('createLogger', () => {
         token: 'tok_live_secret',
         apiKey: 'sk_test_secret',
         cookie: 'ysk.access=abc',
+        vars: { code: '123456' },
+        RPC_API_KEY: 'yskrpc_secret',
+        DATABASE_URL: 'mysql://ysk:ysk@localhost:3306/ysk_kit',
         req: { headers: { authorization: 'Bearer nested-secret', cookie: 'sid=1' } },
       },
       'login',
@@ -55,6 +58,9 @@ describe('createLogger', () => {
     expect(raw).not.toContain('sk_test_secret');
     expect(raw).not.toContain('ysk.access=abc');
     expect(raw).not.toContain('nested-secret');
+    expect(raw).not.toContain('123456');
+    expect(raw).not.toContain('yskrpc_secret');
+    expect(raw).not.toContain('mysql://ysk:ysk@localhost:3306/ysk_kit');
     const parsed = lastJson(chunks);
     expect(parsed.password).toBe('[Redacted]');
     expect(parsed.authorization).toBe('[Redacted]');

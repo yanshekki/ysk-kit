@@ -3,6 +3,7 @@ import type { UserRole } from './user-role.js';
 
 export const Permission = {
   USER_CREATE: 'user.create',
+  USER_LIST: 'user.list',
   USER_SUSPEND: 'user.suspend',
   AUDIT_READ: 'audit.read',
   FILE_UPLOAD: 'file.upload',
@@ -19,6 +20,7 @@ export const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
   OPS: [
     Permission.FILE_UPLOAD,
     Permission.USER_CREATE,
+    Permission.USER_LIST,
     Permission.AUDIT_READ,
     Permission.LLM_USE,
     Permission.BILLING_CHECKOUT,
@@ -26,6 +28,7 @@ export const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
   ADMIN: [
     Permission.FILE_UPLOAD,
     Permission.USER_CREATE,
+    Permission.USER_LIST,
     Permission.USER_SUSPEND,
     Permission.AUDIT_READ,
     Permission.LLM_USE,

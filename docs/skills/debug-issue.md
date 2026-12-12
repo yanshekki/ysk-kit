@@ -40,7 +40,7 @@ Do not use to design a new resource ([plan-feature](plan-feature.md)), to triage
 | `UNAUTHENTICATED` / 401 | Missing session, `optionalAuth`, API key | Disable auth in the test app |
 | `FORBIDDEN` / 403 | `requireBiller` / `requireMember` in `application/` | Move the check into the router |
 | `NOT_FOUND` / empty list | Tenant / `authorId` scope | Return another org’s row |
-| `RATE_LIMITED` / 429 | IP limiter or `LLM_QUOTA_*` | Set `RATE_LIMIT_MAX=0` in production |
+| `RATE_LIMITED` / 429 | IP limiter or `LLM_QUOTA_*` | Raise fixture budget; production rejects `RATE_LIMIT_MAX=0` |
 | Envelope exception / SSE | [envelope-api](envelope-api.md) | Wrap SSE in `{ ok: true }` |
 | `INTERNAL` / 5xx JSON logs | [error-log-review](error-log-review.md) | `console.log` or a Prisma `ErrorLog` |
 | Prisma vs memory mismatch | Both repositories | Fix only Prisma |

@@ -21,10 +21,11 @@ export const apiKeysQueryKey = ['api-keys'] as const;
 
 export function createUserHooks(client: YskClient) {
   return {
-    useUsers: (query?: { cursor?: string; limit?: number }) =>
+    useUsers: (query?: { cursor?: string; limit?: number }, opts?: { enabled?: boolean }) =>
       useQuery({
         queryKey: [...usersQueryKey, query],
         queryFn: () => client.users.list(query),
+        ...(opts?.enabled === false ? { enabled: false } : {}),
       }),
     useCreateUser: () => {
       const qc = useQueryClient();

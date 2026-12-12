@@ -14,9 +14,19 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .ok()
         .and_then(|v| v.parse().ok())
         .unwrap_or(3001);
-    let jwt_secret = std::env::var("JWT_SECRET").unwrap_or_else(|_| "change-me-in-dev-only".to_string());
+    let node_env = std::env::var("NODE_ENV").unwrap_or_else(|_| "development".to_string());
+    let jwt_secret = match std::env::var("JWT_SECRET") {
+        Ok(value) => value,
+        Err(_) if node_env == "production" => {
+            return Err("JWT_SECRET is required in production".into());
+        }
+        Err(_) => "change-me-in-dev-only".to_string(),
+    };
+    ysk_api::assert_production_jwt(&jwt_secret, &node_env)
+        .map_err(|e| std::io::Error::other(e.message))?;
+    let seed_admin = node_env != "production";
 
-    let state = AppState::in_memory(&jwt_secret)
+    let state = AppState::in_memory_with_opts(&jwt_secret, seed_admin)
         .map_err(|e| std::io::Error::other(e.message))?;
     let app = build_router(state);
 

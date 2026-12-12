@@ -17,6 +17,7 @@ export interface ISessionRepository {
     expiresAt: Date;
   }): Promise<SessionRecord>;
   findByRefreshHash(hash: string): Promise<SessionRecord | null>;
+  findById(id: string): Promise<SessionRecord | null>;
   revoke(id: string, at: Date): Promise<void>;
   revokeAllForUser(userId: string, at: Date): Promise<void>;
 }

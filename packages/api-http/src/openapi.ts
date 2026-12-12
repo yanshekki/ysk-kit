@@ -28,11 +28,14 @@ const PUBLIC_PATHS = new Set([
   '/v1/auth/login',
   '/v1/auth/register',
   '/v1/auth/refresh',
-  '/v1/auth/forgot-password',
-  '/v1/auth/reset-password',
+  '/v1/auth/forgot',
+  '/v1/auth/reset',
+  '/v1/auth/otp/request',
+  '/v1/auth/otp/verify',
   '/v1/auth/admin/otp/request',
   '/v1/auth/admin/otp/verify',
   '/v1/billing/webhook',
+  '/v1/billing/plans',
 ]);
 
 const STATUS_DESCRIPTIONS: Record<string, string> = {
@@ -153,7 +156,7 @@ export const buildOpenApiDocument = (
     openapi: '3.1.0',
     info: {
       title: opts?.title ?? 'YSK Kit API',
-      version: opts?.version ?? '1.7.0',
+      version: opts?.version ?? '1.7.1',
     },
     components: {
       securitySchemes: {
@@ -177,6 +180,6 @@ export const scalarDocsHtml = (specUrl = '/openapi.json'): string => `<!doctype 
 </head>
 <body>
   <script id="api-reference" data-url="${specUrl}"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.32.10"></script>
 </body>
 </html>`;

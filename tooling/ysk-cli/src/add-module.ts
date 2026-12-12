@@ -334,7 +334,9 @@ export const addModule = (root: string, name: string, opts: AddModuleOptions): s
       next = ensureMarkerBlock(
         next,
         `module:${name}`,
-        `  const ${camel}Service = create${pascal}Service(createPrisma${pascal}Repository(prisma));`,
+        opts.orgScoped
+          ? `  const ${camel}Service = create${pascal}Service(createPrisma${pascal}Repository(prisma), {\n    isMember: async (organizationId, userId) =>\n      Boolean(\n        await prisma.membership.findUnique({\n          where: { organizationId_userId: { organizationId, userId } },\n        }),\n      ),\n  });`
+          : `  const ${camel}Service = create${pascal}Service(createPrisma${pascal}Repository(prisma));`,
         '  return {',
       );
       if (
@@ -386,7 +388,7 @@ export const addModule = (root: string, name: string, opts: AddModuleOptions): s
         ) {
           next = next.replace(
             'userService: createUserService(users, audit, queue, sessions),',
-            `userService: createUserService(users, audit, queue, sessions),\n    ${camel}Service: create${pascal}Service(createMemory${pascal}Repository()),`,
+            `userService: createUserService(users, audit, queue, sessions),\n    ${camel}Service: create${pascal}Service(createMemory${pascal}Repository()${opts.orgScoped ? ', { isMember: async (organizationId, userId) => Boolean(await orgs.findMembership(organizationId, userId)) }' : ''}),`,
           );
         }
         return next;

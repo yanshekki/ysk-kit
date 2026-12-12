@@ -130,6 +130,17 @@ impl<U: UserRepository> UserService<U> {
         self.users.list(&query).await
     }
 
+    fn can_assign_role(actor: UserRole, target: UserRole) -> bool {
+        fn rank(role: UserRole) -> u8 {
+            match role {
+                UserRole::USER => 0,
+                UserRole::OPS => 1,
+                UserRole::ADMIN => 2,
+            }
+        }
+        rank(actor) >= rank(target)
+    }
+
     pub async fn create(
         &self,
         actor: &AuthClaims,
@@ -137,6 +148,10 @@ impl<U: UserRepository> UserService<U> {
     ) -> Result<UserDto, AppError> {
         if actor.role != UserRole::ADMIN && actor.role != UserRole::OPS {
             return Err(AppError::forbidden("Insufficient permissions to create users"));
+        }
+        let assigned = cmd.role.unwrap_or(UserRole::USER);
+        if !Self::can_assign_role(actor.role, assigned) {
+            return Err(AppError::forbidden("Cannot assign a higher role"));
         }
         let normalized = cmd.email.trim().to_lowercase();
         if !normalized.contains('@') || cmd.display_name.trim().is_empty() {
@@ -150,7 +165,7 @@ impl<U: UserRepository> UserService<U> {
             email: Some(normalized),
             phone: None,
             display_name: cmd.display_name.trim().to_string(),
-            role: cmd.role.unwrap_or(UserRole::USER),
+            role: assigned,
             status: UserStatus::INVITED,
             password_hash: None,
             created_at: "2026-12-05T00:00:00.000Z".to_string(),
@@ -159,7 +174,7 @@ impl<U: UserRepository> UserService<U> {
     }
 
     pub async fn suspend(&self, actor: &AuthClaims, user_id: &str) -> Result<UserDto, AppError> {
-        if actor.role != UserRole::ADMIN && actor.role != UserRole::OPS {
+        if actor.role != UserRole::ADMIN {
             return Err(AppError::forbidden("Insufficient permissions to suspend users"));
         }
         let updated = self.users.update_status(user_id, UserStatus::SUSPENDED).await?;

@@ -7,6 +7,7 @@ import type { UserService } from '../application/user-service';
 export const userHandlers = (service: UserService): Record<string, HttpHandler> => ({
   list: {
     auth: 'required',
+    permission: 'user.list',
     handle: async ({ query }) => ({
       status: 200,
       body: { ok: true, data: await service.list(query as PageQuery) },
@@ -15,10 +16,13 @@ export const userHandlers = (service: UserService): Record<string, HttpHandler> 
   create: {
     auth: 'required',
     permission: 'user.create',
-    handle: async ({ body, auth }) => ({
-      status: 201,
-      body: { ok: true, data: await service.create(body, auth?.sub) },
-    }),
+    handle: async ({ body, auth }) => {
+      if (!auth) throw new AppError('UNAUTHENTICATED');
+      return {
+        status: 201,
+        body: { ok: true, data: await service.create(body, auth.sub, auth.role) },
+      };
+    },
   },
   suspend: {
     auth: 'required',

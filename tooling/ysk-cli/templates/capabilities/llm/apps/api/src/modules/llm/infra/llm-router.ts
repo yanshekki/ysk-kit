@@ -34,6 +34,8 @@ export const llmHandlers = (service: LlmService): Record<string, HttpHandler> =>
   },
 });
 
+export const LLM_STREAM_TIMEOUT_MS = 60_000;
+
 export const writeLlmSse = async (
   service: LlmService,
   userId: string,
@@ -42,7 +44,12 @@ export const writeLlmSse = async (
   write: (chunk: string) => void,
   end: () => void,
 ): Promise<void> => {
+  const deadline = Date.now() + LLM_STREAM_TIMEOUT_MS;
   for await (const chunk of service.stream(userId, command, requestId)) {
+    if (Date.now() > deadline) {
+      write(`event: error\ndata: ${JSON.stringify({ code: 'TIMEOUT' })}\n\n`);
+      break;
+    }
     const event = chunk.done ? 'done' : 'delta';
     write(`event: ${event}\ndata: ${JSON.stringify(chunk)}\n\n`);
   }

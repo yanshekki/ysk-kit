@@ -147,6 +147,14 @@ impl TokenPort for HmacJwtAdapter {
         if parts.len() != 3 {
             return Err(AppError::unauthenticated("Malformed JWT"));
         }
+        let header_bytes = URL_SAFE_NO_PAD
+            .decode(parts[0])
+            .map_err(|_| AppError::unauthenticated("Invalid header encoding"))?;
+        let header: serde_json::Value = serde_json::from_slice(&header_bytes)
+            .map_err(|_| AppError::unauthenticated("Invalid JWT header"))?;
+        if header.get("alg").and_then(|v| v.as_str()) != Some("HS256") {
+            return Err(AppError::unauthenticated("Unsupported JWT algorithm"));
+        }
         let signing_input = format!("{}.{}", parts[0], parts[1]);
         let sig = URL_SAFE_NO_PAD
             .decode(parts[2])

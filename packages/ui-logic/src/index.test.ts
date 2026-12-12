@@ -12,6 +12,8 @@ describe('ui-logic', () => {
     expect(canAct('USER', 'file.upload')).toBe(true);
     expect(canAct('USER', 'llm.use')).toBe(true);
     expect(canAct('OPS', 'user.create')).toBe(true);
+    expect(canAct('OPS', 'user.list')).toBe(true);
+    expect(canAct('USER', 'user.list')).toBe(false);
     expect(canAct('OPS', 'user.suspend')).toBe(false);
   });
 

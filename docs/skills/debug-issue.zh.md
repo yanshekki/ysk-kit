@@ -37,7 +37,7 @@ Language: [English](debug-issue.md) · 中文
 | `UNAUTHENTICATED`／401 | 缺少 session、`optionalAuth`、API key | 在測試 app 關掉 auth |
 | `FORBIDDEN`／403 | `application/` 的 `requireBiller`／`requireMember` | 把檢查搬進 router |
 | `NOT_FOUND`／空清單 | 租戶／`authorId` 範圍 | 回另一個 org 的列 |
-| `RATE_LIMITED`／429 | IP 限制器或 `LLM_QUOTA_*` | 生產設 `RATE_LIMIT_MAX=0` |
+| `RATE_LIMITED`／429 | IP 限制器或 `LLM_QUOTA_*` | 提高 fixture 預算；生產拒絕 `RATE_LIMIT_MAX=0` |
 | Envelope 例外／SSE | [envelope-api](envelope-api.zh.md) | 把 SSE 包進 `{ ok: true }` |
 | `INTERNAL`／5xx JSON 日誌 | [error-log-review](error-log-review.zh.md) | `console.log` 或 Prisma `ErrorLog` |
 | Prisma 與記憶體不一致 | 兩邊 repository | 只修 Prisma |

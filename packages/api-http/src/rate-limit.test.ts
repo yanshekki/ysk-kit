@@ -42,8 +42,25 @@ describe('createMemoryRateLimit', () => {
     expect(keys.has('ysk-rl:1.1.1.1:1')).toBe(true);
   });
 
-  it('reads the first x-forwarded-for hop', () => {
-    expect(clientIp('10.0.0.1, 10.0.0.2', '127.0.0.1')).toBe('10.0.0.1');
+  it('ignores x-forwarded-for unless trustProxy is set', () => {
+    expect(clientIp('10.0.0.1, 10.0.0.2', '127.0.0.1')).toBe('127.0.0.1');
+    expect(clientIp('10.0.0.1, 10.0.0.2', '127.0.0.1', true)).toBe('10.0.0.1');
     expect(clientIp(undefined, '127.0.0.1')).toBe('127.0.0.1');
+  });
+
+  it('applies a tighter per-path limit for OTP routes', () => {
+    const limiter = createMemoryRateLimit({
+      windowMs: 60_000,
+      max: 100,
+      pathLimits: { '/v1/auth/otp/request': { max: 1 } },
+    });
+    limiter.check('1.1.1.1', '/v1/auth/otp/request');
+    try {
+      limiter.check('1.1.1.1', '/v1/auth/otp/request');
+      expect.fail('expected RATE_LIMITED');
+    } catch (error) {
+      expect((error as AppError).code).toBe('RATE_LIMITED');
+    }
+    limiter.check('1.1.1.1', '/v1/auth/login');
   });
 });

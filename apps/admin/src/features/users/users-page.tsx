@@ -1,4 +1,4 @@
-import { CreateUserCommandSchema } from '@ysk-kit/contracts';
+import { CreateUserCommandSchema, roleHasPermission } from '@ysk-kit/contracts';
 import {
   Button,
   Can,
@@ -20,7 +20,8 @@ import { userHooks } from '../../lib/client';
 
 export function UsersPage() {
   const me = userHooks.useMe();
-  const users = userHooks.useUsers();
+  const canList = Boolean(me.data && roleHasPermission(me.data.role, 'user.list'));
+  const users = userHooks.useUsers({}, { enabled: canList });
   const createUser = userHooks.useCreateUser();
   const suspendUser = userHooks.useSuspendUser();
   const [email, setEmail] = useState('');
@@ -73,12 +74,15 @@ export function UsersPage() {
         </form>
       </Can>
       {formError ? <ErrorBanner message={formError} /> : null}
-      {users.error ? <ErrorBanner message={users.error.message} /> : null}
-      {users.isPending ? <Spinner /> : null}
-      {!users.isPending && !users.error && items.length === 0 ? (
+      {canList && users.error ? <ErrorBanner message={users.error.message} /> : null}
+      {canList && users.isPending ? <Spinner /> : null}
+      {!canList && me.data ? (
+        <EmptyState title="Users" description="You do not have permission to list accounts." />
+      ) : null}
+      {canList && !users.isPending && !users.error && items.length === 0 ? (
         <EmptyState title="No users" description="Create a user to populate this table." />
       ) : null}
-      {!users.isPending && items.length > 0 ? (
+      {canList && !users.isPending && items.length > 0 ? (
         <Table>
           <TableHeader>
             <TableRow>

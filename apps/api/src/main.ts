@@ -1,5 +1,5 @@
 import type { Server as HttpServer } from 'node:http';
-import { rateLimitFromEnv } from '@ysk-kit/config';
+import { rateLimitFromEnv, trustProxyEnabled } from '@ysk-kit/config';
 import {
   createHttpErrorCounter,
   createMetricsRegistry,
@@ -37,8 +37,11 @@ const start = async () => {
     corsOrigins: composition.corsOrigins,
     jwtSecret: composition.env.JWT_SECRET,
     resolveApiKey: (token: string) => composition.apiKeyService.resolveToken(token),
+    lookupSession: composition.lookupSession,
     pingReady: composition.pingReady,
     metrics,
+    ...(composition.env.METRICS_TOKEN ? { metricsToken: composition.env.METRICS_TOKEN } : {}),
+    ...(trustProxyEnabled(composition.env) ? { trustProxy: true } : {}),
     recordHttpError: createHttpErrorCounter(metrics),
     allowLocalUpload: composition.env.NODE_ENV !== 'production',
     ...(composition.env.STRIPE_WEBHOOK_SECRET
@@ -69,6 +72,7 @@ const start = async () => {
   const realtime = attachSocketIoRealtime(server, {
     jwtSecret: composition.env.JWT_SECRET,
     corsOrigins: composition.corsOrigins,
+    lookupSession: composition.lookupSession,
     ...(composition.env.REDIS_URL ? { redisUrl: composition.env.REDIS_URL } : {}),
   });
 

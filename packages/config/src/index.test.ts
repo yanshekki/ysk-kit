@@ -48,4 +48,26 @@ describe('config', () => {
     const env = loadServerEnv({ ...base, JWT_SECRET: 'p'.repeat(32) });
     expect(env.JWT_SECRET).toHaveLength(32);
   });
+
+  it('rejects RATE_LIMIT_MAX=0 in production', () => {
+    expect(() =>
+      loadServerEnv({
+        NODE_ENV: 'production',
+        DATABASE_URL: 'mysql://ysk:ysk@localhost:3306/ysk_kit',
+        JWT_SECRET: 'p'.repeat(32),
+        RATE_LIMIT_MAX: '0',
+      }),
+    ).toThrow(/RATE_LIMIT_MAX/);
+  });
+
+  it('rejects LLM_QUOTA_MAX=0 in production', () => {
+    expect(() =>
+      loadServerEnv({
+        NODE_ENV: 'production',
+        DATABASE_URL: 'mysql://ysk:ysk@localhost:3306/ysk_kit',
+        JWT_SECRET: 'p'.repeat(32),
+        LLM_QUOTA_MAX: '0',
+      }),
+    ).toThrow(/LLM_QUOTA_MAX/);
+  });
 });

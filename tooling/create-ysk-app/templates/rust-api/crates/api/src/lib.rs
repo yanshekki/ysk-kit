@@ -3,11 +3,11 @@ pub mod modules;
 use std::sync::Arc;
 
 use axum::extract::{Path, Query, State};
-use axum::http::{HeaderMap, StatusCode};
+use axum::http::{HeaderMap, HeaderValue, Method, StatusCode};
 use axum::response::{Html, IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Json, Router};
-use tower_http::cors::{Any, CorsLayer};
+use tower_http::cors::{AllowOrigin, Any, CorsLayer};
 use ysk_application::{AuthService, UserService};
 use ysk_contracts::{
     ApiErr, ApiOk, CreateUserCommand, HealthData, LoginPasswordCommand, PageQuery, ReadyData,
@@ -29,20 +29,66 @@ pub struct AppState {
     // ysk-kit:rust-state-fields
 }
 
+pub fn assert_production_jwt(secret: &str, node_env: &str) -> Result<(), AppError> {
+    if node_env == "production"
+        && (secret.len() < 32 || secret == "change-me-in-dev-only")
+    {
+        return Err(AppError::internal(
+            "production JWT_SECRET must be at least 32 characters and must not be a development default",
+        ));
+    }
+    Ok(())
+}
+
+fn cors_layer() -> CorsLayer {
+    let mut origins: Vec<HeaderValue> = Vec::new();
+    for key in ["WEB_PUBLIC_URL", "ADMIN_PUBLIC_URL"] {
+        if let Ok(url) = std::env::var(key) {
+            let trimmed = url.trim();
+            if let Ok(value) = HeaderValue::from_str(trimmed) {
+                origins.push(value);
+            }
+        }
+    }
+    if origins.is_empty() {
+        origins.push(HeaderValue::from_static("http://localhost:5173"));
+        origins.push(HeaderValue::from_static("http://localhost:5174"));
+    }
+    CorsLayer::new()
+        .allow_origin(AllowOrigin::list(origins))
+        .allow_methods([
+            Method::GET,
+            Method::POST,
+            Method::PUT,
+            Method::PATCH,
+            Method::DELETE,
+            Method::OPTIONS,
+        ])
+        .allow_headers(Any)
+}
+
 impl AppState {
     pub fn in_memory(jwt_secret: &str) -> Result<Self, AppError> {
+        Self::in_memory_with_opts(jwt_secret, true)
+    }
+
+    pub fn in_memory_with_opts(jwt_secret: &str, seed_admin: bool) -> Result<Self, AppError> {
         let passwords = Arc::new(Argon2PasswordAdapter);
-        let admin_hash = passwords.hash("ysk-admin-dev")?;
-        let seed = vec![UserRecord {
-            id: "00000000-0000-0000-0000-000000000001".to_string(),
-            email: Some("admin@ysk.hk".to_string()),
-            phone: None,
-            display_name: "Admin".to_string(),
-            role: UserRole::ADMIN,
-            status: UserStatus::ACTIVE,
-            password_hash: Some(admin_hash),
-            created_at: "2026-12-05T00:00:00.000Z".to_string(),
-        }];
+        let seed = if seed_admin {
+            let admin_hash = passwords.hash("ysk-admin-dev")?;
+            vec![UserRecord {
+                id: "00000000-0000-0000-0000-000000000001".to_string(),
+                email: Some("admin@ysk.hk".to_string()),
+                phone: None,
+                display_name: "Admin".to_string(),
+                role: UserRole::ADMIN,
+                status: UserStatus::ACTIVE,
+                password_hash: Some(admin_hash),
+                created_at: "2026-12-05T00:00:00.000Z".to_string(),
+            }]
+        } else {
+            Vec::new()
+        };
         let users = Arc::new(MemoryUserRepository::with_seed(seed));
         let tokens = Arc::new(HmacJwtAdapter::new(jwt_secret.as_bytes().to_vec(), 900));
         let jobs = Arc::new(MemoryJobQueue::new());
@@ -102,7 +148,7 @@ async fn get_ready() -> impl IntoResponse {
 
 async fn get_docs() -> Html<&'static str> {
     Html(
-        "<!doctype html><html><head><meta charset=\"utf-8\" /><title>YSK Kit Rust API</title></head><body><script id=\"api-reference\" data-url=\"/openapi.json\"></script><script src=\"https://cdn.jsdelivr.net/npm/@scalar/api-reference\"></script></body></html>",
+        "<!doctype html><html><head><meta charset=\"utf-8\" /><title>YSK Kit Rust API</title></head><body><script id=\"api-reference\" data-url=\"/openapi.json\"></script><script src=\"https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.32.10\"></script></body></html>",
     )
 }
 
@@ -122,8 +168,22 @@ async fn get_openapi() -> impl IntoResponse {
     (StatusCode::OK, Json(doc))
 }
 
-async fn get_metrics() -> impl IntoResponse {
-    (StatusCode::OK, "# TYPE ysk_http_up gauge\nysk_http_up 1\n")
+async fn get_metrics(headers: HeaderMap) -> impl IntoResponse {
+    let node_env = std::env::var("NODE_ENV").unwrap_or_else(|_| "development".to_string());
+    if node_env == "production" {
+        let expected = std::env::var("METRICS_TOKEN").ok();
+        let provided = headers
+            .get("authorization")
+            .and_then(|v| v.to_str().ok())
+            .map(ToOwned::to_owned);
+        match (expected, provided) {
+            (Some(token), Some(header)) if header == format!("Bearer {token}") => {}
+            _ => {
+                return (StatusCode::UNAUTHORIZED, "unauthorized").into_response();
+            }
+        }
+    }
+    (StatusCode::OK, "# TYPE ysk_http_up gauge\nysk_http_up 1\n").into_response()
 }
 
 async fn post_register(
@@ -177,10 +237,16 @@ async fn get_users(
     Query(query): Query<PageQuery>,
 ) -> Result<impl IntoResponse, EnvelopeError> {
     let request_id = req_id_from(&headers);
-    let _claims = state
+    let claims = state
         .auth_service
         .verify_bearer(auth_header(&headers))
         .map_err(|err| EnvelopeError { err, request_id: request_id.clone() })?;
+    if claims.role != UserRole::ADMIN && claims.role != UserRole::OPS {
+        return Err(EnvelopeError {
+            err: AppError::forbidden("Insufficient permissions to list users"),
+            request_id,
+        });
+    }
     let page = state
         .user_service
         .list(query)
@@ -226,7 +292,7 @@ async fn post_suspend_user(
 }
 
 pub fn build_router(state: AppState) -> Router {
-    let cors = CorsLayer::new().allow_origin(Any).allow_methods(Any).allow_headers(Any);
+    let cors = cors_layer();
     let router = Router::new()
         .route("/health", get(get_health))
         .route("/ready", get(get_ready))

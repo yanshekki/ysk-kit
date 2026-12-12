@@ -52,6 +52,7 @@ The phase diary (Phase 1 through Phase 53) stays in [docs/history.md](docs/histo
 
 ### Security
 
+- API hardening (F1–F26): `user.list` on `GET /v1/users` (USER 403; OPS/ADMIN keep listing); role assignment capped at actor rank; `--org-scoped` generators require membership; OTP HMAC-SHA256 with JWT pepper (legacy SHA-256 still verifies); access JWT bound to an unrevoked session; production rejects `RATE_LIMIT_MAX=0` and unauthenticated `/metrics` (`METRICS_TOKEN`); `TRUST_PROXY` defaults off so spoofed `X-Forwarded-For` is ignored; Stripe checkout/portal URLs must match `WEB_PUBLIC_URL` / `ADMIN_PUBLIC_URL`; `customer.subscription.deleted` / unpaid `payment_status` handled; RPC client allows only `http(s)` / `ws(s)`, blocks metadata hosts, does not follow redirects, and redacts `/k/<apiKey>` in errors; JWT verify pins `algorithms: ['HS256']`; Rust production rejects the public JWT default and seeded admin, CORS is origin-listed, OPS cannot suspend, USER cannot list; Scalar docs pin `@scalar/api-reference@1.32.10`. Web/admin stay on `localStorage` (no cookie logout). Compose MySQL/Grafana passwords remain local-only defaults.
 - Compose Redis **8.12.1-alpine**. Overrides: `source-map-js` **1.3.0**, `mysql2` **3.26.1** (skip canary), `effect` **3.22.6** (3.x / prev; not effect 4), `undici` **7.30.5** (`seven` tag; not undici 8). pnpm 12.26.0 lifecycle-script `/bin/sh` and trailing-tarball extract fixes.
 
 ### Internal/CI

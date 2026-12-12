@@ -1,4 +1,9 @@
-import { CreateUserCommandSchema, type PageQuery } from '@ysk-kit/contracts';
+import {
+  CreateUserCommandSchema,
+  canAssignUserRole,
+  type PageQuery,
+  type UserRole,
+} from '@ysk-kit/contracts';
 import { AppError } from '@ysk-kit/domain-kernel';
 import type { IJobQueue } from '@ysk-kit/jobs';
 import type { IAuditLogger } from '../../audit-log/domain/audit-logger';
@@ -13,8 +18,11 @@ export const createUserService = (
   sessions?: ISessionRepository,
 ) => ({
   list: (query: PageQuery) => users.list(query),
-  create: async (raw: unknown, actorId?: string) => {
+  create: async (raw: unknown, actorId?: string, actorRole?: UserRole) => {
     const body = CreateUserCommandSchema.parse(raw);
+    if (actorRole && !canAssignUserRole(actorRole, body.role)) {
+      throw new AppError('FORBIDDEN', 'Cannot assign a higher role');
+    }
     const user = await users.create({
       email: body.email,
       displayName: body.displayName,

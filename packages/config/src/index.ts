@@ -78,6 +78,8 @@ export const ServerEnvSchema = z.object({
   STRIPE_PRICE_PRO: z.string().optional(),
   RATE_LIMIT_MAX: z.coerce.number().int().nonnegative().default(300),
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(60_000),
+  TRUST_PROXY: z.string().optional(),
+  METRICS_TOKEN: z.string().optional(),
 });
 
 export type ServerEnv = z.infer<typeof ServerEnvSchema>;
@@ -86,6 +88,9 @@ export type ServerEnv = z.infer<typeof ServerEnvSchema>;
 export const DEV_JWT_SECRETS = ['change-me-in-dev-only'] as const;
 
 export const PRODUCTION_JWT_MIN = 32;
+
+export const trustProxyEnabled = (env: Pick<ServerEnv, 'TRUST_PROXY'>): boolean =>
+  env.TRUST_PROXY === '1' || env.TRUST_PROXY === 'true';
 
 export const assertProductionSecrets = (env: ServerEnv): void => {
   if (env.NODE_ENV !== 'production') return;
@@ -96,6 +101,12 @@ export const assertProductionSecrets = (env: ServerEnv): void => {
     throw new Error(
       `production JWT_SECRET must be at least ${PRODUCTION_JWT_MIN} characters and must not be a development default`,
     );
+  }
+  if (env.RATE_LIMIT_MAX === 0) {
+    throw new Error('production RATE_LIMIT_MAX must be greater than 0');
+  }
+  if (env.LLM_QUOTA_MAX === 0) {
+    throw new Error('production LLM_QUOTA_MAX must be greater than 0');
   }
 };
 
@@ -147,6 +158,8 @@ export const loadServerEnv = (source: EnvMap = envMap()): ServerEnv => {
     STRIPE_PRICE_PRO: source.STRIPE_PRICE_PRO,
     RATE_LIMIT_MAX: source.RATE_LIMIT_MAX,
     RATE_LIMIT_WINDOW_MS: source.RATE_LIMIT_WINDOW_MS,
+    TRUST_PROXY: source.TRUST_PROXY,
+    METRICS_TOKEN: source.METRICS_TOKEN,
   });
   assertProductionSecrets(env);
   return env;

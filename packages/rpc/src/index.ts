@@ -25,6 +25,7 @@ export const RPC_ERROR_CODES = [
   'RPC_NETWORK_ERROR',
   'RPC_BATCH_INCOMPLETE',
   'RPC_NOT_CONFIGURED',
+  'RPC_INVALID_URL',
 ] as const;
 
 export type RpcErrorCode = (typeof RPC_ERROR_CODES)[number];
@@ -71,7 +72,7 @@ export class RpcError extends Error {
     super(message, init?.cause !== undefined ? { cause: init.cause } : undefined);
     this.name = 'RpcError';
     this.code = code;
-    if (init?.endpoint !== undefined) this.endpoint = init.endpoint;
+    if (init?.endpoint !== undefined) this.endpoint = redactRpcUrl(init.endpoint);
     if (init?.httpStatus !== undefined) this.httpStatus = init.httpStatus;
     if (init?.rpcCode !== undefined) this.rpcCode = init.rpcCode;
     if (init?.data !== undefined) this.data = init.data;
@@ -126,6 +127,44 @@ interface NormalizedEndpoint {
 const DEFAULT_TIMEOUT_MS = 15_000;
 const DEFAULT_MAX_RETRIES = 2;
 const DEFAULT_RETRY_BASE_DELAY_MS = 150;
+
+const BLOCKED_RPC_HOSTS = new Set([
+  '169.254.169.254',
+  'metadata.google.internal',
+  'metadata.google.com',
+  'metadata.goog',
+]);
+
+const redactRpcUrl = (url: string): string => url.replace(/\/k\/[^/?#]+/gi, '/k/[redacted]');
+
+const assertSafeSubpath = (subpath?: string): void => {
+  if (!subpath) return;
+  if (subpath.includes('://') || subpath.startsWith('//') || subpath.includes('\\')) {
+    throw new RpcError('RPC_INVALID_URL', 'RPC path must be a relative path');
+  }
+};
+
+const assertSafeRpcUrl = (raw: string, kind: 'http' | 'ws'): void => {
+  let parsed: URL;
+  try {
+    parsed = new URL(raw);
+  } catch {
+    throw new RpcError('RPC_INVALID_URL', 'Invalid RPC endpoint URL');
+  }
+  const protocol = parsed.protocol;
+  const httpOk = protocol === 'http:' || protocol === 'https:';
+  const wsOk = protocol === 'ws:' || protocol === 'wss:' || httpOk;
+  if (kind === 'http' && !httpOk) {
+    throw new RpcError('RPC_INVALID_URL', `Unsupported RPC URL scheme: ${protocol}`);
+  }
+  if (kind === 'ws' && !wsOk) {
+    throw new RpcError('RPC_INVALID_URL', `Unsupported RPC URL scheme: ${protocol}`);
+  }
+  const host = parsed.hostname.toLowerCase();
+  if (BLOCKED_RPC_HOSTS.has(host) || host.endsWith('.metadata.google.internal')) {
+    throw new RpcError('RPC_INVALID_URL', 'RPC endpoint host is not allowed');
+  }
+};
 
 const NON_RETRYABLE_RPC_CODES = new Set([
   -32600, // Invalid Request
@@ -243,6 +282,8 @@ const normalizeEndpoints = (config: RpcClientConfig): NormalizedEndpoint[] => {
       if (typeof entry === 'string') {
         const trimmed = entry.trim();
         if (!trimmed) continue;
+        assertSafeRpcUrl(trimmed, 'http');
+        if (config.wsUrl) assertSafeRpcUrl(config.wsUrl, 'ws');
         list.push({
           url: trimmed,
           ...(config.wsUrl ? { wsUrl: config.wsUrl } : {}),
@@ -253,7 +294,9 @@ const normalizeEndpoints = (config: RpcClientConfig): NormalizedEndpoint[] => {
       } else {
         const trimmed = entry.url.trim();
         if (!trimmed) continue;
+        assertSafeRpcUrl(trimmed, 'http');
         const ws = entry.wsUrl ?? config.wsUrl;
+        if (ws) assertSafeRpcUrl(ws, 'ws');
         const key = entry.apiKey ?? config.apiKey;
         list.push({
           url: trimmed,
@@ -265,6 +308,8 @@ const normalizeEndpoints = (config: RpcClientConfig): NormalizedEndpoint[] => {
       }
     }
   } else if (config.url && config.url.trim().length > 0) {
+    assertSafeRpcUrl(config.url.trim(), 'http');
+    if (config.wsUrl) assertSafeRpcUrl(config.wsUrl.trim(), 'ws');
     list.push({
       url: config.url.trim(),
       ...(config.wsUrl ? { wsUrl: config.wsUrl.trim() } : {}),
@@ -366,6 +411,7 @@ export const createRpcClient = (config: RpcClientConfig): IRpcClientPort => {
     body: unknown | undefined,
     opts?: RpcCallOptions,
   ): Promise<{ readonly targetUrl: string; readonly parsed: unknown }> => {
+    assertSafeSubpath(subpath);
     const targetUrl = buildHttpEndpointUrl(ep, subpath);
     const timeoutMs = opts?.timeoutMs ?? timeoutDefault;
     const controller = new AbortController();
@@ -383,6 +429,7 @@ export const createRpcClient = (config: RpcClientConfig): IRpcClientPort => {
         method,
         headers: buildAuthHeaders(ep, opts?.headers, method === 'POST'),
         signal: controller.signal,
+        redirect: 'error',
       };
       if (method === 'POST' && body !== undefined) {
         init.body = JSON.stringify(body);

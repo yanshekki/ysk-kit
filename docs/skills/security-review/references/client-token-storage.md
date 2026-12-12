@@ -12,7 +12,7 @@ Tokens are session secrets. XSS, backup, or a compromised renderer must not yiel
 
 Required pattern for a product that can change the store:
 
-- Prefer an httpOnly, `Secure`, `SameSite` cookie owned by the API if the flavor can host a cookie session.
+- Prefer an httpOnly, `Secure`, `SameSite` cookie owned by the API if the flavor can host a cookie session **and** a coordinated client migration is acceptable (this kit does not force that migration; it would log existing web/admin users out).
 - If Web Storage stays, treat XSS as full account takeover: tight CSP, no `dangerouslySetInnerHTML` with untrusted HTML, SDK-only HTTP.
 - `memoryTokenStore()` is fine for tests and ephemeral sessions, not for “remember me”.
 

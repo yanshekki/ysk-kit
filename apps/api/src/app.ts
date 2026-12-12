@@ -7,13 +7,16 @@ import {
   requestId,
   requireAuth,
   requirePermission,
+  type SessionLookup,
 } from '@ysk-kit/api-express';
 import {
   applySecurityHeaders,
   buildOpenApiDocument,
   clientIp,
   createRateLimit,
+  defaultAuthPathLimits,
   type HttpErrorRecorder,
+  type RateLimitPathLimit,
   type RateLimitRedis,
   scalarDocsHtml,
 } from '@ysk-kit/api-http';
@@ -65,13 +68,21 @@ export type CreateAppInput = {
   corsOrigins: string[];
   jwtSecret: string;
   resolveApiKey?: ApiKeyLookup;
+  lookupSession?: SessionLookup;
   pingReady: () => Promise<boolean>;
   metrics?: Registry;
+  metricsToken?: string;
   allowLocalUpload?: boolean;
   bullmqQueues?: BullmqQueue[];
   stripeWebhookSecret?: string;
   production?: boolean;
-  rateLimit?: { windowMs: number; max: number; redis?: RateLimitRedis };
+  trustProxy?: boolean;
+  rateLimit?: {
+    windowMs: number;
+    max: number;
+    redis?: RateLimitRedis;
+    pathLimits?: Record<string, RateLimitPathLimit>;
+  };
   recordHttpError?: HttpErrorRecorder;
 };
 
@@ -90,12 +101,16 @@ export const createApp = (input: CreateAppInput): Express => {
     next();
   });
   if (input.rateLimit) {
-    const limiter = createRateLimit(input.rateLimit);
+    const limiter = createRateLimit({
+      ...input.rateLimit,
+      pathLimits: { ...defaultAuthPathLimits(), ...input.rateLimit.pathLimits },
+    });
+    const trustProxy = input.trustProxy === true;
     app.use((req, _res, next) => {
       Promise.resolve()
         .then(() =>
           limiter.check(
-            clientIp(req.headers['x-forwarded-for'], req.socket.remoteAddress),
+            clientIp(req.headers['x-forwarded-for'], req.socket.remoteAddress, trustProxy),
             req.path,
           ),
         )
@@ -127,7 +142,7 @@ export const createApp = (input: CreateAppInput): Express => {
     });
   }
   app.use(express.json({ limit: '2mb' }));
-  app.use(optionalAuth(input.jwtSecret, input.resolveApiKey));
+  app.use(optionalAuth(input.jwtSecret, input.resolveApiKey, input.lookupSession));
 
   mountContract(app, appContract.health, healthHandlers(input.pingReady));
 
@@ -170,6 +185,7 @@ export const createApp = (input: CreateAppInput): Express => {
         try {
           if (!req.auth) throw new AppError('UNAUTHENTICATED');
           const key = decodeURIComponent(String(req.params.key ?? ''));
+          input.fileService.assertOwnedStorageKey(req.auth.sub, key);
           const mime = String(req.headers['content-type'] ?? 'application/octet-stream');
           const body = Buffer.isBuffer(req.body) ? req.body : Buffer.from(req.body ?? []);
           await storage.putLocal?.(key, body, mime);
@@ -185,7 +201,12 @@ export const createApp = (input: CreateAppInput): Express => {
     logger: input.logger,
     ...(input.recordHttpError ? { recordHttpError: input.recordHttpError } : {}),
   });
-  if (input.metrics) mountMetrics(app, input.metrics);
+  if (input.metrics) {
+    mountMetrics(app, input.metrics, {
+      production,
+      ...(input.metricsToken ? { token: input.metricsToken } : {}),
+    });
+  }
   app.use(errorHandler);
   return app;
 };

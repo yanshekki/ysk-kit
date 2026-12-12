@@ -18,7 +18,7 @@ const parseKey = (hex: string): Buffer => {
   return key;
 };
 
-export const DEV_CRYPTO_KEY_HEX = createHash('sha256').update('ysk-kit-dev-crypto').digest('hex');
+const DEV_CRYPTO_KEY_HEX = createHash('sha256').update('ysk-kit-dev-crypto').digest('hex');
 
 export const createAes256Gcm = (masterKeyHex: string): ICryptoPort => {
   const key = parseKey(masterKeyHex);

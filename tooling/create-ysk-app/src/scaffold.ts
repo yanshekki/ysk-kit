@@ -293,7 +293,8 @@ const jaegerService = `  jaeger:
       - ./deploy/grafana/dashboards:/var/lib/grafana/dashboards:ro
 `;
 
-const mysqlCompose = `services:
+const mysqlCompose = `# Local-only developer stack. These credentials must not be used in production.
+services:
   mysql:
     image: mysql:8.4.13
     restart: unless-stopped
@@ -548,6 +549,8 @@ export const createYskApp = (opts: CreateAppOptions): string => {
           'JWT_SECRET=change-me-in-dev-only',
           'RATE_LIMIT_MAX=300',
           'RATE_LIMIT_WINDOW_MS=60000',
+          'TRUST_PROXY=',
+          'METRICS_TOKEN=',
         ];
   writeFileSync(join(dest, '.env.example'), `${envLines.filter(Boolean).join('\n')}\n`);
 

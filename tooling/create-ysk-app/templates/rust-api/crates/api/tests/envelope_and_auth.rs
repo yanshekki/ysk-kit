@@ -76,8 +76,9 @@ async fn serves_health_openapi_and_auth_envelopes_in_memory() {
             .expect("json");
     assert_eq!(me_json["data"]["email"], "alice@ysk.hk");
 
-    // 4. Non-admin POST /v1/users -> 403 FORBIDDEN
+    // 4. Non-admin POST /v1/users and GET /v1/users -> 403 FORBIDDEN
     let forbidden = app
+        .clone()
         .oneshot(
             Request::builder()
                 .method("POST")
@@ -92,4 +93,17 @@ async fn serves_health_openapi_and_auth_envelopes_in_memory() {
         .await
         .expect("res");
     assert_eq!(forbidden.status(), StatusCode::FORBIDDEN);
+
+    let list_forbidden = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri("/v1/users")
+                .header("authorization", format!("Bearer {token}"))
+                .body(Body::empty())
+                .expect("req"),
+        )
+        .await
+        .expect("res");
+    assert_eq!(list_forbidden.status(), StatusCode::FORBIDDEN);
 }

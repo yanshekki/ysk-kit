@@ -100,10 +100,10 @@ export const otpAutoCreateEnabled = (env: Pick<ServerEnv, 'OTP_AUTO_CREATE'>): b
   return raw === '1' || raw === 'true';
 };
 
-export const apiListenHost = (env: Pick<ServerEnv, 'NODE_ENV' | 'API_HOST'>): string => {
+export const apiListenHost = (env: Pick<ServerEnv, 'API_HOST'>): string => {
   const host = env.API_HOST?.trim();
   if (host) return host;
-  return env.NODE_ENV === 'production' ? '127.0.0.1' : '0.0.0.0';
+  return '0.0.0.0';
 };
 
 export const assertProductionSecrets = (env: ServerEnv): void => {

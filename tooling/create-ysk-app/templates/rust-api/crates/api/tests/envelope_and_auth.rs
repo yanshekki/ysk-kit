@@ -6,13 +6,17 @@ use tower::ServiceExt;
 use ysk_api::{build_router, listen_addr, AppState};
 
 #[test]
-fn listen_addr_defaults_loopback_in_production() {
+fn listen_addr_defaults_unspecified_including_production() {
     assert_eq!(
         listen_addr(3001, "development", None),
         SocketAddr::from((Ipv4Addr::UNSPECIFIED, 3001))
     );
     assert_eq!(
         listen_addr(3001, "production", None),
+        SocketAddr::from((Ipv4Addr::UNSPECIFIED, 3001))
+    );
+    assert_eq!(
+        listen_addr(3001, "production", Some("127.0.0.1")),
         SocketAddr::from((Ipv4Addr::LOCALHOST, 3001))
     );
     assert_eq!(

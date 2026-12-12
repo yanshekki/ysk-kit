@@ -32,7 +32,18 @@ pnpm --filter @ysk-kit/api build
 pm2 start ecosystem.config.cjs
 ```
 
-`ecosystem.config.cjs` 以 `node --env-file=.env` 載入 `.env`。未設 `REDIS_URL` 時，API `instances` 維持 `1`（Socket.IO Redis adapter）。只在有 Redis 時增加 fork。
+`ecosystem.config.cjs` 以 `node --env-file=.env` 載入 `.env`。未設 `REDIS_URL` 時，API `instances` 維持 `1`（Socket.IO Redis adapter）。只在有 Redis 時增加 fork。該檔會設 `NODE_ENV=production`，**不會**設 `API_HOST`。
+
+### 監聽位址（`API_HOST`）
+
+空白 `API_HOST` 在任何 `NODE_ENV`（包括 PM2 生產）均綁 `0.0.0.0`。升級後，另一部主機上的 nginx、容器與區網仍可連埠 3001。Compose 不負責跑 API 行程。
+
+| 部署 | 設定 |
+|---|---|
+| PM2、Docker 對外埠、另一部機器上的反向代理 | `API_HOST` 留空，或在 `.env` 設 `API_HOST=0.0.0.0` |
+| 只准本機反向代理 | 在 `.env` 設 `API_HOST=127.0.0.1` |
+
+不要在 `ecosystem.config.cjs` 的 `env` 寫 `API_HOST`；PM2 已設的值會蓋過 `node --env-file=.env`。
 
 開發環境可設 `RUN_WORKERS=1`，讓 API 行程同時跑 worker。
 

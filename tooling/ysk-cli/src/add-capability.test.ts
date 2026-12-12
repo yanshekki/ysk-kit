@@ -364,5 +364,7 @@ export function App() {
     expect(ecosystem).toContain('ysk-api');
     expect(ecosystem).toContain('ysk-worker');
     expect(ecosystem).toContain("RUN_WORKERS: '0'");
+    expect(ecosystem).toContain('Unset API_HOST binds 0.0.0.0');
+    expect(ecosystem).not.toMatch(/\benv:\s*\{[^}]*API_HOST/);
   });
 });

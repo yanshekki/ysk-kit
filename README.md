@@ -162,7 +162,7 @@ The latest three versions. Older versions are in the full changelog.
 #### Security
 
 - Redis **8.12.1-alpine**. Override `undici` **7.30.5** (`seven`; not 8). Override `effect` **3.22.6** (3.x / prev; not 4). Override `mysql2` **3.26.1**. Override `source-map-js` **1.3.0**. pnpm 12.26.0 lifecycle-`sh` and trailing-tarball extract fixes.
-- Compatible API follow-up: self-service permissions so a scoped API key cannot reach org/notification/device/api-key routes; `API_HOST` (development `0.0.0.0`, production `127.0.0.1`); generic register `CONFLICT`; optional `OTP_AUTO_CREATE=0`.
+- Compatible API follow-up: self-service permissions so a scoped API key cannot reach org/notification/device/api-key routes; empty `API_HOST` binds `0.0.0.0` (set `127.0.0.1` for loopback-only); generic register `CONFLICT`; optional `OTP_AUTO_CREATE=0`.
 
 #### Internal/CI
 

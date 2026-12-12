@@ -28,7 +28,7 @@ Compose 嘅 MySQL（`ysk`／`ysk`）同 Grafana（`admin`／`admin`）係本機�
 
 JWT 用戶仍可自助管理所屬組織、通知、裝置與 API 金鑰（`org.manage`、`notification.read`、`device.manage`、`apikey.manage`）。只有 `llm.use` 或 `file.upload` 的 API 金鑰不能呼叫這些路徑。重複註冊仍回 HTTP 409 `CONFLICT`，訊息改為通用衝突字句。
 
-`API_HOST` 開發環境預設 `0.0.0.0`，生產環境預設 `127.0.0.1`。裝置推播 token 仍以明文保存，以便 FCM／Expo 發送。Compose Redis 不設 `requirepass`（僅本機）。`/docs` 與 `/openapi.json` 維持公開信封例外。RPC 仍准許文件所列的 `http`／`localhost` 與 `/k/<apiKey>` 路徑模式。帶組織範圍的建立仍由客戶端提供 `organizationId`，並檢查成員資格。
+空白 `API_HOST` 在任何 `NODE_ENV`（包括 PM2 的 `NODE_ENV=production`）均綁 `0.0.0.0`，既有反向代理、容器與其他主機仍可連埠 3001。只聽本機則設 `API_HOST=127.0.0.1`。裝置推播 token 仍以明文保存，以便 FCM／Expo 發送。Compose Redis 不設 `requirepass`（僅本機）。`/docs` 與 `/openapi.json` 維持公開信封例外。RPC 仍准許文件所列的 `http`／`localhost` 與 `/k/<apiKey>` 路徑模式。帶組織範圍的建立仍由客戶端提供 `organizationId`，並檢查成員資格。`GET /v1/me` 仍只要求已認證，JWT 與既有 API 金鑰客戶端可辨識權杖。
 
 從 npm 安裝的 `create-ysk-app` 會把 Git tag 解成 commit SHA，下載該 commit 的壓縮檔，再核對解壓後的 `package.json` 名稱與版本。
 

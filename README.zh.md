@@ -10,7 +10,7 @@ Language: [English](README.md) · 中文
 | **網站** | [https://ysk.hk/](https://ysk.hk/) |
 | **產品** | [https://ysk.hk/products/ysk-kit](https://ysk.hk/products/ysk-kit) |
 | **聯絡** | [email@ysk.hk](mailto:email@ysk.hk) |
-| **版本** | 1.7.1 |
+| **版本** | 1.8.0 |
 | **授權** | MIT |
 
 ## 概述

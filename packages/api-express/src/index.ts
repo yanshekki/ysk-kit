@@ -5,6 +5,7 @@ export {
   optionalAuth,
   requireAuth,
   requirePermission,
+  type SessionLookup,
 } from './auth-guard.js';
 export { type CreateErrorHandlerOpts, createErrorHandler, errorHandler } from './error-handler.js';
 export {

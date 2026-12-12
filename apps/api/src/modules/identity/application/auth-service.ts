@@ -5,6 +5,7 @@ import {
   hashRefresh,
   newOtpCode,
   newRefreshToken,
+  otpMatches,
   parseTtlSeconds,
   signAccessToken,
   verifyPassword,
@@ -97,7 +98,10 @@ export const createAuthService = (deps: AuthServiceDeps) => {
   return {
     register: async (body: RegisterCommand, platform: Platform, requestId?: string) => {
       const existing = await deps.users.findByEmail(body.email);
-      if (existing) throw new AppError('CONFLICT', 'Account already exists');
+      if (existing) {
+        await hashPassword(body.password);
+        throw new AppError('CONFLICT', 'Account already exists');
+      }
       const user = await deps.users.create({
         email: body.email,
         displayName: body.displayName,
@@ -144,7 +148,7 @@ export const createAuthService = (deps: AuthServiceDeps) => {
       const code = newOtpCode();
       await deps.otps.create({
         phone: body.phone,
-        codeHash: hashOtp(code),
+        codeHash: hashOtp(code, deps.jwtSecret),
         expiresAt: new Date(now().getTime() + deps.otpTtlSeconds * 1000),
       });
       await deps.otpSender.send(body.phone, code);
@@ -159,7 +163,7 @@ export const createAuthService = (deps: AuthServiceDeps) => {
       if (challenge.attempts >= OTP_MAX_ATTEMPTS) {
         throw new AppError('RATE_LIMITED', 'Too many attempts');
       }
-      if (challenge.codeHash !== hashOtp(body.code)) {
+      if (!otpMatches(challenge.codeHash, body.code, deps.jwtSecret)) {
         await deps.otps.incrementAttempts(challenge.id);
         throw new AppError('UNAUTHENTICATED', 'Invalid or expired code');
       }
@@ -187,7 +191,7 @@ export const createAuthService = (deps: AuthServiceDeps) => {
         const code = newOtpCode();
         await deps.otps.create({
           phone: email,
-          codeHash: hashOtp(code),
+          codeHash: hashOtp(code, deps.jwtSecret),
           expiresAt: new Date(now().getTime() + deps.otpTtlSeconds * 1000),
         });
         await deps.jobs.enqueue('email.send', {
@@ -209,7 +213,7 @@ export const createAuthService = (deps: AuthServiceDeps) => {
       if (challenge.attempts >= OTP_MAX_ATTEMPTS) {
         throw new AppError('RATE_LIMITED', 'Too many attempts');
       }
-      if (challenge.codeHash !== hashOtp(body.code)) {
+      if (!otpMatches(challenge.codeHash, body.code, deps.jwtSecret)) {
         await deps.otps.incrementAttempts(challenge.id);
         throw new AppError('UNAUTHENTICATED', 'Invalid or expired code');
       }

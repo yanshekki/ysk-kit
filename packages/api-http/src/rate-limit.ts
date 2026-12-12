@@ -1,18 +1,27 @@
 import { AppError } from '@ysk-kit/domain-kernel';
 
+export type RateLimitPathLimit = {
+  max: number;
+  windowMs?: number;
+};
+
 export type RateLimitOpts = {
   windowMs: number;
   max: number;
   skipPath?: (path: string) => boolean;
+  pathLimits?: Record<string, RateLimitPathLimit>;
 };
 
 export const clientIp = (
   forwarded: string | string[] | undefined,
   remote: string | undefined,
+  trustProxy = false,
 ): string => {
-  const raw = Array.isArray(forwarded) ? forwarded[0] : forwarded;
-  const first = raw?.split(',')[0]?.trim();
-  if (first && first.length > 0) return first;
+  if (trustProxy) {
+    const raw = Array.isArray(forwarded) ? forwarded[0] : forwarded;
+    const first = raw?.split(',')[0]?.trim();
+    if (first && first.length > 0) return first;
+  }
   return remote ?? 'unknown';
 };
 
@@ -29,22 +38,39 @@ export type RateLimiter = {
   check(ip: string, path: string): void | Promise<void>;
 };
 
+const DEFAULT_OTP_PATH_LIMITS: Record<string, RateLimitPathLimit> = {
+  '/v1/auth/otp/request': { max: 10 },
+  '/v1/auth/otp/verify': { max: 10 },
+  '/v1/auth/admin/otp/request': { max: 10 },
+  '/v1/auth/admin/otp/verify': { max: 10 },
+};
+
+export const defaultAuthPathLimits = (): Record<string, RateLimitPathLimit> => ({
+  ...DEFAULT_OTP_PATH_LIMITS,
+});
+
 export const createMemoryRateLimit = (opts: RateLimitOpts): RateLimiter => {
   const hits = new Map<string, number[]>();
   const skip = opts.skipPath ?? isRateLimitSkipped;
 
+  const consume = (key: string, max: number, windowMs: number): void => {
+    const now = Date.now();
+    const windowStart = now - windowMs;
+    const recent = (hits.get(key) ?? []).filter((at) => at > windowStart);
+    if (recent.length >= max) {
+      hits.set(key, recent);
+      throw new AppError('RATE_LIMITED');
+    }
+    recent.push(now);
+    hits.set(key, recent);
+  };
+
   return {
     check(ip: string, path: string): void {
       if (skip(path)) return;
-      const now = Date.now();
-      const windowStart = now - opts.windowMs;
-      const recent = (hits.get(ip) ?? []).filter((at) => at > windowStart);
-      if (recent.length >= opts.max) {
-        hits.set(ip, recent);
-        throw new AppError('RATE_LIMITED');
-      }
-      recent.push(now);
-      hits.set(ip, recent);
+      consume(ip, opts.max, opts.windowMs);
+      const pathCfg = opts.pathLimits?.[path];
+      if (pathCfg) consume(`${ip}:${path}`, pathCfg.max, pathCfg.windowMs ?? opts.windowMs);
     },
   };
 };
@@ -55,15 +81,22 @@ export const createRedisRateLimit = (
 ): RateLimiter => {
   const skip = opts.skipPath ?? isRateLimitSkipped;
   const prefix = opts.prefix ?? 'ysk-rl';
+  const consume = async (key: string, max: number, windowMs: number): Promise<void> => {
+    const now = (opts.now ?? Date.now)();
+    const bucket = Math.floor(now / windowMs);
+    const redisKey = `${prefix}:${key}:${bucket}`;
+    const count = await opts.redis.incr(redisKey);
+    if (count === 1) await opts.redis.pexpire(redisKey, windowMs);
+    if (count > max) throw new AppError('RATE_LIMITED');
+  };
   return {
     async check(ip: string, path: string): Promise<void> {
       if (skip(path)) return;
-      const now = (opts.now ?? Date.now)();
-      const bucket = Math.floor(now / opts.windowMs);
-      const key = `${prefix}:${ip}:${bucket}`;
-      const count = await opts.redis.incr(key);
-      if (count === 1) await opts.redis.pexpire(key, opts.windowMs);
-      if (count > opts.max) throw new AppError('RATE_LIMITED');
+      await consume(ip, opts.max, opts.windowMs);
+      const pathCfg = opts.pathLimits?.[path];
+      if (pathCfg) {
+        await consume(`${ip}:${path}`, pathCfg.max, pathCfg.windowMs ?? opts.windowMs);
+      }
     },
   };
 };
@@ -75,6 +108,7 @@ export const createRateLimit = (opts: RateLimitOpts & { redis?: RateLimitRedis }
       max: opts.max,
       redis: opts.redis,
       ...(opts.skipPath ? { skipPath: opts.skipPath } : {}),
+      ...(opts.pathLimits ? { pathLimits: opts.pathLimits } : {}),
     });
   }
   return createMemoryRateLimit(opts);

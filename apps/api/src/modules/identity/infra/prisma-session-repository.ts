@@ -23,6 +23,10 @@ export const createPrismaSessionRepository = (prisma: PrismaClient): ISessionRep
     const row = await prisma.session.findFirst({ where: { refreshHash: hash } });
     return row ? toRecord(row) : null;
   },
+  async findById(id) {
+    const row = await prisma.session.findUnique({ where: { id } });
+    return row ? toRecord(row) : null;
+  },
   async revoke(id, at) {
     await prisma.session.update({ where: { id }, data: { revokedAt: at } });
   },

@@ -16,7 +16,7 @@ This kit is not a deployed product. Hosts and SHAs stay `unset`. Do not copy ano
 
 Max 3 dated plans (or none).
 
-None.
+- 2026-12-12 `api-security-fixes` (full, approved) — F1–F26 + JWT HS256 pin
 
 ## Frozen decisions
 

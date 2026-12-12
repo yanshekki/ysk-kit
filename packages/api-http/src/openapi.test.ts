@@ -35,7 +35,14 @@ describe('buildOpenApiDocument', () => {
     expect(suspendResponses['404']).toBeDefined();
 
     expect(spec.paths['/v1/auth/login']).toBeDefined();
+    const loginPost = spec.paths['/v1/auth/login']?.post as Record<string, unknown>;
+    expect(loginPost.security).toBeUndefined();
+    const forgotPost = spec.paths['/v1/auth/forgot']?.post as Record<string, unknown>;
+    expect(forgotPost.security).toBeUndefined();
+    const otpPost = spec.paths['/v1/auth/otp/request']?.post as Record<string, unknown>;
+    expect(otpPost.security).toBeUndefined();
     expect(scalarDocsHtml()).toContain('api-reference');
+    expect(scalarDocsHtml()).toContain('@scalar/api-reference@1.32.10');
     expect(scalarDocsHtml()).toContain('/openapi.json');
   });
 });

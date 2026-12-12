@@ -99,6 +99,7 @@ export const createMemoryInput = () => {
       billing: createLogBilling(),
       orgs,
       webhookEvents: createMemoryWebhookEventRepository(),
+      allowedReturnOrigins: ['http://localhost:5173', 'http://localhost:5174'],
     }),
     fileService: createFileService(createMemoryFileRepository(), storage, audit),
     notificationService: createNotificationService(notifications),
@@ -115,6 +116,10 @@ export const createMemoryInput = () => {
     corsOrigins: ['http://localhost:5173'],
     jwtSecret: TEST_JWT_SECRET,
     resolveApiKey: (token: string) => apiKeyService.resolveToken(token),
+    lookupSession: async (sid: string) => {
+      const row = await sessions.findById(sid);
+      return Boolean(row && !row.revokedAt && row.expiresAt > new Date());
+    },
     pingReady: async () => true,
     allowLocalUpload: true,
   };

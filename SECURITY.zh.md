@@ -18,7 +18,13 @@ YSK Kit 的漏洞請寄到 [email@ysk.hk](mailto:email@ysk.hk)。請附上套件
 - 電話 OTP 需要 `TWILIO_*`；欄位加密需要 `CRYPTO_MASTER_KEY`
 - 只有刻意播種時才設 `ALLOW_SEED=1`
 
-IP 速率限制在單一行程內是記憶體。設了 `REDIS_URL` 之後，多個 API 行程共用同一個 Redis 固定視窗。`/health`、`/ready`、`/metrics` 不計入。
+IP 速率限制在單一行程內是記憶體。設了 `REDIS_URL` 之後，多個 API 行程共用同一個 Redis 固定視窗。`/health`、`/ready`、`/metrics` 不計入。生產環境拒絕 `RATE_LIMIT_MAX=0`。只有 `TRUST_PROXY=1` 先會信任 `X-Forwarded-For`。生產環境 `GET /metrics` 需要 `Authorization: Bearer $METRICS_TOKEN`。
+
+Web 同 admin 繼續把 access token 放喺 `localStorage`（`createWebStorageTokenStore`）。XSS 可以讀到。唔會做 cookie httpOnly 遷移，以免現有 web／admin 用戶被登出；請收緊 CSP，把 XSS 當成工作階段失竊。
+
+Compose 嘅 MySQL（`ysk`／`ysk`）同 Grafana（`admin`／`admin`）係本機開發預設，唔好用喺生產。本套件唔係已部署產品。
+
+`GET /v1/users` 需要 `user.list` 權限（OPS 同 ADMIN）。新註冊 USER 不能列目錄。電話 OTP 註冊保留；request／verify 路徑喺每電話冷卻之外再加較緊嘅每 IP 上限。
 
 從 npm 安裝的 `create-ysk-app` 會把 Git tag 解成 commit SHA，下載該 commit 的壓縮檔，再核對解壓後的 `package.json` 名稱與版本。
 

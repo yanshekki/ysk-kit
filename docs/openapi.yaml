@@ -1,7 +1,7 @@
 openapi: "3.1.0"
 info:
   title: "YSK Kit API"
-  version: "1.7.0"
+  version: "1.7.1"
 components:
   securitySchemes:
     BearerAuth:
@@ -429,8 +429,6 @@ paths:
     post:
       operationId: "auth.requestOtp"
       summary: "Request SMS OTP"
-      security:
-        - BearerAuth: []
       responses:
         "200":
           description: "OK"
@@ -537,8 +535,6 @@ paths:
     post:
       operationId: "auth.verifyOtp"
       summary: "Verify SMS OTP"
-      security:
-        - BearerAuth: []
       responses:
         "200":
           description: "OK"
@@ -991,8 +987,6 @@ paths:
     post:
       operationId: "auth.forgot"
       summary: "Request a password reset email"
-      security:
-        - BearerAuth: []
       responses:
         "200":
           description: "OK"
@@ -1066,8 +1060,6 @@ paths:
     post:
       operationId: "auth.reset"
       summary: "Reset password with token"
-      security:
-        - BearerAuth: []
       responses:
         "200":
           description: "OK"
@@ -4769,6 +4761,7 @@ paths:
                           items:
                             type: "string"
                             enum:                               - "user.create"
+                              - "user.list"
                               - "user.suspend"
                               - "audit.read"
                               - "file.upload"
@@ -4903,6 +4896,7 @@ paths:
                         items:
                           type: "string"
                           enum:                             - "user.create"
+                            - "user.list"
                             - "user.suspend"
                             - "audit.read"
                             - "file.upload"
@@ -5052,6 +5046,7 @@ paths:
                   items:
                     type: "string"
                     enum:                       - "user.create"
+                      - "user.list"
                       - "user.suspend"
                       - "audit.read"
                       - "file.upload"
@@ -5202,8 +5197,6 @@ paths:
     get:
       operationId: "billing.plans"
       summary: "List billing plans"
-      security:
-        - BearerAuth: []
       responses:
         "200":
           description: "OK"

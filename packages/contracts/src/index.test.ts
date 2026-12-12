@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   appContract,
   CreateUserCommandSchema,
+  canAssignUserRole,
   HkPhoneSchema,
   orgRoleCan,
   ROLE_PERMISSIONS,
@@ -31,6 +32,16 @@ describe('contracts', () => {
 
   it('grants admin every permission', () => {
     expect(ROLE_PERMISSIONS.ADMIN).toContain('user.suspend');
+    expect(ROLE_PERMISSIONS.ADMIN).toContain('user.list');
+    expect(ROLE_PERMISSIONS.OPS).toContain('user.list');
+    expect(ROLE_PERMISSIONS.USER).not.toContain('user.list');
+  });
+
+  it('caps assigned roles at the actor rank', () => {
+    expect(canAssignUserRole('OPS', 'USER')).toBe(true);
+    expect(canAssignUserRole('OPS', 'OPS')).toBe(true);
+    expect(canAssignUserRole('OPS', 'ADMIN')).toBe(false);
+    expect(canAssignUserRole('ADMIN', 'ADMIN')).toBe(true);
   });
 
   it('scopes org actions by membership role', () => {

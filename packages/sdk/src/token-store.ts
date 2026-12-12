@@ -6,6 +6,11 @@ export interface TokenStore {
   setPair?(access: string, refresh: string): Promise<void>;
 }
 
+/**
+ * Web/admin persist access+refresh in localStorage. XSS can read those keys.
+ * Cookie httpOnly migration is intentionally not applied: it would log existing
+ * web/admin sessions out. Keep CSP tight; treat XSS as session theft.
+ */
 export const createWebStorageTokenStore = (keys: {
   access: string;
   refresh: string;

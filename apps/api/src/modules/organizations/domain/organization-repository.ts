@@ -30,6 +30,7 @@ export type OrgInviteRecord = {
 export interface IOrganizationRepository {
   createWithOwner(input: { name: string; ownerUserId: string }): Promise<OrganizationRecord>;
   findById(id: string): Promise<OrganizationRecord | null>;
+  findByStripeCustomerId(customerId: string): Promise<OrganizationRecord | null>;
   listForUser(userId: string): Promise<OrganizationRecord[]>;
   updateName(id: string, name: string): Promise<OrganizationRecord>;
   setStripeCustomerId(id: string, customerId: string): Promise<OrganizationRecord>;

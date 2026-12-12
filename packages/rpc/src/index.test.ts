@@ -238,4 +238,37 @@ describe('@ysk-kit/rpc', () => {
       rpcCode: -32601,
     });
   });
+
+  it('rejects file URLs, metadata hosts, and absolute request paths while allowing operator localhost', async () => {
+    expect(() => createRpcClient({ url: 'file:///etc/passwd' })).toThrow(RpcError);
+    expect(() => createRpcClient({ url: 'https://169.254.169.254/latest' })).toThrow(RpcError);
+    const local = createRpcClient({
+      url: 'http://127.0.0.1:8545',
+      fetchImpl: async () =>
+        new Response(JSON.stringify({ jsonrpc: '2.0', id: 1, result: '0x1' }), { status: 200 }),
+    });
+    await expect(local.call('eth_chainId')).resolves.toBe('0x1');
+    const client = createRpcClient({
+      url: 'https://rpc-eth.example.com',
+      apiKey: 'yskrpc_secret123',
+      authMode: 'path',
+      fetchImpl: async () => {
+        throw new Error('no fetch');
+      },
+    });
+    await expect(
+      client.call('eth_blockNumber', undefined, { path: 'https://evil.example' }),
+    ).rejects.toMatchObject({
+      code: 'RPC_INVALID_URL',
+    });
+    await expect(client.call('eth_blockNumber')).rejects.toMatchObject({
+      code: 'RPC_NETWORK_ERROR',
+    });
+    try {
+      await client.call('eth_blockNumber');
+    } catch (err) {
+      expect((err as RpcError).endpoint).toContain('/k/[redacted]');
+      expect((err as RpcError).endpoint).not.toContain('yskrpc_secret123');
+    }
+  });
 });

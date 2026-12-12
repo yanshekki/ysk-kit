@@ -5,6 +5,7 @@ import {
   buildOpenApiDocument,
   clientIp,
   createRateLimit,
+  defaultAuthPathLimits,
   REQUEST_ID_HEADER,
   scalarDocsHtml,
 } from '@ysk-kit/api-http';
@@ -29,7 +30,13 @@ import { mountBullBoardFastify } from './mount-bull-board';
 export const createFastifyApp = async (input: CreateAppInput): Promise<FastifyInstance> => {
   const app = Fastify({ logger: false });
   const production = input.production === true;
-  const limiter = input.rateLimit ? createRateLimit(input.rateLimit) : undefined;
+  const limiter = input.rateLimit
+    ? createRateLimit({
+        ...input.rateLimit,
+        pathLimits: { ...defaultAuthPathLimits(), ...input.rateLimit.pathLimits },
+      })
+    : undefined;
+  const trustProxy = input.trustProxy === true;
   await app.register(cors, { origin: input.corsOrigins });
   app.addHook('onRequest', async (req, reply) => {
     const id = String(req.headers[REQUEST_ID_HEADER] ?? crypto.randomUUID());
@@ -43,7 +50,7 @@ export const createFastifyApp = async (input: CreateAppInput): Promise<FastifyIn
       { production, ...(path === '/docs' ? { docs: true } : {}) },
     );
     if (limiter) {
-      await limiter.check(clientIp(req.headers['x-forwarded-for'], req.ip), path);
+      await limiter.check(clientIp(req.headers['x-forwarded-for'], req.ip, trustProxy), path);
     }
   });
   app.addHook('onResponse', async (req, reply) => {
@@ -57,7 +64,7 @@ export const createFastifyApp = async (input: CreateAppInput): Promise<FastifyIn
     if (reply.statusCode >= 500) input.logger.error(payload, 'request');
     else input.logger.info(payload, 'request');
   });
-  registerOptionalJwt(app, input.jwtSecret, input.resolveApiKey);
+  registerOptionalJwt(app, input.jwtSecret, input.resolveApiKey, input.lookupSession);
   registerErrorHandler(app, {
     logger: input.logger,
     ...(input.recordHttpError ? { recordHttpError: input.recordHttpError } : {}),
@@ -142,6 +149,7 @@ export const createFastifyApp = async (input: CreateAppInput): Promise<FastifyIn
       scope.put('/v1/files/local/:key', async (req, reply) => {
         if (!req.auth) throw new AppError('UNAUTHENTICATED');
         const key = decodeURIComponent(String((req.params as { key: string }).key ?? ''));
+        input.fileService.assertOwnedStorageKey(req.auth.sub, key);
         const mime = String(req.headers['content-type'] ?? 'application/octet-stream');
         const body = Buffer.isBuffer(req.body) ? req.body : Buffer.from(String(req.body ?? ''));
         await storage.putLocal?.(key, body, mime);
@@ -152,7 +160,14 @@ export const createFastifyApp = async (input: CreateAppInput): Promise<FastifyIn
 
   if (input.metrics) {
     const register = input.metrics;
-    app.get('/metrics', async (_req, reply) => {
+    app.get('/metrics', async (req, reply) => {
+      if (production) {
+        const expected = input.metricsToken;
+        const header = req.headers.authorization;
+        if (!expected || header !== `Bearer ${expected}`) {
+          return reply.status(401).type('text/plain').send('unauthorized');
+        }
+      }
       const body = await register.metrics();
       return reply.header('content-type', register.contentType).send(body);
     });

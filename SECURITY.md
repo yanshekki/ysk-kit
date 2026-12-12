@@ -18,7 +18,13 @@ Report a vulnerability in YSK Kit to [email@ysk.hk](mailto:email@ysk.hk). Please
 - `TWILIO_*` when phone OTP is enabled, and `CRYPTO_MASTER_KEY` when field encryption is enabled
 - `ALLOW_SEED=1` only for a deliberate seed
 
-The IP rate limit is in-memory on a single process. Set `REDIS_URL` to share one Redis fixed window across API processes. `/health`, `/ready`, and `/metrics` are not counted.
+The IP rate limit is in-memory on a single process. Set `REDIS_URL` to share one Redis fixed window across API processes. `/health`, `/ready`, and `/metrics` are not counted. Production rejects `RATE_LIMIT_MAX=0`. Honour `X-Forwarded-For` only when `TRUST_PROXY=1`. Production `GET /metrics` requires `Authorization: Bearer $METRICS_TOKEN`.
+
+Web and admin keep access tokens in `localStorage` (`createWebStorageTokenStore`). XSS can read them. A cookie httpOnly migration is not applied because it would log existing web/admin users out; keep CSP tight and treat XSS as session theft.
+
+Compose MySQL (`ysk`/`ysk`) and Grafana (`admin`/`admin`) credentials are local-only developer defaults. Do not reuse them in production. The kit is not a deployed product.
+
+`GET /v1/users` requires the `user.list` permission (OPS and ADMIN). Newly registered USER accounts cannot list the directory. Phone OTP registration stays; request/verify paths have a tighter per-IP cap in addition to the per-phone cooldown.
 
 `create-ysk-app`, when installed from npm, resolves the Git tag to a commit SHA and downloads that commit's archive, then checks the extracted `package.json` name and version.
 

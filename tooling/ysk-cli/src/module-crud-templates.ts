@@ -280,39 +280,76 @@ export interface I${pascal}Repository {
 }
 `;
 
+  const membershipType = orgScoped
+    ? `
+
+export type OrgMembershipPort = {
+  isMember(organizationId: string, userId: string): Promise<boolean>;
+};
+`
+    : '';
+
+  const membershipImport =
+    orgScoped || crud ? "import { AppError } from '@ysk-kit/domain-kernel';\n" : '';
+
+  const membershipCtor = orgScoped
+    ? `(repo: I${pascal}Repository, membership: OrgMembershipPort)`
+    : `(repo: I${pascal}Repository)`;
+
+  const assertMember = orgScoped
+    ? `
+  const assertMember = async (organizationId: string, userId: string) => {
+    if (!(await membership.isMember(organizationId, userId))) {
+      throw new AppError('FORBIDDEN', 'Not a member of this organization', 403);
+    }
+  };
+`
+    : '';
+
   const serviceTs = `import type {
   Create${pascal}Command,
   List${pascal}Query,
   ${crud ? `Update${pascal}Command,` : ''}
 } from '@ysk-kit/contracts';
-${crud ? "import { AppError } from '@ysk-kit/domain-kernel';\n" : ''}import type { I${pascal}Repository } from '../domain/${kebab}-repository';
-
-export const create${pascal}Service = (repo: I${pascal}Repository) => ({
-  list: (authorId: string, query: List${pascal}Query) => repo.listForAuthor(authorId, query),
-  create: (authorId: string, input: Create${pascal}Command) => repo.create(authorId, input),${
+${membershipImport}import type { I${pascal}Repository } from '../domain/${kebab}-repository';
+${membershipType}
+export const create${pascal}Service = ${membershipCtor} => {${assertMember}
+  return {
+  list: async (authorId: string, query: List${pascal}Query) => {
+    ${orgScoped ? 'if (query.organizationId) await assertMember(query.organizationId, authorId);' : ''}
+    return repo.listForAuthor(authorId, query);
+  },
+  create: async (authorId: string, input: Create${pascal}Command) => {
+    ${orgScoped ? 'await assertMember(input.organizationId, authorId);' : ''}
+    return repo.create(authorId, input);
+  },${
     crud
       ? `
   get: async (authorId: string, id: string) => {
     const row = await repo.findById(id);
     if (!row || row.authorId !== authorId) throw new AppError('NOT_FOUND', '${pascal} not found', 404);
+    ${orgScoped ? 'await assertMember(row.organizationId, authorId);' : ''}
     return row;
   },
   update: async (authorId: string, id: string, input: Update${pascal}Command) => {
     const row = await repo.findById(id);
     if (!row) throw new AppError('NOT_FOUND', '${pascal} not found', 404);
     if (row.authorId !== authorId) throw new AppError('FORBIDDEN', 'Not owner', 403);
+    ${orgScoped ? 'await assertMember(row.organizationId, authorId);' : ''}
     return repo.update(id, input);
   },
   remove: async (authorId: string, id: string) => {
     const row = await repo.findById(id);
     if (!row) throw new AppError('NOT_FOUND', '${pascal} not found', 404);
     if (row.authorId !== authorId) throw new AppError('FORBIDDEN', 'Not owner', 403);
+    ${orgScoped ? 'await assertMember(row.organizationId, authorId);' : ''}
     await repo.remove(id);
     return { id };
   },`
       : ''
   }
-});
+};
+};
 
 export type ${pascal}Service = ReturnType<typeof create${pascal}Service>;
 `;
@@ -700,10 +737,16 @@ import { createMemory${pascal}Repository } from './memory-${kebab}-repository';
 
 const AUTHOR_A = '00000000-0000-0000-0000-000000000001';
 const AUTHOR_B = '00000000-0000-0000-0000-000000000002';
-
+${
+  orgScoped
+    ? `const allow = { isMember: async () => true };
+const deny = { isMember: async () => false };
+`
+    : ''
+}
 describe('${pascal}Service', () => {
   it('creates and lists rows isolated by author${orgScoped ? ' and organization' : ''}', async () => {
-    const service = create${pascal}Service(createMemory${pascal}Repository());
+    const service = create${pascal}Service(createMemory${pascal}Repository()${orgScoped ? ', allow' : ''});
     const created = await service.create(AUTHOR_A, {
 ${sampleCreateFields}
     });
@@ -717,7 +760,7 @@ ${sampleCreateFields}
       ? `
 
   it('supports get, update, delete, and blocks cross-author mutation', async () => {
-    const service = create${pascal}Service(createMemory${pascal}Repository());
+    const service = create${pascal}Service(createMemory${pascal}Repository()${orgScoped ? ', allow' : ''});
     const created = await service.create(AUTHOR_A, {
 ${sampleCreateFields}
     });
@@ -732,7 +775,20 @@ ${sampleCreateFields}
     await expect(service.get(AUTHOR_A, created.id)).rejects.toMatchObject({
       code: 'NOT_FOUND',
     });
+  });${
+    orgScoped
+      ? `
+
+  it('forbids create when the actor is not an organization member', async () => {
+    const service = create${pascal}Service(createMemory${pascal}Repository(), deny);
+    await expect(
+      service.create(AUTHOR_A, {
+${sampleCreateFields}
+      }),
+    ).rejects.toMatchObject({ code: 'FORBIDDEN' });
   });`
+      : ''
+  }`
       : ''
   }
 });

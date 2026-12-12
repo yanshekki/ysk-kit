@@ -17,8 +17,10 @@ declare global {
 
 export type ApiKeyLookup = (token: string) => Promise<AccessClaims | null>;
 
+export type SessionLookup = (sid: string) => Promise<boolean>;
+
 export const optionalAuth =
-  (secret: string, lookupApiKey?: ApiKeyLookup): RequestHandler =>
+  (secret: string, lookupApiKey?: ApiKeyLookup, lookupSession?: SessionLookup): RequestHandler =>
   async (req, _res, next) => {
     const header = req.headers.authorization;
     if (!header?.startsWith('Bearer ')) {
@@ -32,7 +34,9 @@ export const optionalAuth =
         if (claims) req.auth = claims;
         else delete req.auth;
       } else {
-        req.auth = await verifyAccessToken(token, secret);
+        const claims = await verifyAccessToken(token, secret);
+        if (lookupSession && !(await lookupSession(claims.sid))) delete req.auth;
+        else req.auth = claims;
       }
     } catch {
       delete req.auth;

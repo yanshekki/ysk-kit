@@ -50,6 +50,9 @@ export const verifyStripeSignature = (
         ...(typeof parsed.data?.object?.payment_status === 'string'
           ? { payment_status: parsed.data.object.payment_status }
           : {}),
+        ...(typeof parsed.data?.object?.status === 'string'
+          ? { status: parsed.data.object.status }
+          : {}),
       },
     },
   };
@@ -134,6 +137,25 @@ export const createStripeBilling = (opts: {
       const json = (await res.json()) as { url?: string };
       if (!json.url) throw new AppError('INTERNAL', 'Portal failed');
       return { url: json.url };
+    },
+    async cancelCustomerSubscriptions(customerId) {
+      const list = await fetchImpl(
+        `https://api.stripe.com/v1/subscriptions?customer=${encodeURIComponent(customerId)}&status=active&limit=100`,
+        { headers: { authorization: `Bearer ${opts.secretKey}` } },
+      );
+      if (!list.ok) throw new AppError('INTERNAL', 'Cancel subscriptions failed');
+      const json = (await list.json()) as { data?: Array<{ id?: string }> };
+      for (const row of json.data ?? []) {
+        if (!row.id) continue;
+        const res = await fetchImpl(
+          `https://api.stripe.com/v1/subscriptions/${encodeURIComponent(row.id)}`,
+          {
+            method: 'DELETE',
+            headers: { authorization: `Bearer ${opts.secretKey}` },
+          },
+        );
+        if (!res.ok) throw new AppError('INTERNAL', 'Cancel subscriptions failed');
+      }
     },
     async checkout(input) {
       if (input.planCode !== 'pro') throw new AppError('VALIDATION_FAILED', 'Unknown plan');

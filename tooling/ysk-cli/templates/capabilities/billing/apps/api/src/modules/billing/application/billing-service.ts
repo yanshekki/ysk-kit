@@ -28,14 +28,32 @@ const toDto = (row: {
   seatCount: row.seatCount,
 });
 
+const originOf = (raw: string): string | null => {
+  try {
+    return new URL(raw).origin;
+  } catch {
+    return null;
+  }
+};
+
 export const createBillingService = (opts: {
   subscriptions: ISubscriptionRepository;
   billing: IBillingPort;
   orgs: IOrganizationRepository;
   webhookEvents: IProcessedWebhookRepository;
   now?: () => Date;
+  allowedReturnOrigins?: readonly string[];
 }) => {
   const now = () => opts.now?.() ?? new Date();
+  const allowedOrigins = new Set(opts.allowedReturnOrigins ?? []);
+
+  const assertReturnUrl = (raw: string): void => {
+    if (allowedOrigins.size === 0) return;
+    const origin = originOf(raw);
+    if (!origin || !allowedOrigins.has(origin)) {
+      throw new AppError('VALIDATION_FAILED', 'Return URL origin is not allowed');
+    }
+  };
 
   const requireBiller = async (userId: string, organizationId: string) => {
     const org = await opts.orgs.findById(organizationId);
@@ -88,6 +106,7 @@ export const createBillingService = (opts: {
     },
     activate,
     portal: async (userId: string, organizationId: string, returnUrl: string) => {
+      assertReturnUrl(returnUrl);
       const org = await requireBiller(userId, organizationId);
       const customerId = org.stripeCustomerId;
       if (opts.billing.requiresCustomer && !customerId) {
@@ -100,6 +119,8 @@ export const createBillingService = (opts: {
     },
     checkout: async (userId: string, body: CheckoutCommand) => {
       if (body.planCode === 'free') throw new AppError('VALIDATION_FAILED', 'Cannot checkout free');
+      assertReturnUrl(body.successUrl);
+      assertReturnUrl(body.cancelUrl);
       await requireBiller(userId, body.organizationId);
       const members = await opts.orgs.listMembers(body.organizationId);
       if (body.seatCount < members.length) {
@@ -148,6 +169,11 @@ export const createBillingService = (opts: {
           if (latest && eventCreatedAt < latest) return { received: true as const };
         }
         if (event.type === 'checkout.session.completed') {
+          const paid =
+            !event.data.object.payment_status ||
+            event.data.object.payment_status === 'paid' ||
+            event.data.object.payment_status === 'no_payment_required';
+          if (!paid) return { received: true as const };
           const planCode = event.data.object.metadata?.planCode;
           const seatRaw = Number(event.data.object.metadata?.seatCount ?? '1');
           const seatCount = Number.isFinite(seatRaw) && seatRaw >= 1 ? Math.floor(seatRaw) : 1;
@@ -159,6 +185,31 @@ export const createBillingService = (opts: {
               typeof customer === 'string' ? customer : undefined,
               seatCount,
             );
+          }
+        }
+        if (
+          event.type === 'customer.subscription.deleted' ||
+          (event.type === 'customer.subscription.updated' &&
+            (event.data.object.status === 'canceled' ||
+              event.data.object.status === 'unpaid' ||
+              event.data.object.status === 'incomplete_expired'))
+        ) {
+          let orgId = organizationId;
+          if (!orgId && event.data.object.customer) {
+            const org = await opts.orgs.findByStripeCustomerId(event.data.object.customer);
+            orgId = org?.id;
+          }
+          if (orgId) {
+            const row = await opts.subscriptions.findByOrganizationId(orgId);
+            if (row) {
+              await opts.subscriptions.upsert({
+                organizationId: orgId,
+                planCode: row.planCode,
+                status: 'canceled',
+                currentPeriodEnd: row.currentPeriodEnd,
+                seatCount: row.seatCount,
+              });
+            }
           }
         }
         return { received: true as const };
@@ -174,7 +225,7 @@ export const createBillingService = (opts: {
       }
     },
     cancel: async (userId: string, organizationId: string) => {
-      await requireBiller(userId, organizationId);
+      const org = await requireBiller(userId, organizationId);
       const row = await opts.subscriptions.findByOrganizationId(organizationId);
       if (row) {
         await opts.subscriptions.upsert({
@@ -184,6 +235,9 @@ export const createBillingService = (opts: {
           currentPeriodEnd: row.currentPeriodEnd,
           seatCount: row.seatCount,
         });
+      }
+      if (org.stripeCustomerId && opts.billing.cancelCustomerSubscriptions) {
+        await opts.billing.cancelCustomerSubscriptions(org.stripeCustomerId);
       }
       return { canceled: true as const };
     },

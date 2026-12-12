@@ -9,6 +9,7 @@ export type AttachSocketIoOpts = {
   jwtSecret: string;
   corsOrigins: string[];
   redisUrl?: string;
+  lookupSession?: (sid: string) => Promise<boolean>;
 };
 
 export const attachSocketIoRealtime = (
@@ -25,6 +26,21 @@ export const attachSocketIoRealtime = (
     sub = pub.duplicate();
     io.adapter(createAdapter(pub, sub, { key: SOCKET_IO_REDIS_KEY }));
   }
+  const handshakeHits = new Map<string, number[]>();
+  const handshakeWindowMs = 60_000;
+  const handshakeMax = 30;
+  io.use((socket, next) => {
+    const ip = socket.handshake.address || 'unknown';
+    const now = Date.now();
+    const recent = (handshakeHits.get(ip) ?? []).filter((at) => at > now - handshakeWindowMs);
+    if (recent.length >= handshakeMax) {
+      next(new Error('rate_limited'));
+      return;
+    }
+    recent.push(now);
+    handshakeHits.set(ip, recent);
+    next();
+  });
   io.use(async (socket, next) => {
     const token = socket.handshake.auth?.token;
     if (typeof token !== 'string') {
@@ -33,6 +49,10 @@ export const attachSocketIoRealtime = (
     }
     try {
       const claims = await verifyAccessToken(token, opts.jwtSecret);
+      if (opts.lookupSession && !(await opts.lookupSession(claims.sid))) {
+        next(new Error('unauthorized'));
+        return;
+      }
       socket.data.userId = claims.sub;
       next();
     } catch {

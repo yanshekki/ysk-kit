@@ -75,7 +75,7 @@ describe('api auth', () => {
     expect(second.body.error.code).toBe('RATE_LIMITED');
   });
 
-  it('registers, reads me, and lists users with a token', async () => {
+  it('registers, reads me, and forbids USER from listing users', async () => {
     const registered = await request(app).post('/v1/auth/register').send({
       email: 'dev@ysk.hk',
       password: 'password1',
@@ -86,8 +86,7 @@ describe('api auth', () => {
     const me = await request(app).get('/v1/me').set('authorization', `Bearer ${token}`);
     expect(me.body.data.email).toBe('dev@ysk.hk');
     const list = await request(app).get('/v1/users').set('authorization', `Bearer ${token}`);
-    expect(list.status).toBe(200);
-    expect(list.body.data.items).toHaveLength(1);
+    expect(list.status).toBe(403);
     const notes = await request(app)
       .get('/v1/notifications')
       .set('authorization', `Bearer ${token}`);
@@ -387,5 +386,125 @@ describe('api auth', () => {
     await request(app).delete(`/v1/me/api-keys/${id}`).set('authorization', `Bearer ${jwt}`);
     const me = await request(app).get('/v1/me').set('authorization', `Bearer ${token}`);
     expect(me.status).toBe(401);
+  });
+
+  it('lets OPS and ADMIN list users and caps assigned roles', async () => {
+    await request(app).post('/v1/auth/register').send({
+      email: 'ops@ysk.hk',
+      password: 'password1',
+      displayName: 'Ops',
+    });
+    await request(app).post('/v1/auth/register').send({
+      email: 'admin@ysk.hk',
+      password: 'password1',
+      displayName: 'Admin',
+    });
+    const ops = await mem.users.findByEmail('ops@ysk.hk');
+    const admin = await mem.users.findByEmail('admin@ysk.hk');
+    if (!ops || !admin) throw new Error('missing users');
+    ops.role = 'OPS';
+    admin.role = 'ADMIN';
+    await mem.users.save(ops);
+    await mem.users.save(admin);
+    const opsLogin = await request(app).post('/v1/auth/login').send({
+      email: 'ops@ysk.hk',
+      password: 'password1',
+    });
+    const adminLogin = await request(app).post('/v1/auth/login').send({
+      email: 'admin@ysk.hk',
+      password: 'password1',
+    });
+    const opsToken = opsLogin.body.data.accessToken as string;
+    const adminToken = adminLogin.body.data.accessToken as string;
+    const opsList = await request(app).get('/v1/users').set('authorization', `Bearer ${opsToken}`);
+    expect(opsList.status).toBe(200);
+    expect(opsList.body.data.items.length).toBeGreaterThan(0);
+    const adminList = await request(app)
+      .get('/v1/users')
+      .set('authorization', `Bearer ${adminToken}`);
+    expect(adminList.status).toBe(200);
+    const opsAdmin = await request(app)
+      .post('/v1/users')
+      .set('authorization', `Bearer ${opsToken}`)
+      .send({ email: 'promoted@ysk.hk', displayName: 'P', role: 'ADMIN' });
+    expect(opsAdmin.status).toBe(403);
+    const adminOps = await request(app)
+      .post('/v1/users')
+      .set('authorization', `Bearer ${adminToken}`)
+      .send({ email: 'newops@ysk.hk', displayName: 'New Ops', role: 'OPS' });
+    expect(adminOps.status).toBe(201);
+    expect(adminOps.body.data.role).toBe('OPS');
+  });
+
+  it('forbids API keys that only have llm.use from listing users', async () => {
+    await request(app).post('/v1/auth/register').send({
+      email: 'keyadmin@ysk.hk',
+      password: 'password1',
+      displayName: 'KeyAdmin',
+    });
+    const owner = await mem.users.findByEmail('keyadmin@ysk.hk');
+    if (!owner) throw new Error('missing owner');
+    owner.role = 'ADMIN';
+    await mem.users.save(owner);
+    const login = await request(app).post('/v1/auth/login').send({
+      email: 'keyadmin@ysk.hk',
+      password: 'password1',
+    });
+    const jwt = login.body.data.accessToken as string;
+    const created = await request(app)
+      .post('/v1/me/api-keys')
+      .set('authorization', `Bearer ${jwt}`)
+      .send({ name: 'ci', permissions: ['llm.use'] });
+    const token = created.body.data.token as string;
+    const list = await request(app).get('/v1/users').set('authorization', `Bearer ${token}`);
+    expect(list.status).toBe(403);
+  });
+
+  it('rejects an access JWT after logout when session lookup is wired', async () => {
+    const registered = await request(app).post('/v1/auth/register').send({
+      email: 'session@ysk.hk',
+      password: 'password1',
+      displayName: 'Session',
+    });
+    const token = registered.body.data.accessToken as string;
+    const logout = await request(app)
+      .post('/v1/auth/logout')
+      .set('authorization', `Bearer ${token}`)
+      .send({});
+    expect(logout.status).toBe(200);
+    const me = await request(app).get('/v1/me').set('authorization', `Bearer ${token}`);
+    expect(me.status).toBe(401);
+  });
+
+  it('ignores spoofed X-Forwarded-For unless trustProxy is enabled', async () => {
+    const limited = createApp({
+      ...mem.input,
+      rateLimit: { windowMs: 60_000, max: 1 },
+    });
+    const first = await request(limited)
+      .post('/v1/auth/login')
+      .set('x-forwarded-for', '9.9.9.9')
+      .send({ email: 'a@ysk.hk', password: 'password1' });
+    const second = await request(limited)
+      .post('/v1/auth/login')
+      .set('x-forwarded-for', '8.8.8.8')
+      .send({ email: 'a@ysk.hk', password: 'password1' });
+    expect(first.status).not.toBe(429);
+    expect(second.status).toBe(429);
+    const trusted = createApp({
+      ...mem.input,
+      trustProxy: true,
+      rateLimit: { windowMs: 60_000, max: 1 },
+    });
+    const hopA = await request(trusted)
+      .post('/v1/auth/login')
+      .set('x-forwarded-for', '9.9.9.9')
+      .send({ email: 'a@ysk.hk', password: 'password1' });
+    const hopB = await request(trusted)
+      .post('/v1/auth/login')
+      .set('x-forwarded-for', '8.8.8.8')
+      .send({ email: 'a@ysk.hk', password: 'password1' });
+    expect(hopA.status).not.toBe(429);
+    expect(hopB.status).not.toBe(429);
   });
 });

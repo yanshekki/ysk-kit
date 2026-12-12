@@ -1,3 +1,5 @@
+# Local-only developer stack. These credentials (mysql ysk/ysk, grafana admin/admin)
+# must not be used in production. The kit is not a deployed product.
 services:
   mysql:
     image: mysql:8.4.13

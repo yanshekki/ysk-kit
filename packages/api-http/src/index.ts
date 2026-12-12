@@ -24,9 +24,11 @@ export {
   createMemoryRateLimit,
   createRateLimit,
   createRedisRateLimit,
+  defaultAuthPathLimits,
   isRateLimitSkipped,
   type RateLimiter,
   type RateLimitOpts,
+  type RateLimitPathLimit,
   type RateLimitRedis,
 } from './rate-limit.js';
 export { REQUEST_ID_HEADER } from './request-id.js';

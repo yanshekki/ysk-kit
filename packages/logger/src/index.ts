@@ -18,6 +18,11 @@ export const LOG_REDACT_PATHS = [
   'secret',
   'webhookSecret',
   'otp',
+  'code',
+  'vars.code',
+  'payload.vars.code',
+  'RPC_API_KEY',
+  'DATABASE_URL',
   'JWT_SECRET',
   'LLM_API_KEY',
   'XAI_API_KEY',
@@ -43,6 +48,9 @@ export const LOG_REDACT_PATHS = [
   '*.secret',
   '*.webhookSecret',
   '*.otp',
+  'payload.vars.code',
+  '*.RPC_API_KEY',
+  '*.DATABASE_URL',
 ] as const;
 
 export function createLogger(opts: {

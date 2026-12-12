@@ -7,6 +7,7 @@ export type StripeWebhookEvent = {
       metadata?: Record<string, string>;
       customer?: string;
       payment_status?: string;
+      status?: string;
     };
   };
 };

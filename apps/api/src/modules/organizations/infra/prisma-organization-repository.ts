@@ -44,6 +44,10 @@ export const createPrismaOrganizationRepository = (
     const row = await prisma.organization.findUnique({ where: { id } });
     return row ? toOrg(row) : null;
   },
+  async findByStripeCustomerId(customerId) {
+    const row = await prisma.organization.findFirst({ where: { stripeCustomerId: customerId } });
+    return row ? toOrg(row) : null;
+  },
   async listForUser(userId) {
     const rows = await prisma.organization.findMany({
       where: { members: { some: { userId } } },

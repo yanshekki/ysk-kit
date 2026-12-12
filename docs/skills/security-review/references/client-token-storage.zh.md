@@ -12,7 +12,7 @@ Token 是工作階段密鑰。XSS、備份或被入侵的 renderer 都不應得�
 
 產品若能改 store，正確模式：
 
-- 若 flavor 能由 API 持有 cookie 工作階段，優先用 httpOnly、`Secure`、`SameSite` cookie。
+- 若 flavor 能由 API 持有 cookie 工作階段，**而且**可以協調客戶端遷移，優先用 httpOnly、`Secure`、`SameSite` cookie（本套件唔會強制遷移，以免現有 web／admin 用戶被登出）。
 - 若繼續用 Web Storage，把 XSS 當成完整帳戶淪陷：收緊 CSP、不要對不可信 HTML 用 `dangerouslySetInnerHTML`、HTTP 只經 SDK。
 - `memoryTokenStore()` 適合測試與短暫工作階段，不適合「記住我」。
 

@@ -34,7 +34,7 @@ export const signAccessToken = async (
     .sign(encoder.encode(secret));
 
 export const verifyAccessToken = async (token: string, secret: string): Promise<AccessClaims> => {
-  const { payload } = await jwtVerify(token, encoder.encode(secret));
+  const { payload } = await jwtVerify(token, encoder.encode(secret), { algorithms: ['HS256'] });
   return toClaims(payload);
 };
 

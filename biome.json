@@ -16,7 +16,8 @@
       "!**/routeTree.gen.ts",
       "!**/apps/api/src/generated",
       "!**/tooling/ysk-cli/fixtures",
-      "!**/examples/.runs"
+      "!**/examples/.runs",
+      "!**/target"
     ]
   },
   "vcs": {

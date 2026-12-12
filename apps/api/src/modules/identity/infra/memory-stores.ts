@@ -64,6 +64,9 @@ export const createMemorySessionRepository = (): ISessionRepository => {
     async findByRefreshHash(hash) {
       return rows.find((row) => row.refreshHash === hash) ?? null;
     },
+    async findById(id) {
+      return rows.find((row) => row.id === id) ?? null;
+    },
     async revoke(id, at) {
       const row = rows.find((item) => item.id === id);
       if (row) row.revokedAt = at;

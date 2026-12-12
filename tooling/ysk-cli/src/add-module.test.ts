@@ -213,5 +213,11 @@ export const createApp = (input: { userService: never }) => {
     const schema = readFileSync(join(root, 'apps/api/prisma/schema.prisma'), 'utf8');
     expect(schema).toContain('enum InvoiceStatus');
     expect(schema).toContain('organizationId String');
+    const service = readFileSync(
+      join(root, 'apps/api/src/modules/invoice/application/invoice-service.ts'),
+      'utf8',
+    );
+    expect(service).toContain('OrgMembershipPort');
+    expect(service).toContain('isMember');
   });
 });

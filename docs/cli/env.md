@@ -24,7 +24,7 @@ Aligned with `.env.example`. Copy to `.env` for local runs. Never commit secrets
 | `LLM_API_KEY` / `XAI_API_KEY` | LLM secret. Missing outside production → fake `pong` model. Missing in production → 503. |
 | `LLM_MODEL` | Default `grok-4.7`. |
 | `LLM_SYSTEM_PROMPT` | Server-owned system prompt prepended to `/v1/llm/complete` and `/v1/llm/stream`. Empty → kit default. Clients cannot send `role=system`. |
-| `LLM_QUOTA_MAX` | Completed LLM requests per user per window. `0` disables. Default 60. |
+| `LLM_QUOTA_MAX` | Completed LLM requests per user per window. `0` disables in development/test only. Production boot rejects `0`. Default 60. |
 | `LLM_QUOTA_WINDOW_MS` | LLM quota window (default 3600000). |
 | `HTTP_ADAPTER` | `express` (default) or `fastify`. |
 | `CRYPTO_MASTER_KEY` | 64 hex chars for AES-256-GCM. |
@@ -37,8 +37,10 @@ Aligned with `.env.example`. Copy to `.env` for local runs. Never commit secrets
 | `LOG_LEVEL` | Optional Pino level (`fatal` / `error` / `warn` / `info` / `debug` / `trace`). Empty → production `info`, otherwise `debug`. |
 | `STRIPE_SECRET_KEY`, `STRIPE_PRICE_PRO` | Enable Stripe Checkout. Log billing adapter is the default without them. |
 | `STRIPE_WEBHOOK_SECRET` | `POST /v1/billing/webhook`. Missing → 404. |
-| `RATE_LIMIT_MAX` | Requests per window per IP. `0` disables. Default 300. Skips `/health` `/ready` `/metrics`. In-memory per process unless `REDIS_URL` is set, in which case the window is a Redis fixed window shared by every API process. |
+| `RATE_LIMIT_MAX` | Requests per window per IP. `0` disables in development/test only. Production boot rejects `0`. Default 300. Skips `/health` `/ready` `/metrics`. In-memory per process unless `REDIS_URL` is set, in which case the window is a Redis fixed window shared by every API process. OTP paths (`/v1/auth/otp/*`, admin OTP) also have a tighter per-IP cap of 10. |
 | `RATE_LIMIT_WINDOW_MS` | Window (default 60000). |
+| `TRUST_PROXY` | `1` or `true` to take the first `X-Forwarded-For` hop as the client IP. Default off (spoofed XFF is ignored). Set only behind a trusted reverse proxy. |
+| `METRICS_TOKEN` | Bearer token for `GET /metrics` when `NODE_ENV=production`. Development leaves `/metrics` open for local Prometheus. |
 | `EXPO_ACCESS_TOKEN` | Expo Push API. |
 | `FCM_PROJECT_ID`, `FCM_CLIENT_EMAIL`, `FCM_PRIVATE_KEY` | FCM HTTP v1 for non-Expo tokens. Incomplete set → log adapter. |
 | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | Seed admin (defaults `admin@ysk.hk` / `ysk-admin-dev`). |

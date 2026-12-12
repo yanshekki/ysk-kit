@@ -31,6 +31,9 @@ export const createMemoryOrganizationRepository = (): IOrganizationRepository =>
     async findById(id) {
       return orgs.find((row) => row.id === id) ?? null;
     },
+    async findByStripeCustomerId(customerId) {
+      return orgs.find((row) => row.stripeCustomerId === customerId) ?? null;
+    },
     async listForUser(userId) {
       const orgIds = new Set(
         members.filter((row) => row.userId === userId).map((row) => row.organizationId),

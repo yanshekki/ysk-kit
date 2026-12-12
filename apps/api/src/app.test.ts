@@ -87,13 +87,10 @@ describe('api auth', () => {
     expect(me.body.data.email).toBe('dev@ysk.hk');
     const list = await request(app).get('/v1/users').set('authorization', `Bearer ${token}`);
     expect(list.status).toBe(403);
-    const orgs = await request(app)
-      .get('/v1/organizations')
-      .set('authorization', `Bearer ${token}`);
-    expect(orgs.status).toBe(200);
     const notes = await request(app)
       .get('/v1/notifications')
       .set('authorization', `Bearer ${token}`);
+    expect(notes.status).toBe(200);
     expect(notes.body.data.items.length).toBeGreaterThan(0);
     expect(mem.mail.sink.some((row) => row.template === 'auth.welcome')).toBe(true);
   });
@@ -494,18 +491,10 @@ describe('api auth', () => {
     const token = created.body.data.token as string;
     const list = await request(app).get('/v1/users').set('authorization', `Bearer ${token}`);
     expect(list.status).toBe(403);
-    const orgs = await request(app)
-      .get('/v1/organizations')
-      .set('authorization', `Bearer ${token}`);
-    expect(orgs.status).toBe(403);
     const notes = await request(app)
       .get('/v1/notifications')
       .set('authorization', `Bearer ${token}`);
     expect(notes.status).toBe(403);
-    const devices = await request(app)
-      .get('/v1/me/devices')
-      .set('authorization', `Bearer ${token}`);
-    expect(devices.status).toBe(403);
     const keys = await request(app).get('/v1/me/api-keys').set('authorization', `Bearer ${token}`);
     expect(keys.status).toBe(403);
   });

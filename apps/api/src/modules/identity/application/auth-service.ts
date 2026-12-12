@@ -50,6 +50,7 @@ export type AuthServiceDeps = {
   jwtSecret: string;
   accessTtl: string;
   otpTtlSeconds: number;
+  otpAutoCreate?: boolean;
   now?: () => Date;
 };
 
@@ -100,7 +101,7 @@ export const createAuthService = (deps: AuthServiceDeps) => {
       const existing = await deps.users.findByEmail(body.email);
       if (existing) {
         await hashPassword(body.password);
-        throw new AppError('CONFLICT', 'Account already exists');
+        throw new AppError('CONFLICT');
       }
       const user = await deps.users.create({
         email: body.email,
@@ -170,6 +171,9 @@ export const createAuthService = (deps: AuthServiceDeps) => {
       await deps.otps.consume(challenge.id, now());
       let user = await deps.users.findByPhone(body.phone);
       if (!user) {
+        if (deps.otpAutoCreate === false) {
+          throw new AppError('UNAUTHENTICATED', 'Invalid or expired code');
+        }
         user = await deps.users.create({
           phone: body.phone,
           displayName: body.phone,

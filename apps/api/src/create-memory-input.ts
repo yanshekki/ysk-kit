@@ -36,7 +36,7 @@ import { registerWorkers } from './workers';
 
 export const TEST_JWT_SECRET = 'test-secret-key-must-be-long';
 
-export const createMemoryInput = () => {
+export const createMemoryInput = (opts?: { otpAutoCreate?: boolean }) => {
   const otpSink: { last?: { phone: string; code: string } } = {};
   const jobs: Array<{ name: string; payload: { vars?: Record<string, string> } }> = [];
   const users = createMemoryUserRepository();
@@ -84,6 +84,7 @@ export const createMemoryInput = () => {
       jwtSecret: TEST_JWT_SECRET,
       accessTtl: '15m',
       otpTtlSeconds: 300,
+      ...(opts?.otpAutoCreate === false ? { otpAutoCreate: false } : {}),
     }),
     userService: createUserService(users, audit, queue, sessions),
     organizationService: createOrganizationService({

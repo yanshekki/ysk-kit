@@ -7,6 +7,7 @@ import type { ApiKeyService } from '../application/api-key-service';
 export const apiKeyHandlers = (service: ApiKeyService): Record<string, HttpHandler> => ({
   list: {
     auth: 'required',
+    permission: 'apikey.manage',
     handle: async ({ auth }) => {
       if (!auth) throw new AppError('UNAUTHENTICATED');
       return { status: 200, body: { ok: true, data: await service.list(auth) } };
@@ -14,6 +15,7 @@ export const apiKeyHandlers = (service: ApiKeyService): Record<string, HttpHandl
   },
   create: {
     auth: 'required',
+    permission: 'apikey.manage',
     handle: async ({ body, auth }) => {
       if (!auth) throw new AppError('UNAUTHENTICATED');
       return {
@@ -24,6 +26,7 @@ export const apiKeyHandlers = (service: ApiKeyService): Record<string, HttpHandl
   },
   revoke: {
     auth: 'required',
+    permission: 'apikey.manage',
     handle: async ({ params, auth }) => {
       if (!auth) throw new AppError('UNAUTHENTICATED');
       return {

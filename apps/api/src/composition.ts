@@ -3,6 +3,7 @@ import {
   DEFAULT_LLM_SYSTEM_PROMPT,
   llmQuotaFromEnv,
   loadServerEnv,
+  otpAutoCreateEnabled,
   type ServerEnv,
 } from '@ysk-kit/config';
 import { createBullmqQueue, createMemoryQueue, type IJobQueue } from '@ysk-kit/jobs';
@@ -137,6 +138,7 @@ export const createComposition = async (opts?: {
     jwtSecret: env.JWT_SECRET,
     accessTtl: env.JWT_ACCESS_TTL,
     otpTtlSeconds: env.OTP_TTL_SECONDS,
+    ...(otpAutoCreateEnabled(env) ? {} : { otpAutoCreate: false }),
   });
   return {
     env,

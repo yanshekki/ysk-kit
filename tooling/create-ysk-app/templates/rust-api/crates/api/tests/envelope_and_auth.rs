@@ -1,7 +1,25 @@
+use std::net::{Ipv4Addr, SocketAddr};
+
 use axum::body::{to_bytes, Body};
 use axum::http::{Request, StatusCode};
 use tower::ServiceExt;
-use ysk_api::{build_router, AppState};
+use ysk_api::{build_router, listen_addr, AppState};
+
+#[test]
+fn listen_addr_defaults_loopback_in_production() {
+    assert_eq!(
+        listen_addr(3001, "development", None),
+        SocketAddr::from((Ipv4Addr::UNSPECIFIED, 3001))
+    );
+    assert_eq!(
+        listen_addr(3001, "production", None),
+        SocketAddr::from((Ipv4Addr::LOCALHOST, 3001))
+    );
+    assert_eq!(
+        listen_addr(3001, "production", Some("0.0.0.0")),
+        SocketAddr::from((Ipv4Addr::UNSPECIFIED, 3001))
+    );
+}
 
 #[tokio::test]
 async fn serves_health_openapi_and_auth_envelopes_in_memory() {

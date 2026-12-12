@@ -9,30 +9,40 @@ export const Permission = {
   FILE_UPLOAD: 'file.upload',
   LLM_USE: 'llm.use',
   BILLING_CHECKOUT: 'billing.checkout',
+  ORG_MANAGE: 'org.manage',
+  NOTIFICATION_READ: 'notification.read',
+  DEVICE_MANAGE: 'device.manage',
+  APIKEY_MANAGE: 'apikey.manage',
 } as const;
 
 export type Permission = (typeof Permission)[keyof typeof Permission];
 export const PERMISSION_VALUES = Object.values(Permission) as [Permission, ...Permission[]];
 export const PermissionSchema = z.enum(PERMISSION_VALUES);
 
+const SELF_SERVICE_PERMISSIONS = [
+  Permission.FILE_UPLOAD,
+  Permission.LLM_USE,
+  Permission.BILLING_CHECKOUT,
+  Permission.ORG_MANAGE,
+  Permission.NOTIFICATION_READ,
+  Permission.DEVICE_MANAGE,
+  Permission.APIKEY_MANAGE,
+] as const;
+
 export const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
-  USER: [Permission.FILE_UPLOAD, Permission.LLM_USE, Permission.BILLING_CHECKOUT],
+  USER: [...SELF_SERVICE_PERMISSIONS],
   OPS: [
-    Permission.FILE_UPLOAD,
+    ...SELF_SERVICE_PERMISSIONS,
     Permission.USER_CREATE,
     Permission.USER_LIST,
     Permission.AUDIT_READ,
-    Permission.LLM_USE,
-    Permission.BILLING_CHECKOUT,
   ],
   ADMIN: [
-    Permission.FILE_UPLOAD,
+    ...SELF_SERVICE_PERMISSIONS,
     Permission.USER_CREATE,
     Permission.USER_LIST,
     Permission.USER_SUSPEND,
     Permission.AUDIT_READ,
-    Permission.LLM_USE,
-    Permission.BILLING_CHECKOUT,
   ],
 };
 

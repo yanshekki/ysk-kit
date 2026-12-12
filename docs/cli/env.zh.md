@@ -8,6 +8,8 @@ Language: [English](env.md) · 中文
 |---|---|
 | `NODE_ENV` | `development` / `production`。生產環境種子需要 `ALLOW_SEED=1`。生產環境 OTP 需要 `TWILIO_*`。生產環境加密需要 `CRYPTO_MASTER_KEY`。生產環境 `JWT_SECRET` 至少 32 個字元，而且不可以是 `change-me-in-dev-only`。 |
 | `API_PORT` | HTTP 監聽埠（預設 3001）。 |
+| `API_HOST` | 監聽位址。空白時，開發環境為 `0.0.0.0`（Docker／區網），生產環境為 `127.0.0.1`。生產容器要收非本機流量時設 `0.0.0.0`。 |
+| `OTP_AUTO_CREATE` | 電話 OTP 驗證時，若號碼尚未有帳號則自動建立 USER。預設開啟。設 `0` 或 `false` 則只准已有帳號登入。 |
 | `API_PUBLIC_URL` | 客戶端與 OpenAPI 使用的絕對 API 網址。 |
 | `WEB_PUBLIC_URL` | Web origin；重設密碼與邀請連結。 |
 | `ADMIN_PUBLIC_URL` | Admin origin。 |

@@ -535,6 +535,8 @@ export const createYskApp = (opts: CreateAppOptions): string => {
       : [
           'NODE_ENV=development',
           'API_PORT=3001',
+          'API_HOST=',
+          'OTP_AUTO_CREATE=',
           'API_PUBLIC_URL=http://localhost:3001',
           'WEB_PUBLIC_URL=http://localhost:5173',
           includeAdmin ? 'ADMIN_PUBLIC_URL=http://localhost:5174' : '',

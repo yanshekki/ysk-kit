@@ -23,6 +23,7 @@ export const organizationHandlers = (
 ): Record<string, HttpHandler> => ({
   create: {
     auth: 'required',
+    permission: 'org.manage',
     handle: async ({ body, auth }) => ({
       status: 201,
       body: {
@@ -33,6 +34,7 @@ export const organizationHandlers = (
   },
   list: {
     auth: 'required',
+    permission: 'org.manage',
     handle: async ({ auth }) => ({
       status: 200,
       body: { ok: true, data: await service.listMine(actor(auth).sub) },
@@ -46,6 +48,7 @@ export const organizationHandlers = (
   },
   get: {
     auth: 'required',
+    permission: 'org.manage',
     handle: async ({ params, auth }) => ({
       status: 200,
       body: { ok: true, data: await service.get(actor(auth).sub, orgId(params)) },
@@ -53,6 +56,7 @@ export const organizationHandlers = (
   },
   update: {
     auth: 'required',
+    permission: 'org.manage',
     handle: async ({ params, body, auth }) => ({
       status: 200,
       body: {
@@ -67,6 +71,7 @@ export const organizationHandlers = (
   },
   members: {
     auth: 'required',
+    permission: 'org.manage',
     handle: async ({ params, auth }) => ({
       status: 200,
       body: { ok: true, data: await service.members(actor(auth).sub, orgId(params)) },
@@ -74,6 +79,7 @@ export const organizationHandlers = (
   },
   invite: {
     auth: 'required',
+    permission: 'org.manage',
     handle: async ({ params, body, auth }) => ({
       status: 200,
       body: {
@@ -84,6 +90,7 @@ export const organizationHandlers = (
   },
   invites: {
     auth: 'required',
+    permission: 'org.manage',
     handle: async ({ params, auth }) => ({
       status: 200,
       body: { ok: true, data: await service.invites(actor(auth).sub, orgId(params)) },
@@ -91,6 +98,7 @@ export const organizationHandlers = (
   },
   revokeInvite: {
     auth: 'required',
+    permission: 'org.manage',
     handle: async ({ params, auth }) => ({
       status: 200,
       body: {
@@ -105,6 +113,7 @@ export const organizationHandlers = (
   },
   removeMember: {
     auth: 'required',
+    permission: 'org.manage',
     handle: async ({ params, auth }) => {
       const p = params as { organizationId: string; userId: string };
       return {
@@ -118,6 +127,7 @@ export const organizationHandlers = (
   },
   leave: {
     auth: 'required',
+    permission: 'org.manage',
     handle: async ({ params, auth }) => ({
       status: 200,
       body: { ok: true, data: await service.leave(actor(auth).sub, orgId(params)) },

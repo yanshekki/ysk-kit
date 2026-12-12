@@ -4767,6 +4767,10 @@ paths:
                               - "file.upload"
                               - "llm.use"
                               - "billing.checkout"
+                              - "org.manage"
+                              - "notification.read"
+                              - "device.manage"
+                              - "apikey.manage"
                         createdAt:
                           type: "string"
                           format: "date-time"
@@ -4902,6 +4906,10 @@ paths:
                             - "file.upload"
                             - "llm.use"
                             - "billing.checkout"
+                            - "org.manage"
+                            - "notification.read"
+                            - "device.manage"
+                            - "apikey.manage"
                       createdAt:
                         type: "string"
                         format: "date-time"
@@ -5052,6 +5060,10 @@ paths:
                       - "file.upload"
                       - "llm.use"
                       - "billing.checkout"
+                      - "org.manage"
+                      - "notification.read"
+                      - "device.manage"
+                      - "apikey.manage"
               required:                 - "name"
                 - "permissions"
               additionalProperties: false

@@ -162,6 +162,7 @@ PostgreSQL 或 SQLite：新產品用 `create-ysk-app --db postgresql|sqlite` 改
 #### 安全
 
 - Redis **8.12.1-alpine**。override `undici` **7.30.5**（`seven`；不是 8）。override `effect` **3.22.6**（3.x／prev；不是 4）。override `mysql2` **3.26.1**。override `source-map-js` **1.3.0**。pnpm 12.26.0 生命週期 `sh` 與尾段 tarball 解壓修正。
+- API 相容跟進：JWT 自助權限令範圍受限的 API 金鑰不能打組織／通知／裝置／金鑰路徑；`API_HOST`（開發 `0.0.0.0`、生產 `127.0.0.1`）；重複註冊通用 `CONFLICT`；可選 `OTP_AUTO_CREATE=0`。
 
 #### 內部／CI
 

@@ -26,10 +26,10 @@ export const createMemoryUserRepository = (seed: UserRecord[] = []): IUserReposi
     },
     async create(input) {
       if (input.email && rows.some((row) => row.email === input.email)) {
-        throw new AppError('CONFLICT', 'Account already exists');
+        throw new AppError('CONFLICT');
       }
       if (input.phone && rows.some((row) => row.phone === input.phone)) {
-        throw new AppError('CONFLICT', 'Account already exists');
+        throw new AppError('CONFLICT');
       }
       const user: UserRecord = {
         id: crypto.randomUUID(),

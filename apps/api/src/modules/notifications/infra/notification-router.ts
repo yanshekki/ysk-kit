@@ -9,6 +9,7 @@ export const notificationHandlers = (
 ): Record<string, HttpHandler> => ({
   list: {
     auth: 'required',
+    permission: 'notification.read',
     handle: async ({ query, auth }) => {
       if (!auth) throw new AppError('UNAUTHENTICATED');
       return {
@@ -19,6 +20,7 @@ export const notificationHandlers = (
   },
   markRead: {
     auth: 'required',
+    permission: 'notification.read',
     handle: async ({ params, auth }) => {
       if (!auth) throw new AppError('UNAUTHENTICATED');
       return {

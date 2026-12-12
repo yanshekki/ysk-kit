@@ -1,5 +1,5 @@
 import type { Server as HttpServer } from 'node:http';
-import { rateLimitFromEnv, trustProxyEnabled } from '@ysk-kit/config';
+import { apiListenHost, rateLimitFromEnv, trustProxyEnabled } from '@ysk-kit/config';
 import {
   createHttpErrorCounter,
   createMetricsRegistry,
@@ -59,12 +59,14 @@ const start = async () => {
   let server: HttpServer;
   if (composition.env.HTTP_ADAPTER === 'fastify') {
     const app = await createFastifyApp(input);
-    await app.listen({ port: composition.env.API_PORT, host: '0.0.0.0' });
+    const host = apiListenHost(composition.env);
+    await app.listen({ port: composition.env.API_PORT, host });
     server = app.server;
     composition.logger.info(`ysk-kit api (fastify) http://localhost:${composition.env.API_PORT}`);
   } else {
     const app = createApp(input);
-    server = app.listen(composition.env.API_PORT, () => {
+    const host = apiListenHost(composition.env);
+    server = app.listen(composition.env.API_PORT, host, () => {
       composition.logger.info(`ysk-kit api http://localhost:${composition.env.API_PORT}`);
     });
   }

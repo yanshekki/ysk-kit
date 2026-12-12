@@ -35,6 +35,10 @@ describe('contracts', () => {
     expect(ROLE_PERMISSIONS.ADMIN).toContain('user.list');
     expect(ROLE_PERMISSIONS.OPS).toContain('user.list');
     expect(ROLE_PERMISSIONS.USER).not.toContain('user.list');
+    expect(ROLE_PERMISSIONS.USER).toContain('org.manage');
+    expect(ROLE_PERMISSIONS.USER).toContain('notification.read');
+    expect(ROLE_PERMISSIONS.USER).toContain('device.manage');
+    expect(ROLE_PERMISSIONS.USER).toContain('apikey.manage');
   });
 
   it('caps assigned roles at the actor rank', () => {

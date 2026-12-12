@@ -31,4 +31,32 @@ describe('devices http', () => {
     const res = await request(app).get('/v1/me/devices');
     expect(res.status).toBe(401);
   });
+
+  it('forbids API keys that only have llm.use from listing devices', async () => {
+    const mem = createMemoryInput();
+    const app = createApp(mem.input);
+    await request(app).post('/v1/auth/register').send({
+      email: 'keyadmin@ysk.hk',
+      password: 'password1',
+      displayName: 'KeyAdmin',
+    });
+    const owner = await mem.users.findByEmail('keyadmin@ysk.hk');
+    if (!owner) throw new Error('missing owner');
+    owner.role = 'ADMIN';
+    await mem.users.save(owner);
+    const login = await request(app).post('/v1/auth/login').send({
+      email: 'keyadmin@ysk.hk',
+      password: 'password1',
+    });
+    const jwt = login.body.data.accessToken as string;
+    const created = await request(app)
+      .post('/v1/me/api-keys')
+      .set('authorization', `Bearer ${jwt}`)
+      .send({ name: 'ci', permissions: ['llm.use'] });
+    const token = created.body.data.token as string;
+    const devices = await request(app)
+      .get('/v1/me/devices')
+      .set('authorization', `Bearer ${token}`);
+    expect(devices.status).toBe(403);
+  });
 });

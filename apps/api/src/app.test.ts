@@ -90,6 +90,7 @@ describe('api auth', () => {
     const notes = await request(app)
       .get('/v1/notifications')
       .set('authorization', `Bearer ${token}`);
+    expect(notes.status).toBe(200);
     expect(notes.body.data.items.length).toBeGreaterThan(0);
     expect(mem.mail.sink.some((row) => row.template === 'auth.welcome')).toBe(true);
   });
@@ -150,6 +151,38 @@ describe('api auth', () => {
     });
     expect(verified.status).toBe(200);
     expect(verified.body.data.user.phone).toBe('+85291234567');
+  });
+
+  it('keeps 409 on duplicate register without saying the account exists', async () => {
+    const first = await request(app).post('/v1/auth/register').send({
+      email: 'dup@ysk.hk',
+      password: 'password1',
+      displayName: 'Dup',
+    });
+    expect(first.status).toBe(201);
+    const second = await request(app).post('/v1/auth/register').send({
+      email: 'dup@ysk.hk',
+      password: 'password1',
+      displayName: 'Dup',
+    });
+    expect(second.status).toBe(409);
+    expect(second.body.error.code).toBe('CONFLICT');
+    expect(String(second.body.error.message)).not.toMatch(/already exists/i);
+  });
+
+  it('does not auto-create a USER when OTP auto-create is off', async () => {
+    const gated = createMemoryInput({ otpAutoCreate: false });
+    const gatedApp = createApp(gated.input);
+    const requested = await request(gatedApp)
+      .post('/v1/auth/otp/request')
+      .send({ phone: '+85291234567' });
+    expect(requested.status).toBe(200);
+    const verified = await request(gatedApp).post('/v1/auth/otp/verify').send({
+      phone: '+85291234567',
+      code: gated.otpSink.last?.code,
+    });
+    expect(verified.status).toBe(401);
+    expect(await gated.users.findByPhone('+85291234567')).toBeNull();
   });
 
   it('accepts forgot for unknown emails and resets with a token', async () => {
@@ -458,6 +491,12 @@ describe('api auth', () => {
     const token = created.body.data.token as string;
     const list = await request(app).get('/v1/users').set('authorization', `Bearer ${token}`);
     expect(list.status).toBe(403);
+    const notes = await request(app)
+      .get('/v1/notifications')
+      .set('authorization', `Bearer ${token}`);
+    expect(notes.status).toBe(403);
+    const keys = await request(app).get('/v1/me/api-keys').set('authorization', `Bearer ${token}`);
+    expect(keys.status).toBe(403);
   });
 
   it('rejects an access JWT after logout when session lookup is wired', async () => {

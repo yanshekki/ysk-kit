@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { llmQuotaFromEnv, loadServerEnv, PublicConfigSchema } from './index.js';
+import {
+  apiListenHost,
+  llmQuotaFromEnv,
+  loadServerEnv,
+  otpAutoCreateEnabled,
+  PublicConfigSchema,
+} from './index.js';
 
 describe('config', () => {
   it('loads server env', () => {
@@ -15,6 +21,37 @@ describe('config', () => {
     expect(env.LLM_QUOTA_WINDOW_MS).toBe(3_600_000);
     expect(env.LLM_SYSTEM_PROMPT.length).toBeGreaterThan(0);
     expect(env.LOG_LEVEL).toBeUndefined();
+    expect(env.API_HOST).toBeUndefined();
+    expect(otpAutoCreateEnabled(env)).toBe(true);
+    expect(apiListenHost(env)).toBe('0.0.0.0');
+  });
+
+  it('binds loopback in production unless API_HOST is set', () => {
+    const env = loadServerEnv({
+      NODE_ENV: 'production',
+      DATABASE_URL: 'mysql://ysk:ysk@localhost:3306/ysk_kit',
+      JWT_SECRET: 'p'.repeat(32),
+    });
+    expect(apiListenHost(env)).toBe('127.0.0.1');
+    expect(
+      apiListenHost(
+        loadServerEnv({
+          NODE_ENV: 'production',
+          DATABASE_URL: 'mysql://ysk:ysk@localhost:3306/ysk_kit',
+          JWT_SECRET: 'p'.repeat(32),
+          API_HOST: '0.0.0.0',
+        }),
+      ),
+    ).toBe('0.0.0.0');
+  });
+
+  it('disables OTP auto-create when OTP_AUTO_CREATE is 0', () => {
+    const env = loadServerEnv({
+      DATABASE_URL: 'mysql://ysk:ysk@localhost:3306/ysk_kit',
+      JWT_SECRET: 'change-me-in-dev-only',
+      OTP_AUTO_CREATE: '0',
+    });
+    expect(otpAutoCreateEnabled(env)).toBe(false);
   });
 
   it('loads LOG_LEVEL when set', () => {

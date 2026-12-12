@@ -1,5 +1,6 @@
 pub mod modules;
 
+use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::sync::Arc;
 
 use axum::extract::{Path, Query, State};
@@ -27,6 +28,20 @@ pub struct AppState {
     pub auth_service: DefaultAuthService,
     pub user_service: DefaultUserService,
     // ysk-kit:rust-state-fields
+}
+
+pub fn listen_addr(port: u16, node_env: &str, api_host: Option<&str>) -> SocketAddr {
+    let default = if node_env == "production" {
+        Ipv4Addr::LOCALHOST
+    } else {
+        Ipv4Addr::UNSPECIFIED
+    };
+    let ip = api_host
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .and_then(|value| value.parse::<IpAddr>().ok())
+        .unwrap_or(IpAddr::V4(default));
+    SocketAddr::new(ip, port)
 }
 
 pub fn assert_production_jwt(secret: &str, node_env: &str) -> Result<(), AppError> {

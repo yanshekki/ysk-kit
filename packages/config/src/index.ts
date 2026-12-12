@@ -34,6 +34,7 @@ export const DEFAULT_LLM_QUOTA_WINDOW_MS = 3_600_000;
 export const ServerEnvSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   API_PORT: z.coerce.number().int().positive().default(3001),
+  API_HOST: z.string().optional(),
   DATABASE_URL: z.string().min(1),
   JWT_SECRET: z.string().min(8),
   JWT_ACCESS_TTL: z.string().default('15m'),
@@ -80,6 +81,7 @@ export const ServerEnvSchema = z.object({
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(60_000),
   TRUST_PROXY: z.string().optional(),
   METRICS_TOKEN: z.string().optional(),
+  OTP_AUTO_CREATE: z.string().optional(),
 });
 
 export type ServerEnv = z.infer<typeof ServerEnvSchema>;
@@ -91,6 +93,18 @@ export const PRODUCTION_JWT_MIN = 32;
 
 export const trustProxyEnabled = (env: Pick<ServerEnv, 'TRUST_PROXY'>): boolean =>
   env.TRUST_PROXY === '1' || env.TRUST_PROXY === 'true';
+
+export const otpAutoCreateEnabled = (env: Pick<ServerEnv, 'OTP_AUTO_CREATE'>): boolean => {
+  const raw = env.OTP_AUTO_CREATE;
+  if (raw === undefined || raw === '') return true;
+  return raw === '1' || raw === 'true';
+};
+
+export const apiListenHost = (env: Pick<ServerEnv, 'NODE_ENV' | 'API_HOST'>): string => {
+  const host = env.API_HOST?.trim();
+  if (host) return host;
+  return env.NODE_ENV === 'production' ? '127.0.0.1' : '0.0.0.0';
+};
 
 export const assertProductionSecrets = (env: ServerEnv): void => {
   if (env.NODE_ENV !== 'production') return;
@@ -114,6 +128,7 @@ export const loadServerEnv = (source: EnvMap = envMap()): ServerEnv => {
   const env = ServerEnvSchema.parse({
     NODE_ENV: source.NODE_ENV,
     API_PORT: source.API_PORT,
+    API_HOST: source.API_HOST,
     DATABASE_URL: source.DATABASE_URL,
     JWT_SECRET: source.JWT_SECRET,
     JWT_ACCESS_TTL: source.JWT_ACCESS_TTL,
@@ -160,6 +175,7 @@ export const loadServerEnv = (source: EnvMap = envMap()): ServerEnv => {
     RATE_LIMIT_WINDOW_MS: source.RATE_LIMIT_WINDOW_MS,
     TRUST_PROXY: source.TRUST_PROXY,
     METRICS_TOKEN: source.METRICS_TOKEN,
+    OTP_AUTO_CREATE: source.OTP_AUTO_CREATE,
   });
   assertProductionSecrets(env);
   return env;

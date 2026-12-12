@@ -8,6 +8,8 @@ Aligned with `.env.example`. Copy to `.env` for local runs. Never commit secrets
 |---|---|
 | `NODE_ENV` | `development` / `production`. Production seed requires `ALLOW_SEED=1`. Production OTP requires `TWILIO_*`. Production crypto requires `CRYPTO_MASTER_KEY`. Production `JWT_SECRET` must be at least 32 characters and must not be `change-me-in-dev-only`. |
 | `API_PORT` | HTTP listen port (default 3001). |
+| `API_HOST` | Listen address. Empty → `0.0.0.0` in development (Docker/LAN) and `127.0.0.1` in production. Set `0.0.0.0` when a production container must accept non-loopback traffic. |
+| `OTP_AUTO_CREATE` | Phone OTP verify auto-creates a USER when the phone is new. Default on. Set `0` or `false` to require an existing account. |
 | `API_PUBLIC_URL` | Absolute API URL for clients and OpenAPI. |
 | `WEB_PUBLIC_URL` | Web origin; password-reset and invite links. |
 | `ADMIN_PUBLIC_URL` | Admin origin. |

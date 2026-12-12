@@ -42,7 +42,7 @@ export const createPrismaUserRepository = (prisma: PrismaClient): IUserRepositor
       return toUserRecord(row);
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-        throw new AppError('CONFLICT', 'Account already exists');
+        throw new AppError('CONFLICT');
       }
       throw error;
     }

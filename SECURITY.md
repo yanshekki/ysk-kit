@@ -24,7 +24,11 @@ Web and admin keep access tokens in `localStorage` (`createWebStorageTokenStore`
 
 Compose MySQL (`ysk`/`ysk`) and Grafana (`admin`/`admin`) credentials are local-only developer defaults. Do not reuse them in production. The kit is not a deployed product.
 
-`GET /v1/users` requires the `user.list` permission (OPS and ADMIN). Newly registered USER accounts cannot list the directory. Phone OTP registration stays; request/verify paths have a tighter per-IP cap in addition to the per-phone cooldown.
+`GET /v1/users` requires the `user.list` permission (OPS and ADMIN). Newly registered USER accounts cannot list the directory. Phone OTP registration stays; request/verify paths have a tighter per-IP cap in addition to the per-phone cooldown. Set `OTP_AUTO_CREATE=0` to verify existing phones only.
+
+JWT users keep owner-scoped org, notification, device, and API-key self-service (`org.manage`, `notification.read`, `device.manage`, `apikey.manage`). A scoped API key that only has `llm.use` or `file.upload` cannot call those routes. Duplicate registration still returns HTTP 409 `CONFLICT` with a generic message.
+
+`API_HOST` defaults to `0.0.0.0` in development and `127.0.0.1` in production. Device push tokens stay plaintext so FCM/Expo can send. Compose Redis has no `requirepass` (local-only). `/docs` and `/openapi.json` stay public envelope exceptions. RPC still allows documented `http`/`localhost` and `/k/<apiKey>` path mode. Org-scoped creates still take a client `organizationId` and check membership.
 
 `create-ysk-app`, when installed from npm, resolves the Git tag to a commit SHA and downloads that commit's archive, then checks the extracted `package.json` name and version.
 

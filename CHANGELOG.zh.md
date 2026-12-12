@@ -52,6 +52,7 @@ Changesets 仍然撰寫每個套件的變更紀錄。這些檔案保留：
 
 ### 安全
 
+- 剩餘審查項的相容跟進：JWT 自助權限 `org.manage`／`notification.read`／`device.manage`／`apikey.manage`，範圍受限的 API 金鑰不能再打這些路徑；`API_HOST`（開發 `0.0.0.0`、生產 `127.0.0.1`）；重複註冊仍為 `CONFLICT` 但不再寫「帳號已存在」；可選 `OTP_AUTO_CREATE=0`。以下維持不變（關閉會破壞 starter）：客戶端 `organizationId` 加成員檢查、localStorage、裝置 token 明文、Compose Redis 無 `requirepass`、RPC 路徑模式與 `http`／`localhost`、公開 `/docs` 與 `/openapi.json`。
 - API 加固（F1–F26）：`GET /v1/users` 需要 `user.list`（USER 403；OPS／ADMIN 仍可列）；角色指派不可高過操作者；`--org-scoped` 產生器要成員資格；OTP 用 JWT pepper 做 HMAC-SHA256（未過期嘅舊 SHA-256 仍可驗證）；access JWT 綁未撤銷 session；生產拒絕 `RATE_LIMIT_MAX=0` 同未認證 `/metrics`（`METRICS_TOKEN`）；`TRUST_PROXY` 預設關閉，偽造 `X-Forwarded-For` 無效；Stripe checkout／portal URL 必須屬 `WEB_PUBLIC_URL`／`ADMIN_PUBLIC_URL`；處理 `customer.subscription.deleted` 同未付款 `payment_status`；RPC 客戶端只准 `http(s)`／`ws(s)`、封鎖 metadata 主機、唔跟 redirect、錯誤裡 redact `/k/<apiKey>`；JWT 驗證釘 `algorithms: ['HS256']`；Rust 生產拒絕公開 JWT 預設同種子 admin、CORS 按來源、OPS 不能停權、USER 不能列用戶；Scalar 文件釘 `@scalar/api-reference@1.32.10`。Web／admin 繼續用 `localStorage`（唔做會登出用戶嘅 cookie 遷移）。Compose MySQL／Grafana 密碼維持本機開發預設。
 - Compose Redis **8.12.1-alpine**。override：`source-map-js` **1.3.0**、`mysql2` **3.26.1**（跳過 canary）、`effect` **3.22.6**（3.x／prev；不是 effect 4）、`undici` **7.30.5**（`seven`；不是 undici 8）。pnpm 12.26.0 生命週期 `/bin/sh` 與尾段 tarball 解壓修正。
 

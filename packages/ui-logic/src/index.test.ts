@@ -14,6 +14,10 @@ describe('ui-logic', () => {
     expect(canAct('OPS', 'user.create')).toBe(true);
     expect(canAct('OPS', 'user.list')).toBe(true);
     expect(canAct('USER', 'user.list')).toBe(false);
+    expect(canAct('USER', 'org.manage')).toBe(true);
+    expect(canAct('USER', 'notification.read')).toBe(true);
+    expect(canAct('USER', 'device.manage')).toBe(true);
+    expect(canAct('USER', 'apikey.manage')).toBe(true);
     expect(canAct('OPS', 'user.suspend')).toBe(false);
   });
 

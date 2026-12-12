@@ -7,6 +7,7 @@ import type { DeviceService } from '../application/device-service';
 export const deviceHandlers = (service: DeviceService): Record<string, HttpHandler> => ({
   list: {
     auth: 'required',
+    permission: 'device.manage',
     handle: async ({ auth }) => {
       if (!auth) throw new AppError('UNAUTHENTICATED');
       return { status: 200, body: { ok: true, data: await service.list(auth.sub) } };
@@ -14,6 +15,7 @@ export const deviceHandlers = (service: DeviceService): Record<string, HttpHandl
   },
   register: {
     auth: 'required',
+    permission: 'device.manage',
     handle: async ({ body, auth }) => {
       if (!auth) throw new AppError('UNAUTHENTICATED');
       return {
@@ -24,6 +26,7 @@ export const deviceHandlers = (service: DeviceService): Record<string, HttpHandl
   },
   remove: {
     auth: 'required',
+    permission: 'device.manage',
     handle: async ({ params, auth }) => {
       if (!auth) throw new AppError('UNAUTHENTICATED');
       return {

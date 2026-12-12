@@ -1,7 +1,5 @@
-use std::net::SocketAddr;
-
 use tracing_subscriber::EnvFilter;
-use ysk_api::{build_router, AppState};
+use ysk_api::{build_router, listen_addr, AppState};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -30,7 +28,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .map_err(|e| std::io::Error::other(e.message))?;
     let app = build_router(state);
 
-    let addr = SocketAddr::from(([0, 0, 0, 0], port));
+    let api_host = std::env::var("API_HOST").ok();
+    let addr = listen_addr(port, &node_env, api_host.as_deref());
     tracing::info!(%addr, "ysk-api (rust) listening");
     let listener = tokio::net::TcpListener::bind(addr).await?;
     axum::serve(listener, app).await?;

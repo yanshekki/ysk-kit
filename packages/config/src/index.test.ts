@@ -26,13 +26,23 @@ describe('config', () => {
     expect(apiListenHost(env)).toBe('0.0.0.0');
   });
 
-  it('binds loopback in production unless API_HOST is set', () => {
+  it('keeps 0.0.0.0 when API_HOST is empty, including production', () => {
     const env = loadServerEnv({
       NODE_ENV: 'production',
       DATABASE_URL: 'mysql://ysk:ysk@localhost:3306/ysk_kit',
       JWT_SECRET: 'p'.repeat(32),
     });
-    expect(apiListenHost(env)).toBe('127.0.0.1');
+    expect(apiListenHost(env)).toBe('0.0.0.0');
+    expect(
+      apiListenHost(
+        loadServerEnv({
+          NODE_ENV: 'production',
+          DATABASE_URL: 'mysql://ysk:ysk@localhost:3306/ysk_kit',
+          JWT_SECRET: 'p'.repeat(32),
+          API_HOST: '127.0.0.1',
+        }),
+      ),
+    ).toBe('127.0.0.1');
     expect(
       apiListenHost(
         loadServerEnv({

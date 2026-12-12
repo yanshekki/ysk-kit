@@ -62,12 +62,12 @@ const start = async () => {
     const host = apiListenHost(composition.env);
     await app.listen({ port: composition.env.API_PORT, host });
     server = app.server;
-    composition.logger.info(`ysk-kit api (fastify) http://localhost:${composition.env.API_PORT}`);
+    composition.logger.info(`ysk-kit api (fastify) http://${host}:${composition.env.API_PORT}`);
   } else {
     const app = createApp(input);
     const host = apiListenHost(composition.env);
     server = app.listen(composition.env.API_PORT, host, () => {
-      composition.logger.info(`ysk-kit api http://localhost:${composition.env.API_PORT}`);
+      composition.logger.info(`ysk-kit api http://${host}:${composition.env.API_PORT}`);
     });
   }
 

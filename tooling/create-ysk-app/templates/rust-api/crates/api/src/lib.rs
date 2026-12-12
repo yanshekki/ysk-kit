@@ -30,17 +30,12 @@ pub struct AppState {
     // ysk-kit:rust-state-fields
 }
 
-pub fn listen_addr(port: u16, node_env: &str, api_host: Option<&str>) -> SocketAddr {
-    let default = if node_env == "production" {
-        Ipv4Addr::LOCALHOST
-    } else {
-        Ipv4Addr::UNSPECIFIED
-    };
+pub fn listen_addr(port: u16, _node_env: &str, api_host: Option<&str>) -> SocketAddr {
     let ip = api_host
         .map(str::trim)
         .filter(|value| !value.is_empty())
         .and_then(|value| value.parse::<IpAddr>().ok())
-        .unwrap_or(IpAddr::V4(default));
+        .unwrap_or(IpAddr::V4(Ipv4Addr::UNSPECIFIED));
     SocketAddr::new(ip, port)
 }
 

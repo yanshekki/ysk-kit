@@ -28,7 +28,7 @@ Compose MySQL (`ysk`/`ysk`) and Grafana (`admin`/`admin`) credentials are local-
 
 JWT users keep owner-scoped org, notification, device, and API-key self-service (`org.manage`, `notification.read`, `device.manage`, `apikey.manage`). A scoped API key that only has `llm.use` or `file.upload` cannot call those routes. Duplicate registration still returns HTTP 409 `CONFLICT` with a generic message.
 
-`API_HOST` defaults to `0.0.0.0` in development and `127.0.0.1` in production. Device push tokens stay plaintext so FCM/Expo can send. Compose Redis has no `requirepass` (local-only). `/docs` and `/openapi.json` stay public envelope exceptions. RPC still allows documented `http`/`localhost` and `/k/<apiKey>` path mode. Org-scoped creates still take a client `organizationId` and check membership.
+Empty `API_HOST` binds `0.0.0.0` in every `NODE_ENV` (including PM2 `NODE_ENV=production`) so existing reverse proxies, containers, and other hosts keep reaching port 3001. Set `API_HOST=127.0.0.1` for loopback-only. Device push tokens stay plaintext so FCM/Expo can send. Compose Redis has no `requirepass` (local-only). `/docs` and `/openapi.json` stay public envelope exceptions. RPC still allows documented `http`/`localhost` and `/k/<apiKey>` path mode. Org-scoped creates still take a client `organizationId` and check membership. `GET /v1/me` stays `auth: required` so JWT and existing API-key clients can identify the token.
 
 `create-ysk-app`, when installed from npm, resolves the Git tag to a commit SHA and downloads that commit's archive, then checks the extracted `package.json` name and version.
 

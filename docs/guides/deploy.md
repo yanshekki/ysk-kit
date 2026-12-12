@@ -32,7 +32,18 @@ pnpm --filter @ysk-kit/api build
 pm2 start ecosystem.config.cjs
 ```
 
-`ecosystem.config.cjs` loads `.env` with `node --env-file=.env`. API `instances` stays `1` unless `REDIS_URL` is set (Socket.IO Redis adapter). Raise forks only with Redis.
+`ecosystem.config.cjs` loads `.env` with `node --env-file=.env`. API `instances` stays `1` unless `REDIS_URL` is set (Socket.IO Redis adapter). Raise forks only with Redis. The file sets `NODE_ENV=production` and does **not** set `API_HOST`.
+
+### Listen address (`API_HOST`)
+
+Empty `API_HOST` binds `0.0.0.0` in every `NODE_ENV`, including PM2 production. Existing nginx-on-another-host, container, and LAN connections to port 3001 keep working after upgrade. Compose does not run the API process.
+
+| Deploy | Set |
+|---|---|
+| PM2, Docker published port, reverse proxy on another machine | leave `API_HOST` empty, or `API_HOST=0.0.0.0` in `.env` |
+| Same-machine reverse proxy only | `API_HOST=127.0.0.1` in `.env` |
+
+Do not put `API_HOST` in `ecosystem.config.cjs` `env`; Node `--env-file=.env` would lose to a PM2-set value.
 
 Development may set `RUN_WORKERS=1` so the API process also runs workers.
 

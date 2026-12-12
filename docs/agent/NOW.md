@@ -16,6 +16,7 @@ This kit is not a deployed product. Hosts and SHAs stay `unset`. Do not copy ano
 
 Max 3 dated plans (or none).
 
+- 2026-12-13 `api-security-compat` (full, approved) — restore empty `API_HOST` to `0.0.0.0` for PM2/production
 - 2026-12-13 `api-security-followup` (full, approved) — remaining F3–F25 compatible controls
 - 2026-12-12 `api-security-fixes` (full, approved) — F1–F26 + JWT HS256 pin
 

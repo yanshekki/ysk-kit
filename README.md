@@ -6,16 +6,26 @@ Language: [中文](README.zh.md) · English
 
 | | |
 |---|---|
+| **Company** | [YSK Limited](https://ysk.hk/) |
+| **Website** | [https://ysk.hk/](https://ysk.hk/) |
+| **Product** | [https://ysk.hk/products/ysk-kit](https://ysk.hk/products/ysk-kit) |
+| **Contact** | [email@ysk.hk](mailto:email@ysk.hk) |
 | **Version** | 1.7.1 |
 | **License** | MIT |
-| **Company** | [YSK Limited](https://ysk.hk/) |
-| **Contact** | email@ysk.hk |
 
-Requires **Node 26** (Current) and **pnpm 12** (plus **Rust 1.85+** / 2024 edition when scaffolding `--runtime rust` or `--with-rust-sidecar`). Agent law: [AGENTS.md](./AGENTS.md). Documentation map: [docs/README.md](docs/README.md).
+## Overview
 
-This repository is the living `saas` flavor (Node.js runtime). Identity, files, notifications, jobs, mail, API keys, crypto, and realtime are already wired. Product domains stay out of the kit.
+This repository is the living `saas` flavor (Node.js runtime). Product domains stay out of the kit.
 
-## Fifteen minutes to a product
+## Features
+
+Identity, files, notifications, jobs, mail, API keys, crypto, and realtime are already wired. Restore optional capabilities with `pnpm ysk-kit add llm|team|billing|push`. Ten finished product systems (fields, rules, screenshots) live in [examples/](examples/README.md). Apply one with `pnpm --filter @ysk-kit/examples start apply <slug> --yes`.
+
+## Requirements
+
+Requires **Node 26** (Current) and **pnpm 12** (plus **Rust 1.85+** / 2024 edition when scaffolding `--runtime rust` or `--with-rust-sidecar`). Agent law: [AGENTS.md](./AGENTS.md).
+
+## Quick start
 
 From npm (`npm create @ysk-kit/app` or `pnpm create @ysk-kit/app`; there is no unscoped `create-ysk-app` package):
 
@@ -58,9 +68,7 @@ pnpm ysk-kit add module appointment --crud --fields "title:string,amount:int" --
 cargo run -p ysk-api
 ```
 
-Default preset is **thin**: a copy of this tree with llm, billing, organizations, and push devices removed. `--preset full` keeps the living demonstration. Restore a capability with `pnpm ysk-kit add llm|team|billing|push`.
-
-Ten finished product systems (fields, rules, screenshots) live in [examples/](examples/README.md). Apply one with `pnpm --filter @ysk-kit/examples start apply <slug> --yes`.
+Default preset is **thin**: a copy of this tree with llm, billing, organizations, and push devices removed. `--preset full` keeps the living demonstration.
 
 ## Run this repository
 
@@ -81,9 +89,9 @@ pnpm dev
 | Admin | http://localhost:5174 |
 | OpenAPI UI | http://localhost:3001/docs (`GET /openapi.json`) |
 
-After seed, sign in as `admin@ysk.hk` / `ysk-admin-dev` (see `.env.example`). If ports 3001, 5173, or 5174 are already in use, change `API_PORT` and the matching `*_PUBLIC_URL` values in `.env`.
+After seed, sign in with the development accounts listed in `.env.example`. If ports 3001, 5173, or 5174 are already in use, change `API_PORT` and the matching `*_PUBLIC_URL` values in `.env`.
 
-Optional traces: `docker compose up -d jaeger`, set `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318`, UI http://localhost:16686. Optional metrics UI: `docker compose up -d prometheus grafana` — Prometheus http://localhost:9090, Grafana http://localhost:3000 (`admin` / `admin`).
+Optional traces: `docker compose up -d jaeger`, set `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318`, UI http://localhost:16686. Optional metrics UI: `docker compose up -d prometheus grafana` — Prometheus http://localhost:9090, Grafana http://localhost:3000.
 
 PostgreSQL or SQLite: `create-ysk-app --db postgresql|sqlite` rewrites the Prisma provider for a new product. In this repo, change `datasource.provider` and `DATABASE_URL` yourself.
 
@@ -132,6 +140,10 @@ Details: [flavors](docs/guides/flavors.md) and [ADR 0003](docs/adr/0003-dual-run
 - JSON responses use `{ ok, data }` / `{ ok, error }` except the four documented envelope exceptions.
 
 See [architecture](docs/architecture.md) and [AGENTS.md](./AGENTS.md).
+
+## Documentation
+
+Documentation map: [docs/README.md](docs/README.md). CLI, workspace scripts, and environment manuals are linked from Commands above. Architecture and agent law are linked from Rules (short) above.
 
 ## Changelog
 
@@ -193,3 +205,9 @@ MIT — see [LICENSE](./LICENSE).
 ## Author
 
 **Ki (yanshekki)** — [YSK Limited](https://ysk.hk/). [linktr.ee/yanshekki](https://linktr.ee/yanshekki)
+
+---
+
+[YSK Limited](https://ysk.hk/) · [https://ysk.hk/](https://ysk.hk/) · [email@ysk.hk](mailto:email@ysk.hk)
+
+Copyright © 2026 YSK Limited.

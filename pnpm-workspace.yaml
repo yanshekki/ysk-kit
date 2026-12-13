@@ -4,27 +4,28 @@ packages:
   - "tooling/*"
 
 overrides:
-  bullmq: "6.7.13"
+  bullmq: "6.7.14"
   react: "19.3.1"
   react-dom: "19.3.1"
-  # Expo 58 + React Native 0.88.1 (keep @react-native/* on the same line).
-  "@react-native/asset-utils": "0.88.1"
-  "@react-native/babel-plugin-codegen": "0.88.1"
-  "@react-native/codegen": "0.88.1"
-  "@react-native/community-cli-plugin": "0.88.1"
-  "@react-native/debugger-frontend": "0.88.1"
-  "@react-native/debugger-shell": "0.88.1"
-  "@react-native/dev-middleware": "0.88.1"
-  "@react-native/gradle-plugin": "0.88.1"
-  "@react-native/js-polyfills": "0.88.1"
-  "@react-native/normalize-colors": "0.88.1"
-  "@react-native/virtualized-lists": "0.88.1"
+  # Expo 58 + React Native 0.88.2 (keep @react-native/* on the same line).
+  "@react-native/asset-utils": "0.88.2"
+  "@react-native/babel-plugin-codegen": "0.88.2"
+  "@react-native/codegen": "0.88.2"
+  "@react-native/community-cli-plugin": "0.88.2"
+  "@react-native/debugger-frontend": "0.88.2"
+  "@react-native/debugger-shell": "0.88.2"
+  "@react-native/dev-middleware": "0.88.2"
+  "@react-native/gradle-plugin": "0.88.2"
+  "@react-native/js-polyfills": "0.88.2"
+  "@react-native/normalize-colors": "0.88.2"
+  "@react-native/virtualized-lists": "0.88.2"
   # GHSA-ggr8-5vv4-36mx: Prisma 7.10 pins deepmerge-ts 7.1.5. v8 fixes the advisory.
   deepmerge-ts: "8.0.2"
   # GHSA-cqhc-2h57-wpxf, GHSA-42r5-vhpq-m858, GHSA-g5xc-5w98-jfvm, GHSA-cx2f-j9fh-8g68
   mariadb: "3.5.5"
   # GHSA-3f6p-5ww8-9rcr, GHSA-rgwj-5xj2-c3m3: Prisma 7.10 pins mysql2 3.15.3.
-  mysql2: "3.26.1"
+  # 3.26.2–3.26.5 security hardening (nestTables, charset, packet bounds). Skip canary.
+  mysql2: "3.26.6"
   # One pg so bullmq's optional peer matches @bull-board (two copies break Queue types).
   pg: "8.23.1"
   # GHSA-68fv-2mgg-jv7q / CVE-2026-93749: indexed source-map offset DoS. Patched in 1.2.2; 1.3.0 is current 1.x.
@@ -42,8 +43,8 @@ overrides:
   # GHSA-f86p-h4j2-7qgj, GHSA-9wx9-5pv9-3349, GHSA-97r2-qh9m-474h, GHSA-wp97-x4hv-qvhp, GHSA-7rv5-mrxv-xcr9:
   # TanStack Router pulls seroval 1.6.7. Patched in 1.6.11. Stay on 1.6 (1.7 is a later minor).
   seroval: "1.6.12"
-  # GHSA-6pq8-jhm2-2vcw: qs.stringify arrayFormat comma DoS. Patched in 6.16.1; 6.17.1 is current stable 6.x.
-  qs: "6.17.1"
+  # GHSA-6pq8-jhm2-2vcw: qs.stringify arrayFormat comma DoS. Patched in 6.16.1; 6.17.2 is current stable 6.x.
+  qs: "6.17.2"
   # GHSA-w73w-hhm4-q25p: RSA multi-prime PEM/ASN.1. Also Oct 2026 PEM/TLS (GHSA-7wch-p9px-956x and siblings). Patched in 1.4.1; 1.4.4 is current.
   node-forge: "1.4.4"
   # GHSA-w74x-v6f9-j3xg, GHSA-wjr9-j795-jxcr, GHSA-xhq7-xmqj-769h, GHSA-333x-w4r6-6crp: Fastify pulls both 3.x (ajv) and 4.x (fast-json-stringify).
@@ -54,13 +55,14 @@ overrides:
   # GHSA-v775-f652-7rv6, GHSA-c8pq-854x-25q2: socket.io pulls engine.io <6.6.13.
   "engine.io": "6.6.13"
   # GHSA-37g9-w4hg-h9qr: socket.io-adapter pulls ws 8.x (<8.23.0) and react-native/metro pulls ws 7.x (<7.5.14).
-  "ws@8": "8.23.1"
-  "ws@7": "7.5.14"
+  # GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr: remote DoS. Patched in 8.23.2 / 7.5.15.
+  "ws@8": "8.23.2"
+  "ws@7": "7.5.15"
   # GHSA-6jpm-p5cq-9q44: vite pulls terser <5.51.3.
   terser: "5.51.4"
   # GHSA-qxr8-q827-836c, GHSA-c6wh-w8c3-cv3g, GHSA-cf2h-pxjq-68xw, GHSA-hqmv-qgp3-jx75: @fastify/static pulls glob 14 / minimatch 11 (keep Expo CLI on glob 13 / minimatch 10).
-  "glob@14": "14.0.7"
-  "minimatch@11": "11.0.10"
+  "glob@14": "14.0.9"
+  "minimatch@11": "11.0.13"
 
 allowBuilds:
   argon2: true
@@ -88,82 +90,83 @@ minimumReleaseAgeExclude:
   - "cross-spawn@7.1.2"
   - "engine.io@6.6.13"
   - "engine.io-parser@5.2.3 || 5.2.4"
-  - ws@7.5.14 || 8.23.1
+  - ws@7.5.14 || 7.5.15 || 8.23.1 || 8.23.2
   - "terser@5.51.4"
-  - "glob@14.0.7"
-  - "minimatch@11.0.10"
-  - "@biomejs/biome@2.6.10"
-  - "@biomejs/cli-darwin-arm64@2.6.10"
-  - "@biomejs/cli-darwin-x64@2.6.10"
-  - "@biomejs/cli-linux-arm64-musl@2.6.10"
-  - "@biomejs/cli-linux-arm64@2.6.10"
-  - "@biomejs/cli-linux-x64-musl@2.6.10"
-  - "@biomejs/cli-linux-x64@2.6.10"
-  - "@biomejs/cli-win32-arm64@2.6.10"
-  - "@biomejs/cli-win32-x64@2.6.10"
+  - "glob@14.0.7 || 14.0.9"
+  - "minimatch@11.0.10 || 11.0.13"
+  - "@biomejs/biome@2.6.10 || 2.6.11"
+  - "@biomejs/cli-darwin-arm64@2.6.10 || 2.6.11"
+  - "@biomejs/cli-darwin-x64@2.6.10 || 2.6.11"
+  - "@biomejs/cli-linux-arm64-musl@2.6.10 || 2.6.11"
+  - "@biomejs/cli-linux-arm64@2.6.10 || 2.6.11"
+  - "@biomejs/cli-linux-x64-musl@2.6.10 || 2.6.11"
+  - "@biomejs/cli-linux-x64@2.6.10 || 2.6.11"
+  - "@biomejs/cli-win32-arm64@2.6.10 || 2.6.11"
+  - "@biomejs/cli-win32-x64@2.6.10 || 2.6.11"
   - pg-cloudflare@1.4.1
   - pg-connection-string@2.14.1
   - pg-protocol@1.16.1
   - pg@8.23.1
   - electron-vite@6.0.0
-  - react-native@0.88.1
+  - react-native@0.88.1 || 0.88.2
   - source-map-js@1.3.0
-  - mysql2@3.26.1
+  - mysql2@3.26.1 || 3.26.6
   - effect@3.22.6
-  - "@aws-sdk/client-s3@3.1185.0"
-  - "@aws-sdk/s3-request-presigner@3.1185.0"
-  - "@expo/cli@58.1.15 || 58.1.18 || 58.1.20 || 58.1.21 || 58.1.22 || 58.1.23"
+  - "@aws-sdk/client-s3@3.1185.0 || 3.1189.0"
+  - "@aws-sdk/s3-request-presigner@3.1185.0 || 3.1189.0"
+  - "@expo/cli@58.1.15 || 58.1.18 || 58.1.20 || 58.1.21 || 58.1.22 || 58.1.23 || 58.1.25"
   - "@expo/config-plugins@58.0.10 || 58.0.13 || 58.0.14"
   - "@expo/config@58.0.8 || 58.0.10 || 58.0.12 || 58.0.13"
   - "@expo/image-utils@0.12.5 || 0.12.7"
   - "@expo/inline-modules@0.2.7 || 0.2.10 || 0.2.11"
   - "@expo/local-build-cache-provider@58.0.8 || 58.0.10 || 58.0.12 || 58.0.13"
-  - "@expo/metro-config@58.0.17 || 58.0.20 || 58.0.22 || 58.0.23 || 58.0.24 || 58.0.25"
-  - "@expo/metro-file-map@58.0.5 || 58.0.6 || 58.0.7 || 58.0.8"
+  - "@expo/metro@58.1.1"
+  - "@expo/metro-config@58.0.17 || 58.0.20 || 58.0.22 || 58.0.23 || 58.0.24 || 58.0.25 || 58.0.27"
+  - "@expo/metro-file-map@58.0.5 || 58.0.6 || 58.0.7 || 58.0.8 || 58.0.10"
   - "@expo/prebuild-config@58.0.16 || 58.0.18 || 58.0.20 || 58.0.21"
   - "@expo/require-utils@58.0.4 || 58.0.6"
-  - "@expo/router-server@58.0.17 || 58.0.20 || 58.0.23 || 58.0.24 || 58.0.25"
-  - "@react-native/asset-utils@0.88.1"
-  - "@react-native/codegen@0.88.1"
-  - "@react-native/community-cli-plugin@0.88.1"
-  - "@react-native/debugger-frontend@0.88.1"
-  - "@react-native/debugger-shell@0.88.1"
-  - "@react-native/dev-middleware@0.88.1"
-  - "@react-native/gradle-plugin@0.88.1"
-  - "@react-native/normalize-colors@0.88.1"
-  - "@react-native/virtualized-lists@0.88.1"
-  - "@tanstack/query-core@5.108.5 || 5.108.6"
-  - "@tanstack/react-query@5.108.5 || 5.108.6"
+  - "@expo/router-server@58.0.17 || 58.0.20 || 58.0.23 || 58.0.24 || 58.0.25 || 58.0.27"
+  - "@react-native/asset-utils@0.88.1 || 0.88.2"
+  - "@react-native/codegen@0.88.1 || 0.88.2"
+  - "@react-native/community-cli-plugin@0.88.1 || 0.88.2"
+  - "@react-native/debugger-frontend@0.88.1 || 0.88.2"
+  - "@react-native/debugger-shell@0.88.1 || 0.88.2"
+  - "@react-native/dev-middleware@0.88.1 || 0.88.2"
+  - "@react-native/gradle-plugin@0.88.1 || 0.88.2"
+  - "@react-native/normalize-colors@0.88.1 || 0.88.2"
+  - "@react-native/virtualized-lists@0.88.1 || 0.88.2"
+  - "@tanstack/query-core@5.108.5 || 5.108.6 || 5.108.7"
+  - "@tanstack/react-query@5.108.5 || 5.108.6 || 5.108.7"
   - "@tanstack/react-router@1.171.0"
   - "@vitest/coverage-v8@5.1.2"
   - "@vitest/mocker@5.1.2"
   - "@vitest/spy@5.1.2"
-  - babel-preset-expo@58.0.20 || 58.0.23 || 58.0.25 || 58.0.26 || 58.0.27 || 58.0.28
+  - babel-preset-expo@58.0.20 || 58.0.23 || 58.0.25 || 58.0.26 || 58.0.27 || 58.0.28 || 58.0.30
   - expo-asset@58.0.18 || 58.0.21
   - expo-constants@58.0.13 || 58.0.16
-  - expo-file-system@58.0.15 || 58.0.16
+  - expo-file-system@58.0.15 || 58.0.16 || 58.0.18
   - expo-modules-autolinking@58.0.15 || 58.1.0
-  - expo-modules-core@58.0.26 || 58.0.29 || 58.1.0 || 58.2.0 || 58.2.1
+  - expo-modules-core@58.0.26 || 58.0.29 || 58.1.0 || 58.2.0 || 58.2.1 || 58.2.2
   - expo-modules-jsi@58.0.19 || 58.0.23 || 58.0.24
-  - expo@58.1.1
-  - expo-secure-store@58.0.3
-  - expo-status-bar@58.0.5
+  - expo@58.1.1 || 58.1.3
+  - expo-secure-store@58.0.3 || 58.0.4
+  - expo-status-bar@58.0.5 || 58.0.6
   - vitest@5.1.2
-  - "@react-native/babel-plugin-codegen@0.88.1"
-  - "@react-native/js-polyfills@0.88.1"
-  - bullmq@6.7.12 || 6.7.13
-  - electron@45.6.1
+  - "@react-native/babel-plugin-codegen@0.88.1 || 0.88.2"
+  - "@react-native/js-polyfills@0.88.1 || 0.88.2"
+  - bullmq@6.7.12 || 6.7.13 || 6.7.14
+  - electron@45.6.1 || 45.7.0
   - body-parser@2.4.0
   - undici@7.30.5
   - fast-uri@3.1.9 || 4.2.4
   - seroval@1.6.12
-  - qs@6.17.1
+  - qs@6.17.1 || 6.17.2
   - node-forge@1.4.4
-  - jose@6.3.0
-  - nodemailer@10.6.3 || 10.6.4
-  - "@types/node@26.6.11"
+  - jose@6.3.0 || 6.3.1
+  - nodemailer@10.6.3 || 10.6.4 || 10.6.6
+  - "@types/node@26.6.11 || 26.6.12"
   - "@types/react@19.3.3"
-  - "@changesets/cli@3.1.0"
+  - "@changesets/cli@3.1.0 || 3.2.0"
   - ioredis@6.1.1
   - tailwind-merge@3.7.3
   - "@opentelemetry/semantic-conventions@1.45.0"
@@ -183,19 +186,25 @@ minimumReleaseAgeExclude:
   - "@turbo/linux-x64@2.11.14"
   - "@turbo/windows-arm64@2.11.14"
   - "@turbo/windows-x64@2.11.14"
-  - dependency-cruiser@18.9.0
-  - vite@8.4.1
+  - dependency-cruiser@18.9.0 || 18.9.1
+  - vite@8.4.1 || 8.4.2
   - "@vitejs/plugin-react@6.3.1"
-  - "@playwright/test@1.65.2"
-  - playwright@1.65.2
+  - "@playwright/test@1.65.2 || 1.66.0"
+  - playwright@1.65.2 || 1.66.0
+  - playwright-core@1.65.2 || 1.66.0
   - "@fastify/cors@11.4.3"
   - "@bull-board/api@9.14.0"
   - "@bull-board/express@9.14.0"
   - "@bull-board/fastify@9.14.0"
   - "@expo/fingerprint@0.21.8 || 0.21.10 || 0.22.0"
-  - "@expo/log-box@58.0.14 || 58.0.15"
+  - "@expo/log-box@58.0.14 || 58.0.15 || 58.0.16"
   - "@expo/schema-utils@58.0.3"
   - supertest@7.3.2
-  - "@testing-library/user-event@14.6.14"
+  - "@testing-library/user-event@14.6.14 || 14.6.15"
   - "@bull-board/ui@9.14.0"
   - "@tanstack/router-core@1.172.0"
+  - tsx@4.23.15 || 4.23.16
+  - argon2@0.45.2 || 0.45.3
+  - fastify@5.12.8 || 5.12.9
+  - "@biomejs/cli-android-arm64@2.6.11"
+  - "@biomejs/cli-android-x64@2.6.11"

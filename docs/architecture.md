@@ -19,11 +19,11 @@ Agent law: [AGENTS.md](../AGENTS.md). Guides expand the topics summarised here. 
 
 | Layer | Default | Alternative |
 |---|---|---|
-| Monorepo | pnpm 12.23.0 workspaces + Turborepo 2.11.13 | — |
+| Monorepo | pnpm 12.29.0 workspaces + Turborepo 2.11.14 | — |
 | Language | TypeScript 6.0.3 `strict` + `exactOptionalPropertyTypes` | Rust 2024 edition (`1.99.1`, `unsafe_code = "forbid"`) on `--runtime rust`; TypeScript 7 when dependency-cruiser supports that compiler API |
 | Web / admin | Vite 8.4 + React 19.3 + TanStack Router + TanStack Query + Tailwind CSS 4 | Next.js only if a product needs SSR |
 | Desktop | Electron 45 + electron-vite 6.0.0 + Vite 8 | electron-vite 6 is npm `latest`; rollback is Vite 7 + electron-vite 5 |
-| Mobile | Expo 58.1.0 / React Native 0.88.1 / React 19.3 | Expo 58.1.0 and React Native 0.88.1 are npm `latest` |
+| Mobile | Expo 58.1.3 / React Native 0.88.2 / React 19.3 | Expo 58.1.3 and React Native 0.88.2 are npm `latest` (SDK 59 / RN 0.89 held) |
 | HTTP API | Express 5 adapter (default) | Fastify 5 via `HTTP_ADAPTER=fastify`, or Axum 0.8 via `create-ysk-app --runtime rust` ([ADR 0003](adr/0003-dual-runtime-rust.md)) |
 | Contract | In-tree `defineContract` (`@ysk-kit/contracts`, zero external deps) + Zod 4 | `initContract` alias preserved; `generate rust-contracts` emits Rust `serde` DTOs ([ADR 0001](adr/0001-ts-rest.md)) |
 | Database | Prisma 7.10 (`prisma-client` generator, MariaDB adapter, client at `apps/api/src/generated/prisma`) | PostgreSQL or SQLite via `--db`; SQLx 0.8 (`mysql` / `postgresql` / `sqlite`) on `--runtime rust` |
@@ -34,7 +34,7 @@ Agent law: [AGENTS.md](../AGENTS.md). Guides expand the topics summarised here. 
 | Lint | Biome 2.6 | — |
 | Test | Vitest 5.1, Testing Library, one Playwright Chromium smoke | — |
 | Docs | `defineContract` + Zod 4 `z.toJSONSchema` → OpenAPI 3.1 → Scalar at `GET /docs` | — |
-| Runtime | Node 26.13 LTS (Lithium), `engines.node` `>=26.13.1` | Rust 1.85+ (`rust-toolchain` 1.99.1) when `--runtime rust` or `--with-rust-sidecar` is chosen |
+| Runtime | Node 26.15 LTS (Lithium), `engines.node` `>=26.15.0` | Rust 1.85+ (`rust-toolchain` 1.99.1) when `--runtime rust` or `--with-rust-sidecar` is chosen |
 | Observability | Prometheus `GET /metrics`; optional OTLP traces/metrics; optional Jaeger / Grafana in Compose | — |
 
 Prisma is the default ORM because of migrations, Studio, nested writes, and hiring. Domain still talks to an `IRepository` port — never `import { prisma }` from application code. Drizzle is not shipped. tRPC is not the default; public HTTP, webhooks, and non-TypeScript clients need REST.

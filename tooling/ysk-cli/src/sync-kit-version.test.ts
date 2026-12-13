@@ -39,18 +39,24 @@ describe('kit version sync', () => {
       return;
     }
     const names = new Set<string>();
-    const bumps = new Set<string>();
+    const expected = pkgs.map((pkg) => pkg.name);
     for (const file of files) {
       const text = readFileSync(join(dir, file), 'utf8');
+      const fileNames = new Set<string>();
+      const fileBumps = new Set<string>();
       for (const match of text.matchAll(/"(@ysk-kit\/[^"]+)":\s*(patch|minor|major)/g)) {
         const pkgName = match[1];
         const bump = match[2];
-        if (pkgName) names.add(pkgName);
-        if (bump) bumps.add(bump);
+        if (pkgName) {
+          names.add(pkgName);
+          fileNames.add(pkgName);
+        }
+        if (bump) fileBumps.add(bump);
       }
+      expect([...fileNames].sort(), file).toEqual(expected);
+      expect(fileBumps.size, file).toBe(1);
     }
-    expect([...names].sort()).toEqual(pkgs.map((pkg) => pkg.name));
-    expect(bumps.size).toBe(1);
+    expect([...names].sort()).toEqual(expected);
   });
 
   it('copies the create-app version into the root package.json', () => {

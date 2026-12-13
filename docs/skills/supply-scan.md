@@ -50,7 +50,7 @@ Do not use for diff-scoped authz / tenancy / secrets ([security-review](security
    | Rule | Meaning | Typical fix |
    |---|---|---|
    | `runtime-below-floor` | Host or CLI Node/PHP/Rust patch is below the line min | Install the patched runtime / toolchain |
-   | `constraint-below-floor` | `engines.node`, `require.php`, or `rust-toolchain.toml` still allows a vulnerable patch | Raise the range (kit: `>=26.13.1`, PHP `>=8.2.36`, Rust `1.99.1`) |
+   | `constraint-below-floor` | `engines.node`, `require.php`, or `rust-toolchain.toml` still allows a vulnerable patch | Raise the range (kit: `>=26.15.0`, PHP `>=8.2.36`, Rust `1.99.1`) |
    | `runtime-eol` | PHP ≤8.1 (no upstream php2shell fix) | Migrate to a supported line |
    | `compromised-package` | Lockfile matches a catalog IOC (Shai-Hulud-class) | Remove / pin a known-good version; rotate credentials |
    | `audit-advisory` | `--online` GHSA not in `ignoreGhsas` | Override a patched release, or document an ignore |
@@ -64,9 +64,9 @@ Do not use for diff-scoped authz / tenancy / secrets ([security-review](security
 
 ## Catalog
 
-`tooling/ysk-cli/src/supply/catalog.json` ships inside `@ysk-kit/cli`. Current floors (`updated` 2026-11-22):
+`tooling/ysk-cli/src/supply/catalog.json` ships inside `@ysk-kit/cli`. Current floors (`updated` 2026-12-13):
 
-- Node 22 ≥ 22.23.5, 24 ≥ 24.22.3, 26 ≥ 26.13.1 (CVE-2026-111497 plus Node 26.13.1 http2/tls: CVE-2026-123863, 123864, 123865, 123866, 123872, 123874, 126051 and siblings).
+- Node 22 ≥ 22.24.0, 24 ≥ 24.24.0, 26 ≥ 26.15.0 (December 2026 security: CVE-2026-143941, 143942, 143943, 143948 and siblings; keep CVE-2026-111497 / CVE-2026-123863).
 - PHP 8.2 ≥ 8.2.36, 8.3 ≥ 8.3.37, 8.4 ≥ 8.4.28, 8.5 ≥ 8.5.13 (php.net 2026-11-19 security releases; keep CVE-2026-109618 / CVE-2026-109619; add 8.5.13 IDs from ChangeLog-8). PHP 8.6 ≥ 8.6.0 catalog line only (GA 2026-11-19; php-bridge stays 8.2). PHP ≤8.1 is EOL.
 - Rust 1.99 ≥ 1.99.1 (`rust-toolchain.toml` and host `rustc` when Rust crates exist).
 - Linux reminders: Dirty Frag (CVE-2026-43284), ptrace LPE (CVE-2026-46333) — inventory only.
@@ -96,7 +96,7 @@ repo: engines.node <range> composer.php <range|none>
 
 | Rule | Component | Have | Need | Advisories | Action |
 |---|---|---|---|---|---|
-| 1 | node | 26.13.0 | 26.13.1 | CVE-2026-123863 | install patched Node |
+| 1 | node | 26.13.1 | 26.15.0 | CVE-2026-143941 | install patched Node |
 
 Online: ran | skipped
 Done: no | yes

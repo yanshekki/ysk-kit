@@ -271,7 +271,7 @@ const jaegerService = `  jaeger:
       - "16686:16686"
       - "4318:4318"
   prometheus:
-    image: prom/prometheus:v3.16.0
+    image: prom/prometheus:v3.17.0
     restart: unless-stopped
     extra_hosts:
       - "host.docker.internal:host-gateway"
@@ -280,7 +280,7 @@ const jaegerService = `  jaeger:
     volumes:
       - ./deploy/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
   grafana:
-    image: grafana/grafana:13.3.2
+    image: grafana/grafana:13.3.3
     restart: unless-stopped
     ports:
       - "3000:3000"
@@ -309,7 +309,7 @@ services:
       - ysk_kit_mysql:/var/lib/mysql
     command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
   redis:
-    image: redis:8.12.1-alpine
+    image: redis:8.12.2-alpine
     restart: unless-stopped
     ports:
       - "6379:6379"
@@ -331,7 +331,7 @@ const pgCompose = `services:
     volumes:
       - ysk_kit_pg:/var/lib/postgresql/data
   redis:
-    image: redis:8.12.1-alpine
+    image: redis:8.12.2-alpine
     restart: unless-stopped
     ports:
       - "6379:6379"
@@ -342,7 +342,7 @@ volumes:
 
 const sqliteCompose = `services:
   redis:
-    image: redis:8.12.1-alpine
+    image: redis:8.12.2-alpine
     restart: unless-stopped
     ports:
       - "6379:6379"

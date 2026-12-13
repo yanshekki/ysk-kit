@@ -17,8 +17,8 @@ pnpm ysk-kit check supply --repo-only --online
 ## What a finding looks like
 
 ```text
-runtime-below-floor  node  have=v26.13.0 need=26.13.1  CVE-2026-123863
-constraint-below-floor  engines.node  have=>=26.0.0 need=26.13.1  package.json  CVE-2026-123863
+runtime-below-floor  node  have=v26.13.1 need=26.15.0  CVE-2026-143941
+constraint-below-floor  engines.node  have=>=26.0.0 need=26.15.0  package.json  CVE-2026-143941
 ```
 
 `--json` prints `{ ok, catalogUpdated, inventory, findings }` for agents.
@@ -27,7 +27,7 @@ constraint-below-floor  engines.node  have=>=26.0.0 need=26.13.1  package.json  
 
 | Finding | Fix |
 |---|---|
-| Node below floor | Install ≥26.13.1; set `engines.node` to `>=26.13.1` |
+| Node below floor | Install ≥26.15.0; set `engines.node` to `>=26.15.0` |
 | PHP below floor | Install the patched line (8.2.36 / 8.3.37 / 8.4.28 / 8.5.13); composer `>=8.2.36` |
 | Rust below floor | Update `rustc` / `rust-toolchain.toml` to `1.99.1` or newer |
 | GHSA | Workspace override to a patched release, or documented `ignoreGhsas` |

@@ -10,7 +10,7 @@ Language: [中文](README.zh.md) · English
 | **Website** | [https://ysk.hk/](https://ysk.hk/) |
 | **Product** | [https://ysk.hk/products/ysk-kit](https://ysk.hk/products/ysk-kit) |
 | **Contact** | [email@ysk.hk](mailto:email@ysk.hk) |
-| **Version** | 1.7.1 |
+| **Version** | 1.8.0 |
 | **License** | MIT |
 
 ## Overview

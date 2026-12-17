@@ -19,7 +19,7 @@
     "@ysk-kit/auth": "workspace:*",
     "@ysk-kit/contracts": "workspace:*",
     "@ysk-kit/domain-kernel": "workspace:*",
-    "fastify": "^5.12.8"
+    "fastify": "^5.12.9"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

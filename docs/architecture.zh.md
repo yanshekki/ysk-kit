@@ -34,7 +34,7 @@ Agent 法律：[AGENTS.zh.md](../AGENTS.zh.md)。本檔摘要的主題，指南�
 | Lint | Biome 2.6 | — |
 | 測試 | Vitest 5.1、Testing Library、一條 Playwright Chromium smoke | — |
 | 文件 | `defineContract` + Zod 4 `z.toJSONSchema` → OpenAPI 3.1 → Scalar（`GET /docs`） | — |
-| 運行時 | Node 26.13 LTS（Lithium），`engines.node` `>=26.13.1` | 選用 `--runtime rust` 或 `--with-rust-sidecar` 時使用 Rust 1.85+（`rust-toolchain` 1.99.1） |
+| 運行時 | Node 26.15 LTS（Lithium），`engines.node` `>=26.15.1` | 選用 `--runtime rust` 或 `--with-rust-sidecar` 時使用 Rust 1.85+（`rust-toolchain` 1.99.1） |
 | 觀測 | Prometheus `GET /metrics`；可選 OTLP traces／metrics；Compose 可選 Jaeger／Grafana | — |
 
 預設 ORM 是 Prisma，因為遷移、Studio、巢狀寫入與招聘。Domain 仍然只對 `IRepository` port 說話——application 程式永不 `import { prisma }`。未附帶 Drizzle。tRPC 不是預設；公開 HTTP、webhook 與非 TypeScript 客戶端需要 REST。

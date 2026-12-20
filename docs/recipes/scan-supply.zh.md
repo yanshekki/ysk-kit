@@ -17,8 +17,8 @@ pnpm ysk-kit check supply --repo-only --online
 ## finding 長這樣
 
 ```text
-runtime-below-floor  node  have=v26.13.0 need=26.13.1  CVE-2026-123863
-constraint-below-floor  engines.node  have=>=26.0.0 need=26.13.1  package.json  CVE-2026-123863
+runtime-below-floor  node  have=v26.13.1 need=26.15.1  CVE-2026-143945
+constraint-below-floor  engines.node  have=>=26.0.0 need=26.15.1  package.json  CVE-2026-143945
 ```
 
 `--json` 印出 `{ ok, catalogUpdated, inventory, findings }` 給 agent。
@@ -27,8 +27,8 @@ constraint-below-floor  engines.node  have=>=26.0.0 need=26.13.1  package.json  
 
 | Finding | 修法 |
 |---|---|
-| Node 低於下限 | 安裝 ≥26.13.1；把 `engines.node` 設成 `>=26.13.1` |
-| PHP 低於下限 | 安裝已修補線（8.2.36／8.3.37／8.4.28／8.5.13）；composer `>=8.2.36` |
+| Node 低於下限 | 安裝 ≥26.15.1；把 `engines.node` 設成 `>=26.15.1` |
+| PHP 低於下限 | 安裝已修補線（8.2.37／8.3.38／8.4.29／8.5.14）；composer `>=8.2.37` |
 | Rust 低於下限 | 將 `rustc`／`rust-toolchain.toml` 升至 `1.99.1` 或更新 |
 | GHSA | 工作區 override 到已修補版本，或有說明的 `ignoreGhsas` |
 | 未釘的 Action | `uses: owner/repo@<40 字元 sha>` |

@@ -2,10 +2,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
 export type ErrorRule =
-  | 'application-throw-plain-error'
-  | 'console-in-api'
-  | 'log-process-env'
-  | 'rust-handler-unwrap';
+  'application-throw-plain-error' | 'console-in-api' | 'log-process-env' | 'rust-handler-unwrap';
 
 export type ErrorFinding = {
   rule: ErrorRule;

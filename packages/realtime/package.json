@@ -16,11 +16,11 @@
     "@socket.io/redis-adapter": "^8.3.0",
     "@socket.io/redis-emitter": "^5.1.0",
     "@ysk-kit/auth": "workspace:*",
-    "ioredis": "^6.1.1",
+    "ioredis": "^6.2.0",
     "socket.io": "^4.8.4"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   },

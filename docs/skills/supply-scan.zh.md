@@ -50,7 +50,7 @@ Language: [English](supply-scan.md) · 中文
    | 規則 | 意思 | 典型修法 |
    |---|---|---|
    | `runtime-below-floor` | 主機或 CLI 的 Node／PHP／Rust patch 低於該線下限 | 安裝已修補的執行環境／工具鏈 |
-   | `constraint-below-floor` | `engines.node`、`require.php` 或 `rust-toolchain.toml` 仍允許易受攻擊的 patch | 提高範圍（kit：`>=26.13.1`，PHP `>=8.2.36`，Rust `1.99.1`） |
+   | `constraint-below-floor` | `engines.node`、`require.php` 或 `rust-toolchain.toml` 仍允許易受攻擊的 patch | 提高範圍（kit：`>=26.15.1`，PHP `>=8.2.37`，Rust `1.99.1`） |
    | `runtime-eol` | PHP ≤8.1（上游沒有 php2shell 修補） | 遷到受支援的線 |
    | `compromised-package` | lockfile 命中目錄 IOC（Shai-Hulud 類） | 移除／釘已知安全版本；輪換憑證 |
    | `audit-advisory` | `--online` GHSA 不在 `ignoreGhsas` | override 已修補版本，或寫明 ignore |
@@ -64,10 +64,10 @@ Language: [English](supply-scan.md) · 中文
 
 ## 目錄
 
-`tooling/ysk-cli/src/supply/catalog.json` 隨 `@ysk-kit/cli` 發佈。現行下限（`updated` 2026-11-22）：
+`tooling/ysk-cli/src/supply/catalog.json` 隨 `@ysk-kit/cli` 發佈。現行下限（`updated` 2026-12-20）：
 
-- Node 22 ≥ 22.23.5、24 ≥ 24.22.3、26 ≥ 26.13.1（CVE-2026-111497，加上 Node 26.13.1 http2／tls：CVE-2026-123863、123864、123865、123866、123872、123874、126051 及同波次）。
-- PHP 8.2 ≥ 8.2.36、8.3 ≥ 8.3.37、8.4 ≥ 8.4.28、8.5 ≥ 8.5.13（php.net 2026-11-19 安全版；保留 CVE-2026-109618／CVE-2026-109619；加入 ChangeLog-8 的 8.5.13 ID）。PHP 8.6 ≥ 8.6.0 只在目錄（GA 2026-11-19；php-bridge 仍是 8.2）。PHP ≤8.1 已 EOL。
+- Node 22 ≥ 22.24.0、24 ≥ 24.24.0、26 ≥ 26.15.1（2026-12 安全版：CVE-2026-143945 JSON.parse Critical、CVE-2026-143941、143942、143943、143948 及同波次；保留 CVE-2026-111497／CVE-2026-123863）。
+- PHP 8.2 ≥ 8.2.37、8.3 ≥ 8.3.38、8.4 ≥ 8.4.29、8.5 ≥ 8.5.14（保留 CVE-2026-109618／CVE-2026-109619）。PHP 8.6 ≥ 8.6.1 只在目錄（php-bridge 仍是 8.2）。PHP ≤8.1 已 EOL。
 - Rust 1.99 ≥ 1.99.1（當存在 Rust crate 時檢查 `rust-toolchain.toml` 與主機 `rustc`）。
 - Linux 提醒：Dirty Frag（CVE-2026-43284）、ptrace LPE（CVE-2026-46333）——只盤點。
 - npm 種子：`@ctrl/tinycolor` 4.1.1／4.1.2（Shai-Hulud）。完整度靠 `--online`。
@@ -96,7 +96,7 @@ repo: engines.node <range> composer.php <range|none>
 
 | Rule | Component | Have | Need | Advisories | Action |
 |---|---|---|---|---|---|
-| 1 | node | 26.13.0 | 26.13.1 | CVE-2026-123863 | install patched Node |
+| 1 | node | 26.13.1 | 26.15.1 | CVE-2026-143945 | install patched Node |
 
 Online: ran | skipped
 Done: no | yes

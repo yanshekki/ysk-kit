@@ -667,16 +667,10 @@ export const createRpcClientFromEnv = (
 };
 
 export type MemoryJsonValue =
-  | string
-  | number
-  | boolean
-  | null
-  | readonly unknown[]
-  | Readonly<Record<string, unknown>>;
+  string | number | boolean | null | readonly unknown[] | Readonly<Record<string, unknown>>;
 
 export type MemoryRpcMethodHandler =
-  | MemoryJsonValue
-  | ((params: RpcParams | undefined) => unknown | Promise<unknown>);
+  MemoryJsonValue | ((params: RpcParams | undefined) => unknown | Promise<unknown>);
 
 export interface MemoryRestRequest {
   readonly method: 'GET' | 'POST';
@@ -685,8 +679,7 @@ export interface MemoryRestRequest {
 }
 
 export type MemoryRestHandler =
-  | MemoryJsonValue
-  | ((req: MemoryRestRequest) => unknown | Promise<unknown>);
+  MemoryJsonValue | ((req: MemoryRestRequest) => unknown | Promise<unknown>);
 
 export interface RecordedRpcCall {
   readonly kind: 'rpc' | 'rest-get' | 'rest-post';

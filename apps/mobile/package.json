@@ -13,15 +13,15 @@
     "@ysk-kit/contracts": "workspace:*",
     "@ysk-kit/sdk": "workspace:*",
     "@ysk-kit/ui-logic": "workspace:*",
-    "expo": "^58.1.1",
-    "expo-secure-store": "~58.0.3",
-    "expo-status-bar": "~58.0.5",
+    "expo": "^58.1.4",
+    "expo-secure-store": "~58.0.4",
+    "expo-status-bar": "~58.0.6",
     "react": "19.3.1",
-    "react-native": "0.88.1"
+    "react-native": "0.88.2"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
-    "@types/react": "^19.3.3",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   }

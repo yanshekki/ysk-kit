@@ -34,7 +34,7 @@ Agent law: [AGENTS.md](../AGENTS.md). Guides expand the topics summarised here. 
 | Lint | Biome 2.6 | — |
 | Test | Vitest 5.1, Testing Library, one Playwright Chromium smoke | — |
 | Docs | `defineContract` + Zod 4 `z.toJSONSchema` → OpenAPI 3.1 → Scalar at `GET /docs` | — |
-| Runtime | Node 26.13 LTS (Lithium), `engines.node` `>=26.13.1` | Rust 1.85+ (`rust-toolchain` 1.99.1) when `--runtime rust` or `--with-rust-sidecar` is chosen |
+| Runtime | Node 26.15 LTS (Lithium), `engines.node` `>=26.15.1` | Rust 1.85+ (`rust-toolchain` 1.99.1) when `--runtime rust` or `--with-rust-sidecar` is chosen |
 | Observability | Prometheus `GET /metrics`; optional OTLP traces/metrics; optional Jaeger / Grafana in Compose | — |
 
 Prisma is the default ORM because of migrations, Studio, nested writes, and hiring. Domain still talks to an `IRepository` port — never `import { prisma }` from application code. Drizzle is not shipped. tRPC is not the default; public HTTP, webhooks, and non-TypeScript clients need REST.

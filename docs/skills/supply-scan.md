@@ -64,7 +64,7 @@ Do not use for diff-scoped authz / tenancy / secrets ([security-review](security
 
 ## Catalog
 
-`tooling/ysk-cli/src/supply/catalog.json` ships inside `@ysk-kit/cli`. Current floors (`updated` 2026-12-20):
+`tooling/ysk-cli/src/supply/catalog.json` ships inside `@ysk-kit/cli`. Current floors (`updated` 2026-12-27):
 
 - Node 22 ≥ 22.24.0, 24 ≥ 24.24.0, 26 ≥ 26.15.1 (December 2026 security: CVE-2026-143945 JSON.parse Critical, CVE-2026-143941, 143942, 143943, 143948 and siblings; keep CVE-2026-111497 / CVE-2026-123863).
 - PHP 8.2 ≥ 8.2.37, 8.3 ≥ 8.3.38, 8.4 ≥ 8.4.29, 8.5 ≥ 8.5.14 (keep CVE-2026-109618 / CVE-2026-109619). PHP 8.6 ≥ 8.6.1 catalog line only (php-bridge stays 8.2). PHP ≤8.1 is EOL.

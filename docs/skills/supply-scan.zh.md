@@ -64,7 +64,7 @@ Language: [English](supply-scan.md) · 中文
 
 ## 目錄
 
-`tooling/ysk-cli/src/supply/catalog.json` 隨 `@ysk-kit/cli` 發佈。現行下限（`updated` 2026-12-20）：
+`tooling/ysk-cli/src/supply/catalog.json` 隨 `@ysk-kit/cli` 發佈。現行下限（`updated` 2026-12-27）：
 
 - Node 22 ≥ 22.24.0、24 ≥ 24.24.0、26 ≥ 26.15.1（2026-12 安全版：CVE-2026-143945 JSON.parse Critical、CVE-2026-143941、143942、143943、143948 及同波次；保留 CVE-2026-111497／CVE-2026-123863）。
 - PHP 8.2 ≥ 8.2.37、8.3 ≥ 8.3.38、8.4 ≥ 8.4.29、8.5 ≥ 8.5.14（保留 CVE-2026-109618／CVE-2026-109619）。PHP 8.6 ≥ 8.6.1 只在目錄（php-bridge 仍是 8.2）。PHP ≤8.1 已 EOL。
